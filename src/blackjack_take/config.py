@@ -17,7 +17,9 @@ SQFT_XLSX = (
 )
 SQFT_HEADER_ROW = 6  # 1-indexed
 SQFT_FY_END_MONTH = 6  # fiscal year runs 1 Jul - 30 Jun; FY2025 = Jul 2024 - Jun 2025
-PROPERTY_NAMES_CSV = ROOT / "data" / "external" / "property_names.csv"  # raw_name -> property
+PROPERTY_MASTER_CSV = (
+    ROOT / "data" / "external" / "property_master.csv"
+)  # raw_name, county -> property, area
 PROCESSED_DIR = ROOT / "data" / "processed"
 CPI_CSV = ROOT / "data" / "raw" / "CPIAUCSL.csv"  # FRED CPI-U, SA, national (proxy for NV prices)
 CPI_BASE = "2025-12-01"  # real dollars are expressed in this month's prices
