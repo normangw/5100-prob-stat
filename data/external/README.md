@@ -1,6 +1,6 @@
 # data/external: hand-built ownership data (DRAFT, UNVERIFIED owners)
 
-Built for H2 (ownership concentration). Owner names come from model knowledge and are **not yet checked against sources**; see `needs_review.md`.
+Built for H2 (ownership concentration). Owner names started as model knowledge. Rows whose `source` starts with `verified 2026-11` were checked against the cited source; the rest are **unverified**. See `needs_review.md`.
 
 | File | What it is |
 |---|---|
