@@ -41,6 +41,8 @@ Primary: `Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx` (NGCB T
 - **Real dollars:** `data/raw/CPIAUCSL.csv` (FRED CPI-U SA, national, proxy for NV prices). Oct 2025 CPI was never published (shutdown) and is interpolated. `real_win_per_game_per_day` is in `config.CPI_BASE` prices; use it for long-run comparisons and report nominal as a check. In real terms the post-2021 jump is mostly inflation (about 1,700 in 2008, 2025 and 2026).
 - Game count fell from about 3,300 (1990s) to about 1,900, so the take per game also moves with supply. Hold % is the supply-robust check.
 - Ownership/HHI, LVCVA visitors (and optional FRED `NVUR` unemployment) are not in the repo yet. `data/hhi.py` is ready; ownership mapping is Norman's task. Unemployment only feeds the cross-correlation step, not H1-H3.
+- **Square footage (TL101):** `data/raw/Listing of Financial Statements Square Footage ...xlsx`, pit/slot/etc. sq ft per property, FY1995-FY2025, county only. Fiscal year is 1 Jul - 30 Jun (FY2025 = Jul 2024 - Jun 2025; `config.SQFT_FY_END_MONTH`). Load with `load_sqft()`. Area and owner come from `data/external/` (`property_master.csv`, `ownership.csv`, `property_panel.csv`; owners are an unverified draft, see `data/external/README.md` and `needs_review.md`).
+- Analysis code is R in `.qmd` files only (no standalone `.R`).
 - Monthly observations are autocorrelated: use `period_means()` (one value per area/period) for area-level tests.
 
 ## Statistical rigor policy (applies to ALL tests, ANOVA, regressions, and time-series models)
