@@ -1,4 +1,4 @@
-"""Load NGCB blackjack (TL040) and CPI data into tidy frames."""
+"""Load NGCB blackjack (TL040), CPI, NV unemployment and LVCVA visitor data into tidy frames."""
 
 import pandas as pd
 
@@ -15,6 +15,27 @@ def load_cpi(path=config.CPI_CSV) -> pd.Series:
     s = pd.to_numeric(cpi["CPIAUCSL"], errors="coerce").rename("cpi")
     gap = s.index == pd.Timestamp("2025-10-01")
     return s.where(~gap, s.interpolate(method="time"))
+
+
+def load_nvur(path=config.NVUR_CSV) -> pd.Series:
+    """FRED NVUR (Nevada unemployment rate, %, SA) indexed by month start.
+
+    Oct 2025 was never published (federal shutdown) and is interpolated, as in `load_cpi`.
+    """
+    df = pd.read_csv(path, parse_dates=["observation_date"]).set_index("observation_date")
+    s = pd.to_numeric(df["NVUR"], errors="coerce").rename("nv_unemployment")
+    gap = s.index == pd.Timestamp("2025-10-01")
+    return s.where(~gap, s.interpolate(method="time"))
+
+
+def load_lvcva(path=config.LVCVA_CSV) -> pd.DataFrame:
+    """LVCVA annual Las Vegas tourism statistics, one row per calendar year (1970-2025).
+
+    Annual only: there is no monthly visitor series here. Blank = N/A in the source (occupancy
+    before 1983, I-15 traffic before 1973). `flags` lists columns the LVCVA marks revised or
+    estimated, e.g. "air_passengers:revised;auto_traffic_i15_daily:estimate".
+    """
+    return pd.read_csv(path, dtype={"flags": str}).fillna({"flags": ""}).set_index("year")
 
 
 def _load_bj_sheet(sheet: str, area: str, path) -> pd.DataFrame:
@@ -89,3 +110,30 @@ def shock_split(
     for _, lo, hi in config.SHOCKS:
         in_shock |= (s.index >= lo) & (s.index <= hi)
     return s[in_shock].to_numpy(), s[~in_shock].to_numpy()
+
+
+def load_sqft(path=config.SQFT_XLSX) -> pd.DataFrame:
+    """Long frame [fy, property_raw, county, pit, slots, keno, bingo, race_sports, poker, total]
+    (square feet) from NGCB TL101, one row per property-year. The 'Totals' row of each sheet
+    is dropped (it is checked against the property sum, see sqft_totals)."""
+    xl = pd.ExcelFile(path)
+    frames = []
+    for sheet in xl.sheet_names:
+        d = pd.read_excel(xl, sheet_name=sheet, header=config.SQFT_HEADER_ROW - 1)
+        d.insert(0, "fy", int(sheet))
+        frames.append(d)
+    raw = pd.concat(frames, ignore_index=True)
+    raw.columns = [
+        "fy", "property_raw", "county", "pit", "slots", "keno", "bingo", "race_sports",
+        "poker", "total",
+    ]  # fmt: skip
+    totals = raw["property_raw"].str.startswith("Totals", na=False)
+    out = raw[~totals & raw["county"].notna()].reset_index(drop=True)
+    out.attrs["totals"] = raw[totals].set_index("fy")[["pit", "slots", "total"]]
+    return out
+
+
+def sqft_statewide(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Statewide square footage by fiscal year (sum of properties; equals the TL101 Totals row)."""
+    df = load_sqft() if df is None else df
+    return df.groupby("fy")[["pit", "slots", "total"]].sum()
