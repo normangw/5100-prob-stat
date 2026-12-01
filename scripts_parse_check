@@ -1,0 +1,24 @@
+import re, sys, csv
+from pypdf import PdfReader
+text = PdfReader(sys.argv[1]).pages[0].extract_text()
+cols = ["visitor_volume","convention_attendance","room_inventory","occupancy_midweek_pct",
+        "occupancy_weekend_pct","occupancy_total_pct","room_tax_collections_usd",
+        "air_passengers","auto_traffic_i15_daily","clark_gaming_revenue_usd"]
+tok = re.compile(r"(\$?[\d,]+(?:\.\d+)?%?|N/A)(?:\s+([re])(?=\s|$))?")
+rows = []
+for line in text.splitlines():
+    m = re.match(r"^(19[7-9]\d|20[0-2]\d)\s+(.*)$", line.strip())
+    if not m: continue
+    vals = tok.findall(m.group(2))
+    assert len(vals) == 10, (line, vals)
+    row = {"year": int(m.group(1))}
+    flags = []
+    for c, (v, f) in zip(cols, vals):
+        row[c] = "" if v == "N/A" else v.replace("$","").replace(",","").replace("%","")
+        if f: flags.append(f"{c}:{'revised' if f=='r' else 'estimate'}")
+    row["flags"] = ";".join(flags)
+    rows.append(row)
+assert [r["year"] for r in rows] == list(range(1970, 2026)), [r["year"] for r in rows]
+w = csv.DictWriter(open(sys.argv[2], "w", newline=""), fieldnames=["year", *cols, "flags"])
+w.writeheader(); w.writerows(rows)
+print(len(rows), "rows")

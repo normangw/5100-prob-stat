@@ -40,7 +40,9 @@ Primary: `Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx` (NGCB T
 - **Derived:** `win_per_game_per_day = Win / Count / days_in_month`; `hold = Win/Drop`. No per-day column in the source.
 - **Real dollars:** `data/raw/CPIAUCSL.csv` (FRED CPI-U SA, national, proxy for NV prices). Oct 2025 CPI was never published (shutdown) and is interpolated. `real_win_per_game_per_day` is in `config.CPI_BASE` prices; use it for long-run comparisons and report nominal as a check. In real terms the post-2021 jump is mostly inflation (about 1,700 in 2008, 2025 and 2026).
 - Game count fell from about 3,300 (1990s) to about 1,900, so the take per game also moves with supply. Hold % is the supply-robust check.
-- Ownership/HHI, LVCVA visitors (and optional FRED `NVUR` unemployment) are not in the repo yet. `data/hhi.py` is ready; ownership mapping is Norman's task. Unemployment only feeds the cross-correlation step, not H1-H3.
+- Ownership/HHI is not in main yet (PR #1). `data/hhi.py` is ready; ownership mapping is Norman's task.
+- **Unemployment:** `data/raw/NVUR.csv` (FRED Nevada unemployment rate, SA, monthly from 1976). Load with `load_nvur()`; Oct 2025 is interpolated (shutdown). Only feeds the cross-correlation step, not H1-H3.
+- **Visitors:** `data/external/lvcva_historic_1970_2025.csv`, parsed with pypdf from the LVCVA "Historic Tourism Statistics" PDF in `data/raw` and checked against it. **Annual only** (visitors, convention attendance, rooms, occupancy, room tax, air passengers, I-15 traffic, Clark gaming revenue); `flags` marks LVCVA revised/estimated cells. Load with `load_lvcva()`. Monthly visitor cross-correlation needs LVCVA's monthly executive summaries, which are not in the repo.
 - Monthly observations are autocorrelated: use `period_means()` (one value per area/period) for area-level tests.
 
 ## Statistical rigor policy (applies to ALL tests, ANOVA, regressions, and time-series models)
