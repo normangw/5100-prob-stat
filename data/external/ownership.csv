@@ -20,8 +20,8 @@ Cosmopolitan of Las Vegas (Clark),Las Vegas Strip,Blackstone,2014-05-01,2022-05-
 Cosmopolitan of Las Vegas (Clark),Las Vegas Strip,MGM Resorts,2022-05-01,,"model-knowledge draft, confidence H; UNVERIFIED"
 Venetian / Palazzo,Las Vegas Strip,Las Vegas Sands,1995-01-01,2022-02-01,"model-knowledge draft, confidence H; UNVERIFIED"
 Venetian / Palazzo,Las Vegas Strip,Apollo Global Management,2022-02-01,,"model-knowledge draft, confidence H; UNVERIFIED"
-Caesars Palace (Clark),Las Vegas Strip,ITT / Starwood,1995-01-01,1998-12-01,"model-knowledge draft, confidence M; UNVERIFIED"
-Caesars Palace (Clark),Las Vegas Strip,Park Place Entertainment,1998-12-01,2005-06-01,"model-knowledge draft, confidence H; UNVERIFIED"
+Caesars Palace (Clark),Las Vegas Strip,ITT / Starwood,1995-01-01,1999-12-01,verified 2026-12: Park Place closed Caesars World purchase from Starwood 1999-12-29 (Park Place 10-Q 2000 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700024132/0000912057-00-024132.txt; 10-K FY1999 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700014442/0000912057-00-014442.txt)
+Caesars Palace (Clark),Las Vegas Strip,Park Place Entertainment,1999-12-01,2005-06-01,verified 2026-12: Park Place closed Caesars World purchase from Starwood 1999-12-29 (Park Place 10-Q 2000 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700024132/0000912057-00-024132.txt; 10-K FY1999 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700014442/0000912057-00-014442.txt)
 Caesars Palace (Clark),Las Vegas Strip,Harrah's/Caesars Entertainment,2005-06-01,,"model-knowledge draft, confidence H; UNVERIFIED"
 Flamingo Las Vegas (Clark),Las Vegas Strip,Hilton Hotels,1995-01-01,1998-12-01,"model-knowledge draft, confidence H; UNVERIFIED"
 Flamingo Las Vegas (Clark),Las Vegas Strip,Park Place Entertainment,1998-12-01,2005-06-01,"model-knowledge draft, confidence H; UNVERIFIED"
@@ -45,7 +45,8 @@ Hard Rock Hotel (Paradise),Las Vegas Strip,Brookfield,2011-01-01,2018-06-01,"mod
 Hard Rock Hotel (Paradise),Las Vegas Strip,JC Hospitality,2018-06-01,,"model-knowledge draft, confidence M; UNVERIFIED"
 Virgin Hotels Las Vegas,Las Vegas Strip,JC Hospitality,2018-06-01,,"model-knowledge draft, confidence M; UNVERIFIED"
 Strat,Las Vegas Strip,Stratosphere Corporation,1995-01-01,1998-04-01,"model-knowledge draft, confidence M; UNVERIFIED"
-Strat,Las Vegas Strip,Icahn Enterprises,1998-04-01,2017-10-01,"model-knowledge draft, confidence H; UNVERIFIED"
+Strat,Las Vegas Strip,Icahn Enterprises,1998-04-01,2008-02-01,"model-knowledge draft, confidence H; UNVERIFIED start (Icahn control from 1998 bankruptcy); end verified 2026-12 (see ACEP row)"
+Strat,Las Vegas Strip,American Casino & Entertainment Properties,2008-02-01,2017-10-01,verified 2026-12: Icahn/AREP sale of ACEP to Goldman Sachs Whitehall fund closed 2008-02-21 https://globest.com/2008/02/21/icahn-closes-1-2b-sale-of-arep-casinos-land ; https://www.nbcnews.com/id/wbna18272588 ; Golden bought ACEP 2017-10 (see Aquarius rows)
 Strat,Las Vegas Strip,Golden Entertainment,2017-10-01,,"model-knowledge draft, confidence H; UNVERIFIED"
 Palms Casino Resort (Clark),Las Vegas Strip,Maloof family,2001-11-01,2016-10-01,"model-knowledge draft, confidence H; UNVERIFIED"
 Palms Casino Resort (Clark),Las Vegas Strip,Station Casinos,2016-10-01,2021-10-01,"model-knowledge draft, confidence M; UNVERIFIED"
@@ -97,9 +98,10 @@ Tropicana Laughlin,Laughlin,Aztar,1995-01-01,2007-01-01,"model-knowledge draft, 
 Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,2007-01-01,2018-10-01,"model-knowledge draft, confidence M; UNVERIFIED"
 Tropicana Laughlin,Laughlin,Eldorado Resorts,2018-10-01,,"model-knowledge draft, confidence M; UNVERIFIED"
 Tropicana Las Vegas,Las Vegas Strip,Aztar,1995-01-01,2007-01-01,"model-knowledge draft, confidence H; UNVERIFIED"
-Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,2007-01-01,2018-10-01,"model-knowledge draft, confidence M; UNVERIFIED"
-Tropicana Las Vegas,Las Vegas Strip,Eldorado Resorts,2018-10-01,2022-04-01,"model-knowledge draft, confidence M; UNVERIFIED"
-Tropicana Las Vegas,Las Vegas Strip,Bally's Corporation,2022-04-01,,"model-knowledge draft, confidence M; UNVERIFIED"
+Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,2007-01-01,2009-07-01,verified 2026-12 (end): emerged from bankruptcy under Onex 2009-07-01 https://m.lasvegassun.com/news/2009/jul/02/yemenidjian-takes-reins-tropicana-las-vegas/; start (Aztar purchase 2007-01) UNVERIFIED
+Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),2009-07-01,2015-08-01,verified 2026-12: Onex Partners III majority on emergence 2009-07-01 https://m.lasvegassun.com/news/2009/jul/02/yemenidjian-takes-reins-tropicana-las-vegas/; sold to Penn by Trilliant Gaming Nevada 2015-08-25 https://www.sec.gov/Archives/edgar/data/921738/000110465915061622/a15-18453_18k.htm
+Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,2015-08-01,2022-09-01,verified 2026-12: Penn closed 2015-08-25 https://www.sec.gov/Archives/edgar/data/921738/000110465915061622/a15-18453_18k.htm; Penn operated (GLPI owned real estate from 2020) until Bally's closed 2022-09-26 https://prnewswire.com/news-releases/ballys-completes-previously-announced-acquisition-of-tropicana-las-vegas-301633664.html
+Tropicana Las Vegas,Las Vegas Strip,Bally's Corporation,2022-09-01,2024-04-01,verified 2026-12: Bally's closed 2022-09-26 https://prnewswire.com/news-releases/ballys-completes-previously-announced-acquisition-of-tropicana-las-vegas-301633664.html; casino closed 2024-04-02 https://en.wikipedia.org/wiki/Tropicana_Las_Vegas
 Silver Legacy / Eldorado (combined licence),Reno,Circus & Eldorado JV,1996-04-01,2015-12-01,"model-knowledge draft, confidence M; UNVERIFIED"
 Silver Legacy / Eldorado (combined licence),Reno,Eldorado Resorts,2015-12-01,,"model-knowledge draft, confidence M; UNVERIFIED"
 Eldorado Reno,Reno,Eldorado Resorts,1995-01-01,2020-07-01,"model-knowledge draft, confidence H; UNVERIFIED"
@@ -114,8 +116,8 @@ Nugget (Sparks),Sparks,Meruelo Group,2013-10-01,,"model-knowledge draft, confide
 Harveys Lake Tahoe,South Shore Lake Tahoe,Harveys Casino Resorts,1995-01-01,1999-07-01,"model-knowledge draft, confidence H; UNVERIFIED"
 Harveys Lake Tahoe,South Shore Lake Tahoe,Harrah's/Caesars Entertainment,1999-07-01,,"model-knowledge draft, confidence H; UNVERIFIED"
 Harrah's Lake Tahoe,South Shore Lake Tahoe,Harrah's/Caesars Entertainment,1995-01-01,,"model-knowledge draft, confidence H; UNVERIFIED"
-Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,ITT / Starwood,1995-01-01,1998-12-01,"model-knowledge draft, confidence M; UNVERIFIED"
-Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,Park Place Entertainment,1998-12-01,2005-06-01,"model-knowledge draft, confidence H; UNVERIFIED"
+Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,ITT / Starwood,1995-01-01,1999-12-01,verified 2026-12: Park Place closed Caesars World purchase from Starwood 1999-12-29 (Park Place 10-Q 2000 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700024132/0000912057-00-024132.txt; 10-K FY1999 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700014442/0000912057-00-014442.txt)
+Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,Park Place Entertainment,1999-12-01,2005-06-01,verified 2026-12: Park Place closed Caesars World purchase from Starwood 1999-12-29 (Park Place 10-Q 2000 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700024132/0000912057-00-024132.txt; 10-K FY1999 https://www.sec.gov/Archives/edgar/data/0001070794/000091205700014442/0000912057-00-014442.txt)
 Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,Harrah's/Caesars Entertainment,2005-06-01,,"model-knowledge draft, confidence H; UNVERIFIED"
 Aliante Casino and Hotel (Clark),North Las Vegas,Station Casinos,2008-11-01,2011-11-01,verified 2026-11: https://en.wikipedia.org/wiki/Aliante_Casino_and_Hotel; Boyd 10-K FY2016 https://www.sec.gov/Archives/edgar/data/0000906553/000090655317000013/byd10k2016.htm
 Aliante Casino and Hotel (Clark),North Las Vegas,ALST Casino Holdco (lender group),2011-11-01,2016-09-01,verified 2026-11: https://en.wikipedia.org/wiki/Aliante_Casino_and_Hotel; Boyd 10-K FY2016 https://www.sec.gov/Archives/edgar/data/0000906553/000090655317000013/byd10k2016.htm

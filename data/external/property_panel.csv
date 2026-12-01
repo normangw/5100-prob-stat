@@ -712,9 +712,9 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 1999,Bw Gold Country Motor Inn,Elko,Bw Gold Country Motor Inn,Bal. of Elko County,Bw Gold Country Motor Inn,independent default,459,1900,2359
 1999,Cactus Petes Resort Casino,Elko,Cactus Petes Resort Casino,Bal. of Elko County,Cactus Petes Resort Casino,independent default,3986,19116,25351
 1999,Cadence Crossing Casino,Clark,Cadence Crossing Casino,Bal. of Clark County,Cadence Crossing Casino,independent default,1080,21190,23698
-1999,Caesars Palace,Clark,Caesars Palace (Clark),Las Vegas Strip,Park Place Entertainment,spell,27000,75500,125000
+1999,Caesars Palace,Clark,Caesars Palace (Clark),Las Vegas Strip,ITT / Starwood,spell,27000,75500,125000
 1999,Caesars Republic Lake Tahoe and Harrah's Casino Hotel Lake Tahoe,Douglas,Harveys Lake Tahoe,South Shore Lake Tahoe,Harveys Casino Resorts,spell,10831,62659,81731
-1999,Caesars Tahoe,Douglas,Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,Park Place Entertainment,spell,11200,25500,40500
+1999,Caesars Tahoe,Douglas,Caesars Tahoe / Bally's Lake Tahoe,South Shore Lake Tahoe,ITT / Starwood,spell,11200,25500,40500
 1999,Cal Neva Resort,Washoe,Cal Neva Lodge,North Shore Lake Tahoe,Cal Neva Lodge,independent default,1200,8500,9700
 1999,California Hotel and Casino,Clark,California Hotel and Casino (Clark),Downtown Las Vegas,Boyd Gaming,spell,6334,26634,35848
 1999,"Carson Nugget, Inc.",Carson City,"Carson Nugget, Inc.",Carson City,"Carson Nugget, Inc.",independent default,4060,15120,24320
@@ -2543,7 +2543,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2009,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8810
 2009,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2009,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,1000,5950,6950
-2009,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2009,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2009,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2009,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,11800,96646,133409
 2009,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1575,8905,10480
@@ -2695,7 +2695,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2010,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8810
 2010,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2010,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,1300,5444,6914
-2010,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2010,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2010,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2010,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,11800,96646,133409
 2010,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1575,8905,10480
@@ -2705,7 +2705,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2010,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2010,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,9868,38736,55680
 2010,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,49637,53000
-2010,Tropicana Resort and Casino,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,56700,60700
+2010,Tropicana Resort and Casino,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,56700,60700
 2010,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1500,50000,53680
 2010,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,3442,10973,17947
 2010,Venetian Resort Hotel Casino/Palazzo Resort Hotel Casino,Clark,Venetian / Palazzo,Las Vegas Strip,Las Vegas Sands,spell,33394,88760,138684
@@ -2845,7 +2845,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2011,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8810
 2011,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2011,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6914
-2011,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2011,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2011,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2011,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,8500,62985,89443
 2011,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1575,8905,10480
@@ -2854,7 +2854,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2011,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,123045
 2011,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2011,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,50335
-2011,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,56700,66200
+2011,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,56700,66200
 2011,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,50212,53000
 2011,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1500,50000,53680
 2011,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,3442,10973,17947
@@ -2993,7 +2993,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2012,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8810
 2012,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2012,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6914
-2012,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2012,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2012,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2012,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,62985,93703
 2012,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1475,8905,10480
@@ -3001,7 +3001,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2012,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,123045
 2012,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,14400
 2012,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,50335
-2012,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,39204,44570
+2012,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,39204,44570
 2012,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,50212,53000
 2012,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1500,50000,52130
 2012,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,8129,8526,19843
@@ -3138,7 +3138,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2013,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8820
 2013,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2013,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6744
-2013,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2013,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2013,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2013,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,62985,93703
 2013,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1475,8905,10398
@@ -3146,7 +3146,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2013,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,123045
 2013,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12905
 2013,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,50335
-2013,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2013,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,40570,44570
 2013,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,50212,52840
 2013,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,20932,22450
 2013,Venetian Resort Hotel Casino/Palazzo Resort Hotel Casino,Clark,Venetian / Palazzo,Las Vegas Strip,Las Vegas Sands,spell,33394,88760,138684
@@ -3283,7 +3283,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2014,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,800,8000,8810
 2014,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2014,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6744
-2014,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2014,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2014,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2014,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,131455,162173
 2014,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1475,8905,10380
@@ -3291,7 +3291,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2014,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,123045
 2014,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,13718
 2014,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2014,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2014,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,40570,44570
 2014,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,50212,52840
 2014,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2014,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,40010
@@ -3430,7 +3430,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2015,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,2160,9171,11916
 2015,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2015,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6744
-2015,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2015,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2015,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2015,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,133233,162173
 2015,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1493,8905,10398
@@ -3438,7 +3438,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2015,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,123045
 2015,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,13718
 2015,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2015,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2015,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Onex (Trilliant Gaming),spell,4000,40570,44570
 2015,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,45612,52840
 2015,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2015,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,40010
@@ -3575,7 +3575,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2016,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,2160,9171,11916
 2016,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2016,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6744
-2016,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2016,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2016,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2016,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,133233,163951
 2016,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1493,8905,10398
@@ -3583,7 +3583,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2016,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,121823
 2016,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,13718
 2016,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2016,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2016,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2016,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,45612,52840
 2016,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2016,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,40010
@@ -3721,7 +3721,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2017,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,Nye,Stagecoach Hotel and Casino,independent default,2160,9171,11916
 2017,Stockman's Casino,Churchill,Stockman's Casino,Churchill,Stockman's Casino,independent default,324,8180,8614
 2017,Stockmen's Motor Hotel,Elko,Stockmen's Motor Hotel,Bal. of Elko County,Stockmen's Motor Hotel,independent default,450,6294,6744
-2017,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,Icahn Enterprises,spell,5700,67916,80000
+2017,"Strat Hotel, Casino & Tower, The",Clark,Strat,Las Vegas Strip,American Casino & Entertainment Properties,spell,5700,67916,80000
 2017,Suncoast Hotel and Casino,Clark,Suncoast (Clark),Bal. of Clark County,Boyd Gaming,spell,8500,67500,95898
 2017,Sunset Station Hotel & Casino,Clark,Sunset Station (Clark),Boulder Strip,Station Casinos,spell,6919,133233,163951
 2017,Tahoe Biltmore Lodge,Washoe,Tahoe Biltmore,North Shore Lake Tahoe,Tahoe Biltmore,independent default,1493,8905,10398
@@ -3729,7 +3729,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2017,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,121823
 2017,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,13718
 2017,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2017,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2017,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2017,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,45612,52840
 2017,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2017,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,40010
@@ -3871,7 +3871,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2018,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,121823
 2018,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2018,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2018,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Columbia Sussex / Tropicana Entertainment,spell,4000,40570,44570
+2018,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2018,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Columbia Sussex / Tropicana Entertainment,spell,2628,45612,52840
 2018,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2018,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,26410,40000
@@ -4011,7 +4011,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2019,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,121823
 2019,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2019,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,47927
-2019,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Eldorado Resorts,spell,4000,40570,44570
+2019,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2019,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Eldorado Resorts,spell,1750,38300,43170
 2019,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2019,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,41590
@@ -4149,7 +4149,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2020,Texas Station Gambling Hall & Hotel,Clark,Texas Station (Clark),North Las Vegas,Station Casinos,spell,14322,86745,121823
 2020,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2020,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,46324
-2020,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Eldorado Resorts,spell,4000,40570,44570
+2020,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2020,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Eldorado Resorts,spell,1740,38300,43740
 2020,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2020,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,41600
@@ -4261,7 +4261,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2021,The Casino At Virgin Hotels Las Vegas,Clark,Virgin Hotels Las Vegas,Las Vegas Strip,JC Hospitality,spell,15400,46200,61600
 2021,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2021,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,49337
-2021,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Eldorado Resorts,spell,4000,40570,44570
+2021,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2021,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Eldorado Resorts,spell,1740,37923,43379
 2021,Tuscany Las Vegas,Clark,Tuscany,Las Vegas Strip,Tuscany,independent default,1518,23147,24665
 2021,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,12000,28000,40000
@@ -4375,7 +4375,7 @@ fy,property_raw,county,property,area,parent_company,owner_source,pit,slots,total
 2022,The Casino At Virgin Hotels Las Vegas,Clark,Virgin Hotels Las Vegas,Las Vegas Strip,JC Hospitality,spell,15400,46200,61600
 2022,Topaz Lodge and Casino,Douglas,Topaz (Douglas),Other (no area sheet),Topaz (Douglas),independent default,3500,9300,12800
 2022,Treasure Island,Clark,Treasure Island,Las Vegas Strip,Phil Ruffin,spell,6414,36845,49337
-2022,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Eldorado Resorts,spell,4000,40570,44570
+2022,Tropicana Las Vegas,Clark,Tropicana Las Vegas,Las Vegas Strip,Penn National Gaming,spell,4000,40570,44570
 2022,Tropicana Laughlin Hotel & Casino,Clark,Tropicana Laughlin,Laughlin,Eldorado Resorts,spell,1750,38300,43170
 2022,"Vanderpump Hotel, The",Clark,Vanderpump,Las Vegas Strip,Vanderpump,independent default,7400,32600,40000
 2022,"Venetian Resort Las Vegas, The",Clark,Venetian / Palazzo,Las Vegas Strip,Las Vegas Sands,spell,41797,79583,129083

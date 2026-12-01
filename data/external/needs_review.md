@@ -1,6 +1,6 @@
 # needs_review
 
-Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source` begins with `verified 2026-11` were checked against the cited source (Nov 2026 web check); everything else is still **UNVERIFIED**. Dates are month-level (closing month); `end` is exclusive.
+Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source` begins with `verified 2026-11` or `verified 2026-12` were checked against the cited source (Nov and Dec 2026 web checks); everything else is still **UNVERIFIED**. Dates are month-level (closing month); `end` is exclusive.
 
 ## 0. Done in the Nov 2026 check
 
@@ -9,6 +9,13 @@ Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source
 - Spells added for: Stardust (Boyd), Desert Inn (ITT/Starwood, Wynn 2000-04), Nevada Landing, Terrible's Hotel & Casino (Jean), Silver Sevens, Primm trio (Primadonna -> MGM 1999-03 -> Herbst 2007-04 -> Affinity 2011-01), Cannery and Eastside Cannery (Boyd 2016-12), M Resort (Penn 2011-06), Sands Regency (Herbst 2007-01), Golden Phoenix, Castaways.
 - Riviera checked: Riviera Holdings throughout, so the independent default is right. Rampart: Cannery only *managed* it (2002-2012) and Cannery has no other Bal. of Clark property, so no spell added.
 
+## 0b. Done in the Dec 2026 check
+
+- Three "likely wrong" flags, all confirmed and fixed (sources in `ownership.csv`):
+  - Caesars Palace and Caesars Tahoe: Starwood until Park Place closed Caesars World on 1999-12-29 (was 1998-12). Changes FY1999.
+  - Tropicana Las Vegas: Columbia Sussex to 2009-07, Onex (Trilliant Gaming) 2009-07, Penn 2015-08, Bally's 2022-09, closed 2024-04. Eldorado spell removed (Eldorado bought Tropicana Entertainment, not Tropicana LV). Changes FY2010-FY2022.
+  - Strat: Icahn sold ACEP to a Goldman Sachs Whitehall fund on 2008-02-21; ACEP spell 2008-02 to 2017-10 added. Changes FY2009-FY2017.
+
 ## 1. Still open from the check
 
 - **Terrible's Hotel & Casino (Clark, FY1995-2020)** is assumed to be Gold Strike Jean under its later name. Identity is inferred, and the JETT sale month (2015) is a placeholder (2015-07).
@@ -16,12 +23,9 @@ Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source
 - **Rio**: Dreamscape spell starts 2020-12; Wikipedia dates the sale to Dec 2019. Check and move.
 - **Grand Sierra**: month of the 2006 Harrah's sale and when the lender took over before Meruelo are unverified.
 - **Showboat -> Castaways**: sale month in 2000 unverified (2000-01 used).
+- **Strat** 1998: Icahn control dates from the Stratosphere bankruptcy exit (Oct 1998?); the 1998-04 split is unverified.
 - **Sands Regency** after 2011 (Affinity) not checked; the property left the data in FY2017.
 - **Eastside Cannery** start (2006-07) is the first panel FY, not an opening date.
-- **Likely wrong, not yet changed** (model-knowledge flags, need a source):
-  - Caesars Palace and Caesars Tahoe: Park Place bought Caesars World from Starwood in Dec 1999, not 1998-12.
-  - Tropicana Las Vegas: Tropicana Entertainment / Eldorado chain looks wrong after the 2009 bankruptcy (Onex-led owners, then Penn from 2015, then Bally's 2022).
-  - Strat: after Icahn sold ACEP (2008) the owner is ACEP, not Icahn Enterprises.
 - Not found: Peppermill, Silverton, Vanderpump, Gambler (Reno), Aladdin (original).
 
 ## 2. Medium-confidence spells (M) not yet checked - spot-check
@@ -32,8 +36,6 @@ Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source
 - Barbary Coast / Bill's | Harrah's/Caesars Entertainment | 2007-02 to present
 - Binion's / Horseshoe Club | Horseshoe Gaming | 1999-01 to 2004-03
 - Binion's / Horseshoe Club | TLC Casino Enterprises | 2004-03 to present
-- Caesars Palace (Clark) | ITT / Starwood | 1995-01 to 1998-12
-- Caesars Tahoe / Bally's Lake Tahoe | ITT / Starwood | 1995-01 to 1998-12
 - Circus Circus Reno | MGM Resorts | 2005-04 to 2015-12
 - Circus Circus Reno | Eldorado Resorts | 2015-12 to present
 - Cosmopolitan of Las Vegas (Clark) | Deutsche Bank | 2010-12 to 2014-05
@@ -59,9 +61,6 @@ Ownership rows in `ownership.csv` started as model knowledge. Rows whose `source
 - Silver Legacy / Eldorado (combined licence) | Eldorado Resorts | 2015-12 to present
 - South Coast / South Point | Gaughan (South Point) | 2005-12 to present
 - Strat | Stratosphere Corporation | 1995-01 to 1998-04
-- Tropicana Las Vegas | Columbia Sussex / Tropicana Entertainment | 2007-01 to 2018-10
-- Tropicana Las Vegas | Eldorado Resorts | 2018-10 to 2022-04
-- Tropicana Las Vegas | Bally's Corporation | 2022-04 to present
 - Tropicana Laughlin | Columbia Sussex / Tropicana Entertainment | 2007-01 to 2018-10
 - Tropicana Laughlin | Eldorado Resorts | 2018-10 to present
 - Virgin Hotels Las Vegas | JC Hospitality | 2018-06 to present
