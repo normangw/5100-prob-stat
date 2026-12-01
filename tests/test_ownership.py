@@ -30,3 +30,15 @@ def test_flags_parent_area_overlap_and_unknown_area():
     )
     msgs = " ".join(validate_ownership(d))
     assert "use leaf areas" in msgs and "unknown areas" in msgs and "overlapping" in msgs
+
+
+def test_back_to_back_spells_do_not_overlap_and_end_is_exclusive():
+    d = _df(
+        [
+            ("A", "Reno", "X", "1995-01-01", "2005-01-01", "s"),
+            ("A", "Reno", "Y", "2005-01-01", None, "s"),
+        ]
+    )
+    assert validate_ownership(d) == []
+    assert owner_at(d, "2004-12-01")["parent_company"].tolist() == ["X"]
+    assert owner_at(d, "2005-01-01")["parent_company"].tolist() == ["Y"]

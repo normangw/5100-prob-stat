@@ -110,3 +110,30 @@ def shock_split(
     for _, lo, hi in config.SHOCKS:
         in_shock |= (s.index >= lo) & (s.index <= hi)
     return s[in_shock].to_numpy(), s[~in_shock].to_numpy()
+
+
+def load_sqft(path=config.SQFT_XLSX) -> pd.DataFrame:
+    """Long frame [fy, property_raw, county, pit, slots, keno, bingo, race_sports, poker, total]
+    (square feet) from NGCB TL101, one row per property-year. The 'Totals' row of each sheet
+    is dropped (it is checked against the property sum, see sqft_totals)."""
+    xl = pd.ExcelFile(path)
+    frames = []
+    for sheet in xl.sheet_names:
+        d = pd.read_excel(xl, sheet_name=sheet, header=config.SQFT_HEADER_ROW - 1)
+        d.insert(0, "fy", int(sheet))
+        frames.append(d)
+    raw = pd.concat(frames, ignore_index=True)
+    raw.columns = [
+        "fy", "property_raw", "county", "pit", "slots", "keno", "bingo", "race_sports",
+        "poker", "total",
+    ]  # fmt: skip
+    totals = raw["property_raw"].str.startswith("Totals", na=False)
+    out = raw[~totals & raw["county"].notna()].reset_index(drop=True)
+    out.attrs["totals"] = raw[totals].set_index("fy")[["pit", "slots", "total"]]
+    return out
+
+
+def sqft_statewide(df: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Statewide square footage by fiscal year (sum of properties; equals the TL101 Totals row)."""
+    df = load_sqft() if df is None else df
+    return df.groupby("fy")[["pit", "slots", "total"]].sum()

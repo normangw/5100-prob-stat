@@ -8,6 +8,19 @@ ROOT = Path(__file__).resolve().parents[2]
 BJ_XLSX = ROOT / "data" / "raw" / "Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx"
 BJ_HEADER_ROW = 2  # 1-indexed; row 1 holds the area label and device name
 BJ_SERIES_START = "1995-01-01"  # extra pre-period history for time series; tests use START
+# NGCB report TL101: square footage per property by fiscal year (one sheet per FY; county only).
+SQFT_XLSX = (
+    ROOT
+    / "data"
+    / "raw"
+    / "Listing of Financial Statements Square Footage fy95 to fy25 - NWang 11.20.26.xlsx"
+)
+SQFT_HEADER_ROW = 6  # 1-indexed
+SQFT_FY_END_MONTH = 6  # fiscal year runs 1 Jul - 30 Jun; FY2025 = Jul 2024 - Jun 2025
+PROPERTY_MASTER_CSV = (
+    ROOT / "data" / "external" / "property_master.csv"
+)  # raw_name, county -> property, area
+PROCESSED_DIR = ROOT / "data" / "processed"
 CPI_CSV = ROOT / "data" / "raw" / "CPIAUCSL.csv"  # FRED CPI-U, SA, national (proxy for NV prices)
 CPI_BASE = "2025-12-01"  # real dollars are expressed in this month's prices
 NVUR_CSV = ROOT / "data" / "raw" / "NVUR.csv"  # FRED Nevada unemployment rate, SA, monthly
