@@ -1,0 +1,25 @@
+# Figure captions (draft)
+
+All values are blackjack win per game per day, inflation-adjusted to December 2025 dollars with CPI-U, unless stated otherwise. The figures are in `reports/figures/`, made by `notebooks/mike/02_viz.qmd`.
+
+**Fig 1. Take by market area, 2000-2026** (`fig01_take_timeline.html` / `.png`; Plotly).
+Report: Results, first figure. Slides: headline slide.
+The Las Vegas Strip earns about 2.3 times as much per blackjack table per day as the next-highest market (median about $2,450 vs about $1,050 for South Shore Lake Tahoe). That gap has held for the whole period. Every market dips during the Great Recession and the COVID closure. On the Strip the post-2021 rebound briefly passed its 2007 peak in real terms before easing back.
+
+**Fig 2. Statewide take, 12-month rolling mean.**
+Report: Results (trend). Slides: "has the take changed?"
+In nominal dollars the statewide take per table roughly doubled, from about $870 to about $1,780 a day. After inflation it is about where it was in 2000, at about $1,700. The real series peaks in 2007 (about $2,000), falls about 30% by 2010-12, and hits its low just after the 2020 closure. It then spikes in 2022 and has since drifted back toward its long-run level.
+
+**Fig 3. Seasonality: year × month heatmap.**
+Report: Analysis, About the Data/EDA, or Appendix. Slides: optional.
+Colour changes far more from one row (year) to the next than across a row (month). Most of the variation is year-to-year, with only a weak month-of-year pattern. This is why the SARIMA model needs a seasonal term but why the trend dominates. The two closure months (Apr-May 2020) are blank.
+
+**Fig 4. Distribution by market area (supports H3).**
+Report: Results, next to the H3 test. Slides: H3 slide.
+The Strip's distribution barely overlaps any other market's. The other twelve markets cluster between about $550 and $1,050 median. South Shore Lake Tahoe and North Shore Lake Tahoe are the most volatile, with occasional negative months when players won. Each box has 319 months, but those months are autocorrelated, which is why H3 uses one value per area per period.
+
+**Fig 5. Shock vs. other months, statewide (supports H1).**
+Report: Results, next to the H1 test. Slides: H1 slide.
+Median take was $1,658 in non-shock months and $1,557 in the 2008-09 crisis window. In Mar-Dec 2020 it was $1,286, with the Apr-May closure months excluded. The COVID drop is much clearer than the GFC drop, but it rests on only 8 months. The windows match `config.SHOCKS`, which differ from the NBER recession dates shaded in figs 1-2.
+
+**Not yet built (inputs missing; see `diagnosis_mike.md`):** fig 6 HHI over time, fig 7 HHI vs. take, fig 8 visitors/unemployment, fig 9 other table games, fig 10 SARIMA forecast vs. actual, fig 11 structural breaks, fig 12 H1-H3 summary.

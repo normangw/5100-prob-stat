@@ -1,0 +1,288 @@
+---
+title: "Blackjack take: storytelling figures (Mike)"
+format:
+  html:
+    embed-resources: true
+    toc: true
+execute:
+  warning: false
+  message: false
+---
+
+Figures 1-5 from the plan in `diagnosis_mike.md`. HHI (fig 6-7), visitors/unemployment (8),
+other games (9) and teammates' results (10-12) are blocked; see the diagnosis.
+
+Figures are saved to `reports/figures/` as `<name>_report.png` (6.5" wide) and `<name>_slide.png` (16:9),
+both 300 dpi. Fig 1 is Plotly (`.html`); its PNG is the identical ggplot before conversion.
+
+```{r setup}
+library(tidyverse)
+library(readxl)
+library(plotly)
+library(zoo)
+library(here)
+
+fig_dir <- here("reports", "figures")
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+# Mirrors src/blackjack_take/config.py (Python); keep in sync.
+bj_xlsx  <- here("data", "raw", "Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx")
+cpi_csv  <- here("data", "raw", "CPIAUCSL.csv")
+cpi_base <- as.Date("2025-12-01")
+start    <- as.Date("2000-01-01")
+shocks   <- tibble(label = c("GFC", "COVID"),
+                   lo = as.Date(c("2008-01-01", "2020-03-01")),
+                   hi = as.Date(c("2009-12-01", "2020-12-01")))
+sheets <- c(
+  "LV Strip Games" = "Las Vegas Strip", "Downtown Games" = "Downtown Las Vegas",
+  "Bal. of Clark County Games" = "Bal. of Clark County", "N. Las Vegas Games" = "North Las Vegas",
+  "Laughlin Games" = "Laughlin", "Boulder Hwy Games" = "Boulder Strip",
+  "Mesquite Games" = "Mesquite", "Washoe Bal of Cty Games" = "Bal. of Washoe County",
+  "Reno Games" = "Reno", "Sparks Games" = "Sparks",
+  "No Shore Lake Tahoe Games" = "North Shore Lake Tahoe",
+  "Elko Bal of County Games" = "Bal. of Elko County", "Wendover Games" = "Wendover",
+  "South Shore Lake Tahoe Games" = "South Shore Lake Tahoe", "Churchill Games" = "Churchill",
+  "Nye Games" = "Nye", "Carson City Games" = "Carson City", "Statewide" = "Statewide"
+)
+min_median_games <- 20
+```
+
+## Data
+
+Same rules as `load_blackjack()` in `src/blackjack_take/data/load.py`. The Python env isn't runnable
+here and no processed file exists yet (diagnosis D1). Swap this chunk for
+`read_csv("data/processed/blackjack_monthly.csv")` once Norman exports it.
+
+```{r data}
+cpi <- read_csv(cpi_csv, show_col_types = FALSE) |>
+  transmute(month = observation_date, cpi = suppressWarnings(as.numeric(CPIAUCSL))) |>
+  mutate(cpi = if_else(month == as.Date("2025-10-01"), na.approx(cpi, na.rm = FALSE), cpi))
+deflator <- cpi |> mutate(defl = cpi / cpi[month == cpi_base])
+
+bj <- imap(sheets, \(area, sh) read_excel(bj_xlsx, sheet = sh, skip = 1) |>
+             transmute(month = my(Period), count = Count, drop = Drop, win = Win, area = area)) |>
+  bind_rows() |>
+  filter(!is.na(month)) |>
+  complete(area, month = seq(min(month), max(month), by = "month")) |>  # gaps -> explicit NA
+  mutate(closed = coalesce(count, 0) == 0,
+         across(c(count, drop, win), \(x) if_else(closed, NA_real_, x)),
+         win_per_game_per_day = win / count / unname(days_in_month(month)),
+         hold = win / drop) |>
+  left_join(deflator |> select(month, defl), by = "month") |>
+  mutate(real_wpgpd = win_per_game_per_day / defl)
+
+eligible <- bj |> filter(area != "Statewide") |> group_by(area) |>
+  summarise(med = median(count, na.rm = TRUE)) |> filter(med >= min_median_games) |> pull(area)
+d <- bj |> filter(month >= start)
+range(d$month)
+eligible
+```
+
+## Theme and palette
+
+Okabe-Ito (colorblind-safe) for the six headline areas. Every other area is grey in every figure.
+
+```{r theme}
+area_cols <- c(
+  "Las Vegas Strip" = "#D55E00", "Downtown Las Vegas" = "#0072B2",
+  "Bal. of Clark County" = "#009E73", "Laughlin" = "#CC79A7",
+  "Reno" = "#E69F00", "South Shore Lake Tahoe" = "#56B4E9", "Statewide" = "#000000"
+)
+headline <- setdiff(names(area_cols), "Statewide")
+other_col <- "grey65"
+
+theme_proj <- function(base_size = 10) {
+  theme_minimal(base_size = base_size) +
+    theme(plot.title = element_text(face = "bold"),
+          plot.title.position = "plot", plot.caption.position = "plot",
+          plot.caption = element_text(colour = "grey40", hjust = 0),
+          panel.grid.minor = element_blank(), legend.position = "top")
+}
+theme_set(theme_proj())
+
+dollars <- scales::label_dollar(accuracy = 1)
+real_lab <- "Win per game per day (Dec-2025 $)"
+src_cap <- "Source: NGCB report TL040 (blackjack, '001 - Twenty One'); CPI-U (FRED CPIAUCSL)."
+
+save_fig <- function(p, name) {
+  ggsave(file.path(fig_dir, paste0(name, "_report.png")), p,
+         width = 6.5, height = 4, dpi = 300, bg = "white")
+  # 16:9 at 8 x 4.5 in: shown full-slide (13.33 in) the 10 pt base text reads as ~17 pt
+  ggsave(file.path(fig_dir, paste0(name, "_slide.png")), p,
+         width = 8, height = 4.5, dpi = 300, bg = "white")
+  invisible(p)
+}
+
+# Event bands. NBER dates for the recession; H1 uses config.SHOCKS (2008-01..2009-12), noted in captions.
+events <- tibble(
+  lo = as.Date(c("2007-12-01", "2020-03-17", "2020-06-04")),
+  hi = as.Date(c("2009-06-30", "2020-06-04", "2021-06-30")),
+  label = c("Great Recession\n(NBER, Dec 2007-Jun 2009)", "COVID closure\n17 Mar-4 Jun 2020",
+            "Reopening with\ncapacity limits"),
+  fill = c("grey80", "grey55", "grey88")
+)
+event_layer <- function(ytop) list(
+  geom_rect(data = events, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf),
+            fill = events$fill, alpha = 0.6, inherit.aes = FALSE),
+  annotate("text", x = as.Date(c("2008-09-15", "2019-07-01")), y = ytop, hjust = c(0.5, 1),
+           vjust = 1, size = 2.8, lineheight = 0.9, colour = "grey25",
+           label = c(events$label[1], "COVID closure (17 Mar 2020)\nand reopening (4 Jun 2020)"))
+)
+```
+
+## Fig 1: Take by market area (Plotly headline)
+
+```{r fig01}
+roll12 <- \(x) rollapplyr(x, 12, \(v) if (sum(!is.na(v)) >= 10) mean(v, na.rm = TRUE) else NA,
+                          fill = NA)
+f1 <- bj |> filter(area %in% headline) |> arrange(area, month) |>
+  group_by(area) |> mutate(roll = roll12(real_wpgpd)) |> ungroup() |>
+  filter(month >= start) |>
+  mutate(area = factor(area, headline),
+         hover = sprintf("%s<br>%s<br>%s per game per day", area, format(month, "%b %Y"),
+                         dollars(real_wpgpd)))
+ytop1 <- max(f1$real_wpgpd, na.rm = TRUE) * 1.04
+ybot1 <- min(0, f1$real_wpgpd, na.rm = TRUE)  # a few months have negative win (house lost)
+p1 <- ggplot(f1, aes(month, colour = area, group = area)) +
+  event_layer(ytop1) +
+  annotate("segment", x = as.Date("2001-09-11"), xend = as.Date("2001-09-11"),
+           y = ybot1, yend = ytop1 * 0.8, linetype = "dashed", colour = "grey40") +
+  annotate("text", x = as.Date("2001-11-01"), y = ytop1 * 0.8, label = "9/11",
+           hjust = 0, size = 2.8, colour = "grey25") +
+  geom_line(aes(y = real_wpgpd, text = hover), linewidth = 0.25, alpha = 0.35) +
+  geom_line(aes(y = roll), linewidth = 0.9) +
+  scale_colour_manual(values = area_cols, name = NULL) +
+  scale_y_continuous(labels = dollars, limits = c(ybot1, ytop1), expand = expansion(c(0, 0.02))) +
+  scale_x_date(date_breaks = "4 years", date_labels = "%Y", expand = expansion(0.01)) +
+  guides(colour = guide_legend(nrow = 2, override.aes = list(linewidth = 1, alpha = 1))) +
+  labs(title = "The Strip earns more than twice as much per blackjack table as other markets",
+       subtitle = "Blackjack win per game per day, inflation-adjusted. Faint: monthly. Bold: 12-month mean",
+       x = NULL, y = real_lab, caption = src_cap) +
+  theme(legend.key.height = unit(0.8, "lines"), legend.margin = margin(0, 0, 0, 0))
+save_fig(p1, "fig01_take_timeline")
+
+ply1 <- ggplotly(p1, tooltip = "text") |>
+  layout(legend = list(orientation = "h", x = 0, y = 1.08),
+         title = list(text = paste0("<b>", p1$labels$title, "</b><br><sup>",
+                                    p1$labels$subtitle, "</sup>"))) |>
+  config(displaylogo = FALSE)
+if (!rmarkdown::pandoc_available())  # quarto ships pandoc; saveWidget needs it to inline JS
+  Sys.setenv(RSTUDIO_PANDOC = file.path(dirname(Sys.which("quarto")), "tools", R.version$arch))
+htmlwidgets::saveWidget(ply1, file.path(fig_dir, "fig01_take_timeline.html"),
+                        selfcontained = TRUE, title = "Blackjack take by market area")
+unlink(file.path(fig_dir, "fig01_take_timeline_files"), recursive = TRUE)
+ply1
+```
+
+## Fig 2: Statewide trend, 12-month rolling mean
+
+```{r fig02}
+f2 <-bj |> filter(area == "Statewide") |> arrange(month) |>
+  mutate(real_roll = roll12(real_wpgpd), nom_roll = roll12(win_per_game_per_day)) |>
+  filter(month >= start)
+ytop2 <- max(f2$real_wpgpd, na.rm = TRUE) * 1.06
+p2 <- ggplot(f2, aes(month)) +
+  event_layer(ytop2) +
+  geom_line(aes(y = real_wpgpd), colour = "grey55", linewidth = 0.3) +
+  geom_line(aes(y = nom_roll), colour = "#0072B2", linewidth = 0.7, linetype = "22") +
+  geom_line(aes(y = real_roll), colour = "#000000", linewidth = 0.9) +
+  annotate("text", x = as.Date("2000-03-01"), y = c(2080, 720), hjust = 0, size = 3,
+           label = c("Real (Dec-2025 $)", "Nominal $"),
+           colour = c("#000000", "#0072B2"), fontface = "bold") +
+  scale_y_continuous(labels = dollars, limits = c(0, ytop2), expand = expansion(c(0, 0.02))) +
+  scale_x_date(date_breaks = "4 years", date_labels = "%Y", expand = expansion(0.01)) +
+  labs(title = "After inflation, statewide take per table is about where it was in 2000",
+       subtitle = "Nevada blackjack win per game per day. Grey: monthly, real. Lines: 12-month rolling mean",
+       x = NULL, y = "Win per game per day ($)",
+       caption = paste0(src_cap, "\nRolling mean needs at least 10 of 12 months; closure months excluded."))
+save_fig(p2, "fig02_statewide_rolling")
+p2
+```
+
+## Fig 3: Seasonality (year x month heatmap)
+
+```{r fig03}
+f3 <- d |> filter(area == "Statewide") |>
+  mutate(year = year(month), mon = factor(month.abb[month(month)], month.abb))
+p3 <- ggplot(f3, aes(mon, year, fill = real_wpgpd)) +
+  geom_tile(colour = "white", linewidth = 0.3) +
+  geom_text(data = filter(f3, closed), label = "closed", size = 2, colour = "grey20") +
+  scale_fill_viridis_c(option = "cividis", labels = dollars, na.value = "grey90",
+                       name = "Real $ per\ngame per day") +
+  scale_y_reverse(breaks = seq(2000, 2026, 2), expand = c(0, 0)) +
+  scale_x_discrete(expand = c(0, 0)) +
+  labs(title = "Year matters more than month for the statewide take",
+       subtitle = "Statewide blackjack win per game per day by month and year, inflation-adjusted",
+       x = NULL, y = NULL, caption = paste0(src_cap, "\nGrey: no data (closure, or after Sep 2026).")) +
+  theme(panel.grid = element_blank(), legend.position = "right")
+save_fig(p3, "fig03_seasonality_heatmap")
+p3
+```
+
+## Fig 4: Distribution by market area (supports H3)
+
+```{r fig04}
+f4 <- d |> filter(area %in% eligible, !is.na(real_wpgpd)) |>
+  mutate(area = fct_reorder(area, real_wpgpd, median))
+n4 <- count(f4, area)
+p4 <- ggplot(f4, aes(real_wpgpd, area, fill = area)) +
+  geom_boxplot(outlier.size = 0.4, outlier.alpha = 0.4, linewidth = 0.3, width = 0.65) +
+  geom_text(data = n4, aes(x = Inf, y = area, label = paste0("n=", n)), hjust = 1.05, size = 2.5,
+            colour = "grey40", inherit.aes = FALSE) +
+  scale_fill_manual(values = area_cols, na.value = other_col, guide = "none") +
+  scale_x_continuous(labels = dollars, expand = expansion(c(0.02, 0.1))) +
+  labs(title = "Take per table differs sharply across Nevada's markets",
+       subtitle = "Monthly blackjack win per game per day, Jan 2000-Sep 2026, inflation-adjusted",
+       x = real_lab, y = NULL,
+       caption = paste0(src_cap, "\nLeaf areas with median >= 20 games. n = months; months are",
+                        " autocorrelated, so n overstates independent information.")) +
+  theme(panel.grid.major.y = element_blank())
+save_fig(p4, "fig04_area_distribution")
+p4
+```
+
+## Fig 5: Shock vs non-shock months (supports H1)
+
+```{r fig05}
+f5 <- d |> filter(area == "Statewide", !is.na(real_wpgpd)) |>
+  mutate(group = case_when(
+    month >= shocks$lo[1] & month <= shocks$hi[1] ~ "GFC\n2008-09",
+    month >= shocks$lo[2] & month <= shocks$hi[2] ~ "COVID\nMar-Dec 2020",
+    .default = "Other months\n2000-2026"),
+    group = factor(group, c("Other months\n2000-2026", "GFC\n2008-09", "COVID\nMar-Dec 2020")))
+m5 <- f5 |> group_by(group) |>
+  summarise(med = median(real_wpgpd), top = max(real_wpgpd), n = n())
+set.seed(5100)  # config.SEED; only affects jitter
+p5 <- ggplot(f5, aes(group, real_wpgpd)) +
+  geom_violin(fill = "grey90", colour = NA, scale = "width", width = 0.8) +
+  geom_jitter(aes(colour = group), width = 0.12, size = 0.9, alpha = 0.7) +
+  geom_crossbar(data = m5, aes(y = med, ymin = med, ymax = med), width = 0.5, linewidth = 0.4) +
+  geom_text(data = m5, aes(y = top, label = paste0("median ", dollars(med), "  (n = ", n, ")")),
+            vjust = -0.8, size = 2.9) +
+  scale_colour_manual(values = c("grey45", "#0072B2", "#D55E00"), guide = "none") +
+  scale_y_continuous(labels = dollars, expand = expansion(c(0.05, 0.1))) +
+  labs(title = "Take per table was lower in shock months, most of all during COVID",
+       subtitle = "Statewide blackjack win per game per day, inflation-adjusted, by period (H1 windows)",
+       x = NULL, y = real_lab,
+       caption = paste0(src_cap, "\nWindows from config.SHOCKS; Apr-May 2020 closure months excluded.",
+                        " Descriptive only; see H1 for the test.")) +
+  theme(panel.grid.major.x = element_blank())
+save_fig(p5, "fig05_shock_vs_other")
+p5
+```
+
+## Spot checks
+
+Plotted values against the raw sheet, recomputed by hand. Same three cells as the diagnosis.
+
+```{r checks}
+chk <- tribble(~area, ~month, ~win, ~count,
+  "Las Vegas Strip", "2008-12-01", 66414886.38, 1385,
+  "Reno", "2015-07-01", 3257420.65, 206,
+  "Statewide", "2020-07-01", 53965181.11, 1768) |>
+  mutate(month = as.Date(month), hand = win / count / 31) |>
+  left_join(bj |> select(area, month, win_per_game_per_day), by = c("area", "month"))
+stopifnot(isTRUE(all.equal(chk$hand, chk$win_per_game_per_day)))
+stopifnot(all(is.na(bj$win[bj$month %in% as.Date(c("2020-04-01", "2020-05-01"))])))
+chk
+```
