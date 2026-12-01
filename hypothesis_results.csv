@@ -1,0 +1,6 @@
+"test","p_value","significant"
+"Welch t-test A vs C",0.000163868095147553,TRUE
+"Welch t-test B vs D",3.68620333679755e-07,TRUE
+"Chi-square",0.0916390502490224,FALSE
+"One-way ANOVA",3.20429220782743e-08,TRUE
+"Welch ANOVA",3.18717242895027e-08,TRUE

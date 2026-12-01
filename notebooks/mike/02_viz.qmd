@@ -271,6 +271,75 @@ save_fig(p5, "fig05_shock_vs_other")
 p5
 ```
 
+## Fig 6: HHI over time by market area
+
+Reads `data/processed/hhi_*.csv` from `01_hhi.qmd`. Only the H2 areas are shown, because rural areas have no
+ownership mapped.
+
+```{r fig06}
+hhi_files <- here("data", "processed", c("hhi_by_area_period.csv", "hhi_area_summary.csv"))
+if (!all(file.exists(hhi_files))) stop("Render notebooks/mike/01_hhi.qmd first")
+hhi_area <- read_csv(hhi_files[1], show_col_types = FALSE)
+hhi_sum <- read_csv(hhi_files[2], show_col_types = FALSE)
+h2_areas <- hhi_sum$area[hhi_sum$h2_area]
+
+f6 <- hhi_area |> filter(area %in% h2_areas, fy >= 2000) |>
+  left_join(select(hhi_sum, area, mean_hhi), by = "area") |>
+  mutate(area = fct_reorder(area, mean_hhi))
+strip_events <- tibble(area = factor("Las Vegas Strip", levels(f6$area)), fy = c(2001, 2006),
+                       label = c("2000", "2005"), y = c(9600, 8200))
+short_area <- \(x) x |> str_replace("Bal\\. of Clark County", "Bal. of Clark") |>
+  str_replace("Downtown Las Vegas", "Downtown LV") |> str_replace("South Shore Lake Tahoe", "South Shore Tahoe")
+# DOJ/FTC 2023 Merger Guidelines: > 1,800 highly concentrated, 1,000-1,800 moderately (0-10,000 scale).
+p6 <- ggplot(f6, aes(fy, hhi, colour = area)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1800, ymax = Inf, fill = "grey92") +
+  geom_hline(yintercept = 1000, linetype = "dotted", colour = "grey55") +
+  geom_vline(data = strip_events, aes(xintercept = fy), linetype = "dashed", colour = "grey45") +
+  geom_text(data = strip_events, aes(x = fy + 0.4, y = y, label = label), hjust = 0, vjust = 1,
+            size = 2.1, colour = "grey25") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~area, nrow = 2, labeller = as_labeller(short_area)) +
+  scale_colour_manual(values = area_cols, na.value = "grey45", guide = "none") +
+  scale_y_continuous(labels = scales::label_comma(), limits = c(0, 10000), breaks = c(0, 1800, 5000, 10000)) +
+  scale_x_continuous(breaks = c(2000, 2010, 2020)) +
+  labs(title = "Most markets are highly concentrated; the Strip joined them in 2005",
+       subtitle = "HHI of parent-company shares of pit floor area, by fiscal year",
+       x = "Fiscal year (July-June)", y = "HHI (0-10,000)",
+       caption = paste0("DOJ/FTC 2023 bands: shaded above 1,800 = highly concentrated; dotted line 1,000.",
+                        "\nStrip lines: MGM buys Mirage Resorts (2000); MGM-Mandalay and Harrah's-Caesars (2005).",
+                        "\nSource: NGCB TL101; ownership in data/external (mostly unverified). Rural areas omitted.")) +
+  theme(strip.text = element_text(face = "bold", size = 8), panel.spacing = unit(0.8, "lines"))
+save_fig(p6, "fig06_hhi_timeline")
+p6
+```
+
+## Fig 7: HHI vs. take by area (supports H2)
+
+```{r fig07}
+f7 <- d |> filter(area %in% h2_areas, month < as.Date("2025-07-01")) |>
+  summarise(take = median(real_wpgpd, na.rm = TRUE), .by = area) |>
+  left_join(select(hhi_sum, area, mean_hhi, above_median_hhi), by = "area") |>
+  mutate(col = if_else(area %in% headline, area, "Other"),
+         grp = if_else(above_median_hhi, "Above-median HHI", "At or below median"))
+p7 <- ggplot(f7, aes(mean_hhi, take)) +
+  geom_vline(xintercept = hhi_sum$h2_median_hhi[1], linetype = "dashed", colour = "grey50") +
+  annotate("text", x = hhi_sum$h2_median_hhi[1], y = max(f7$take) * 1.02, hjust = -0.05, size = 2.6,
+           colour = "grey35", label = "H2 median split") +
+  geom_point(aes(colour = col, shape = grp), size = 3) +
+  ggrepel::geom_text_repel(aes(label = area), size = 2.8, seed = 5100, box.padding = 0.4) +
+  scale_colour_manual(values = c(area_cols, Other = other_col), guide = "none") +
+  scale_shape_manual(values = c("Above-median HHI" = 17, "At or below median" = 16), name = NULL) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  scale_y_continuous(labels = dollars) +
+  labs(title = "The more concentrated markets do not earn more per table",
+       subtitle = "Each point is one market area: mean HHI FY2000-2025 vs median take Jan 2000-Jun 2025",
+       x = "Mean HHI (0-10,000)", y = real_lab,
+       caption = paste0(src_cap, "\nn = 9 areas, so this is descriptive; the Strip is low-HHI and high-take.",
+                        " Association only, not causation."))
+save_fig(p7, "fig07_hhi_vs_take")
+p7
+```
+
 ## Spot checks
 
 Plotted values against the raw sheet, recomputed by hand. Same three cells as the diagnosis.

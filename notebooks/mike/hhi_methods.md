@@ -1,6 +1,6 @@
 # About the Data → Market concentration (HHI), draft
 
-*This section describes the method only. No HHI values are reported until the ownership data is verified (see `diagnosis_mike.md` §3).*
+*Provisional: as of 1 Dec 2026 only 75 of 195 ownership spells are source-verified. Every HHI row carries `owner_verified_share`. Code: `notebooks/mike/01_hhi.qmd`.*
 
 We measure ownership concentration in each market area with the Herfindahl-Hirschman Index:
 
@@ -13,6 +13,10 @@ Here $s_{f,a,t}$ is parent company $f$'s share of market area $a$ in fiscal year
 **Ownership timing.** Each property is linked to its parent company through dated ownership spells (start and end month), so mergers and sales change HHI in the year they close. The owner for a fiscal year (July-June) is the one in place on 1 January of that year. Properties under the same parent count as one firm. HHI is therefore annual; it changes when a deal closes, not month to month.
 
 **Areas.** We use the NGCB's non-overlapping market areas only, so no casino is counted in both a county total and one of its sub-areas. Each property is assigned to an area from its NGCB reporting district.
+
+**Robustness.** HHI from pit floor area and HHI from total casino floor area agree closely: across area-years r = 0.92 (Pearson) and 0.96 (Spearman), and the ranking of areas by mean HHI has Spearman ρ = 0.93.
+
+**H2 split.** For each area we take its mean HHI over FY2000–FY2025. The median is taken across the nine eligible areas whose ownership is mapped (median HHI ≈ 2,000), and an area is "above median" if its mean HHI is strictly greater. Four areas are above: Sparks, Boulder Strip, North Las Vegas and South Shore Lake Tahoe. The median area itself (Laughlin) counts as below.
 
 **Limitations.**
 1. Pit floor area is a proxy for blackjack market share, not a measure of it.

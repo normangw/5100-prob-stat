@@ -1,0 +1,193 @@
+---
+title: "HHI: ownership concentration by market area (Mike)"
+format:
+  html:
+    embed-resources: true
+    toc: true
+execute:
+  warning: false
+  message: false
+---
+
+HHI per NGCB leaf area and fiscal year, plus statewide, from Norman's `data/external/property_panel.csv`.
+Method write-up: `notebooks/mike/hhi_methods.md`.
+
+**Read this first.** Ownership is mostly unverified: most of the ownership spells are still "model-knowledge draft" (see
+`data/external/needs_review.md`). Every output row carries `owner_verified_share`, the share of the area's pit space
+whose owner comes from a source-checked spell. Treat HHI as provisional until that share is high.
+
+```{r setup}
+library(tidyverse)
+library(here)
+
+out_dir <- here("data", "processed")
+dir.create(out_dir, showWarnings = FALSE)
+
+# Mirrors config.LEAF_AREAS (non-overlapping NGCB areas).
+leaf_areas <- c(
+  "Bal. of Clark County", "Downtown Las Vegas", "Las Vegas Strip", "North Las Vegas", "Laughlin",
+  "Boulder Strip", "Mesquite", "Bal. of Washoe County", "Reno", "Sparks", "North Shore Lake Tahoe",
+  "Bal. of Elko County", "Wendover", "South Shore Lake Tahoe", "Churchill", "Nye", "Carson City"
+)
+# Leaf areas with median >= 20 blackjack games (eligible_leaf_areas(); same list 02_viz.qmd prints).
+eligible <- c(
+  "Bal. of Clark County", "Bal. of Elko County", "Boulder Strip", "Downtown Las Vegas",
+  "Las Vegas Strip", "Laughlin", "Mesquite", "North Las Vegas", "North Shore Lake Tahoe", "Reno",
+  "South Shore Lake Tahoe", "Sparks", "Wendover"
+)
+study_fy <- 2000:2025  # FY2000 = Jul 1999-Jun 2000; TL101 ends FY2025
+```
+
+## Data
+
+```{r data}
+panel <- read_csv(here("data", "external", "property_panel.csv"), show_col_types = FALSE)
+own <- read_csv(here("data", "external", "ownership.csv"), col_types = cols(.default = "c")) |>
+  mutate(start = as.Date(start), end = as.Date(end),
+         verified = str_detect(source, "^verified 2026-1[12]"))
+
+# Was the spell that sets this row's owner (in force on 1 Jan of the FY's end year) source-checked?
+spell_used <- panel |>
+  mutate(row = row_number(), mid = make_date(fy, 1, 1)) |>
+  select(row, property, mid) |>
+  inner_join(own |> select(property, start, end, verified), by = "property",
+             relationship = "many-to-many") |>
+  filter(start <= mid, is.na(end) | end > mid) |>
+  distinct(row, .keep_all = TRUE) |>
+  select(row, verified)
+panel <- panel |>
+  mutate(row = row_number()) |>
+  left_join(spell_used, by = "row") |>
+  mutate(verified = coalesce(verified, FALSE),  # no spell, or a mid-FY opening: not verified
+         mapped = owner_source != "independent default")
+
+count(panel, owner_source)
+```
+
+## HHI
+
+HHI = Σ (100 × share)², so it runs 0–10,000 (`hhi`); `hhi_frac` = `hhi` / 10,000 is the same index with
+fractional shares. Properties are first summed to their parent company, so two casinos under one owner are one firm.
+
+```{r hhi}
+firm_shares <- function(df, groups, w) df |>
+  summarise(x = sum(.data[[w]]), .by = all_of(c(groups, "parent_company"))) |>
+  mutate(share = x / sum(x), .by = all_of(groups))
+
+hhi_from_shares <- function(sh, groups) sh |>
+  summarise(hhi = sum((100 * share)^2), n_firms = n(),
+            cr4 = sum(head(sort(share, decreasing = TRUE), 4)), share_sum = sum(share),
+            .by = all_of(groups))
+
+leaf <- filter(panel, area %in% leaf_areas)
+shares_area <- firm_shares(leaf, c("area", "fy"), "pit")
+
+coverage <- leaf |>
+  summarise(owner_mapped_share = sum(pit[mapped]) / sum(pit),
+            owner_verified_share = sum(pit[verified]) / sum(pit),
+            n_properties = n(), .by = c(area, fy))
+
+hhi_area <- hhi_from_shares(shares_area, c("area", "fy")) |>
+  left_join(coverage, by = c("area", "fy")) |>
+  left_join(hhi_from_shares(firm_shares(leaf, c("area", "fy"), "total"), c("area", "fy")) |>
+              select(area, fy, hhi_total_sqft = hhi), by = c("area", "fy")) |>
+  mutate(hhi_frac = hhi / 10000, share_basis = "pit_sqft",
+         low_coverage = owner_mapped_share < 0.8, eligible = area %in% eligible) |>
+  arrange(area, fy)
+
+# Statewide = every property in Nevada, including areas with no blackjack sheet.
+hhi_state <- hhi_from_shares(firm_shares(panel, "fy", "pit"), "fy") |>
+  left_join(panel |> summarise(owner_mapped_share = sum(pit[mapped]) / sum(pit),
+                               owner_verified_share = sum(pit[verified]) / sum(pit), .by = fy),
+            by = "fy") |>
+  mutate(hhi_frac = hhi / 10000, share_basis = "pit_sqft") |>
+  arrange(fy)
+```
+
+## Unit checks
+
+```{r unit-checks}
+stopifnot(
+  all(abs(hhi_area$share_sum - 1) < 1e-6), all(abs(hhi_state$share_sum - 1) < 1e-6),
+  all(hhi_area$hhi >= 10000 / hhi_area$n_firms - 1e-6), all(hhi_area$hhi <= 10000 + 1e-6)
+)
+toy <- tibble(area = c("mono", "mono", "even", "even", "even", "even"), fy = 1,
+              parent_company = c("A", "A", "A", "B", "C", "D"), pit = c(3, 7, 5, 5, 5, 5))
+toy_hhi <- hhi_from_shares(firm_shares(toy, c("area", "fy"), "pit"), c("area", "fy"))
+stopifnot(toy_hhi$hhi[toy_hhi$area == "mono"] == 10000,   # two casinos, one owner = monopoly
+          abs(toy_hhi$hhi[toy_hhi$area == "even"] - 2500) < 1e-9)
+toy_hhi
+```
+
+## Hand cross-check (2 values)
+
+Recomputed with base R straight from the panel, not through the functions above.
+
+```{r hand-check}
+hand <- function(a, y) {
+  s <- tapply(panel$pit[panel$area == a & panel$fy == y],
+              panel$parent_company[panel$area == a & panel$fy == y], sum)
+  s <- s / sum(s)
+  c(hhi = sum((100 * s)^2), top = round(sort(s, decreasing = TRUE)[1:3], 3))
+}
+chk <- tribble(~area, ~fy, "Las Vegas Strip", 2025, "Laughlin", 2010) |>
+  mutate(hand = map2_dbl(area, fy, \(a, y) hand(a, y)[["hhi"]])) |>
+  left_join(select(hhi_area, area, fy, hhi), by = c("area", "fy"))
+stopifnot(isTRUE(all.equal(chk$hand, chk$hhi)))
+chk
+hand("Las Vegas Strip", 2025)
+```
+
+## Sensitivity: pit vs total floor area
+
+```{r sensitivity}
+sens <- filter(hhi_area, eligible, fy %in% study_fy)
+area_means <- summarise(sens, pit = mean(hhi), total = mean(hhi_total_sqft), .by = area)
+sens_tbl <- tibble(
+  comparison = c("area-years, Pearson", "area-years, Spearman", "area means, Spearman rank"),
+  r = c(cor(sens$hhi, sens$hhi_total_sqft), cor(sens$hhi, sens$hhi_total_sqft, method = "spearman"),
+        cor(area_means$pit, area_means$total, method = "spearman"))
+)
+sens_tbl
+if (any(sens_tbl$r < 0.8)) warning("pit and total floor-area HHI disagree (r < 0.8): report both")
+```
+
+## Area summary for H2
+
+Each area's **mean HHI over FY2000–FY2025**, then the **median across H2 areas**. H2 areas are eligible leaf areas
+(median ≥ 20 games) whose ownership is mapped at all. In rural areas no casino has a parent-company spell, so each
+casino counts as its own firm and their HHI only counts casinos. They get `above_median_hhi = NA`.
+
+```{r summary}
+hhi_summary <- hhi_area |>
+  filter(fy %in% study_fy) |>
+  summarise(mean_hhi = mean(hhi), mean_n_firms = mean(n_firms), mean_cr4 = mean(cr4),
+            mean_owner_mapped_share = mean(owner_mapped_share),
+            mean_owner_verified_share = mean(owner_verified_share), n_fy = n(), .by = area) |>
+  mutate(eligible = area %in% eligible, ownership_mapped = mean_owner_mapped_share > 0,
+         h2_area = eligible & ownership_mapped)
+h2_median <- median(hhi_summary$mean_hhi[hhi_summary$h2_area])
+hhi_summary <- hhi_summary |>
+  mutate(h2_median_hhi = h2_median,
+         above_median_hhi = if_else(h2_area, mean_hhi > h2_median, NA)) |>
+  arrange(desc(mean_hhi))
+hhi_summary |> select(area, mean_hhi, mean_n_firms, mean_owner_verified_share, h2_area, above_median_hhi)
+```
+
+## Save
+
+`data/processed/` is gitignored, so teammates regenerate these by rendering this file.
+
+```{r save}
+save_both <- function(x, name) {
+  write_csv(x, file.path(out_dir, paste0(name, ".csv")))
+  saveRDS(x, file.path(out_dir, paste0(name, ".rds")))
+}
+save_both(select(hhi_area, area, fy, hhi, hhi_frac, n_firms, cr4, owner_mapped_share,
+                 owner_verified_share, low_coverage, n_properties, eligible, hhi_total_sqft,
+                 share_basis), "hhi_by_area_period")
+save_both(select(hhi_state, fy, hhi, hhi_frac, n_firms, cr4, owner_mapped_share,
+                 owner_verified_share, share_basis), "hhi_statewide_period")
+save_both(hhi_summary, "hhi_area_summary")
+hhi_state |> filter(fy %in% study_fy) |> select(fy, hhi, n_firms, cr4, owner_verified_share)
+```
