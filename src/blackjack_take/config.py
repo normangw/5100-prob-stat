@@ -23,6 +23,10 @@ PROPERTY_MASTER_CSV = (
 PROCESSED_DIR = ROOT / "data" / "processed"
 CPI_CSV = ROOT / "data" / "raw" / "CPIAUCSL.csv"  # FRED CPI-U, SA, national (proxy for NV prices)
 CPI_BASE = "2025-12-01"  # real dollars are expressed in this month's prices
+NVUR_CSV = ROOT / "data" / "raw" / "NVUR.csv"  # FRED Nevada unemployment rate, SA, monthly
+# LVCVA "Las Vegas Historic Tourism Statistics" (annual, 1970-2025), parsed from the PDF in data/raw.
+LVCVA_PDF = ROOT / "data" / "raw" / "LVCVA Las Vegas Historical 1970 to 2025.pdf"
+LVCVA_CSV = ROOT / "data" / "external" / "lvcva_historic_1970_2025.csv"
 
 # Sheet name -> area label.
 BJ_SHEETS = {

@@ -65,3 +65,25 @@ def test_h1_split_excludes_closure_months(bj):
     assert not np.isnan(shock).any() and not np.isnan(other).any()
     # GFC 24 months + COVID Mar-Dec 2020 (10) minus 2 closed months
     assert len(shock) == 24 + 10 - 2
+
+
+def test_nvur_monthly_and_shutdown_gap_filled():
+    from blackjack_take.data.load import load_nvur
+
+    s = load_nvur()
+    assert s.index.min() == pd.Timestamp("1976-01-01")
+    assert s.loc["2000-01-01":].notna().all()
+    assert s.between(0, 40).all()
+
+
+def test_lvcva_annual_matches_pdf_spot_values():
+    from blackjack_take.data.load import load_lvcva
+
+    df = load_lvcva()
+    assert list(df.index) == list(range(1970, 2026))
+    assert df.loc[2020, "visitor_volume"] == 19_031_100
+    assert df.loc[2025, "clark_gaming_revenue_usd"] == 13_688_228_000
+    assert df.loc[1982, ["occupancy_midweek_pct", "occupancy_weekend_pct"]].isna().all()
+    assert (
+        df.loc[2021, "flags"] == "auto_traffic_i15_daily:estimate;clark_gaming_revenue_usd:revised"
+    )
