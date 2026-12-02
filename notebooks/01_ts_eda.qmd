@@ -1,0 +1,590 @@
+---
+title: "Time-series EDA: Nevada blackjack take and context series"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    fig.width: 9
+    fig.height: 4.5
+    dev: png
+    dpi: 110
+    fig.path: "../reports/figures/eda_"
+---
+
+## Setup and data
+
+```{r setup}
+library(TSA)      # load first so astsa's acf2 / lag1.plot are not masked
+library(astsa)
+library(tseries)
+library(readxl)
+library(zoo)
+library(lubridate)
+library(dplyr)
+library(tidyr)
+
+root <- if (dir.exists("../data")) ".." else "."
+
+# Sheet -> area (copied from src/blackjack_take/config.py BJ_SHEETS)
+bj_sheets <- c(
+  "Statewide" = "Statewide", "Clark County Games" = "Clark County",
+  "Washoe County Games" = "Washoe County", "Elko County Games" = "Elko County",
+  "Douglas County Games" = "Douglas County", "Bal. of Clark County Games" = "Bal. of Clark County",
+  "Downtown Games" = "Downtown Las Vegas", "LV Strip Games" = "Las Vegas Strip",
+  "N. Las Vegas Games" = "North Las Vegas", "Laughlin Games" = "Laughlin",
+  "Boulder Hwy Games" = "Boulder Strip", "Mesquite Games" = "Mesquite",
+  "Washoe Bal of Cty Games" = "Bal. of Washoe County", "Reno Games" = "Reno",
+  "Sparks Games" = "Sparks", "No Shore Lake Tahoe Games" = "North Shore Lake Tahoe",
+  "Elko Bal of County Games" = "Bal. of Elko County", "Wendover Games" = "Wendover",
+  "South Shore Lake Tahoe Games" = "South Shore Lake Tahoe", "Churchill Games" = "Churchill",
+  "Nye Games" = "Nye", "Carson City Games" = "Carson City"
+)
+parent_areas <- c("Statewide", "Clark County", "Washoe County", "Elko County", "Douglas County")
+leaf_areas <- setdiff(bj_sheets, parent_areas)
+
+bj_xlsx <- file.path(root, "data/raw/Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx")
+
+# CPI (Oct 2025 never published -> interpolated), deflated to 2025-12 prices
+cpi <- read.csv(file.path(root, "data/raw/CPIAUCSL.csv")) |>
+  mutate(month = as.Date(observation_date), cpi = suppressWarnings(as.numeric(CPIAUCSL))) |>
+  select(month, cpi) |>
+  mutate(cpi = na.approx(cpi, na.rm = FALSE))
+cpi_base <- cpi$cpi[cpi$month == as.Date("2025-12-01")]
+
+read_bj <- function(sheet, area) {
+  read_excel(bj_xlsx, sheet = sheet, skip = 1) |>
+    transmute(month = as.Date(paste0("01/", Period), format = "%d/%m/%Y"),
+              count = as.numeric(Count), drop = as.numeric(Drop), win = as.numeric(Win)) |>
+    filter(!is.na(month)) |>
+    mutate(area = area)
+}
+bj_raw <- bind_rows(Map(read_bj, names(bj_sheets), bj_sheets))
+grid <- seq(as.Date("1995-01-01"), max(bj_raw$month), by = "month")
+
+# Days games were open: casinos closed 17 Mar 2020 and reopened 4 Jun 2020, so those two
+# months are partial; dividing them by calendar days would understate take per day.
+open_days <- function(m) case_when(
+  m == as.Date("2020-03-01") ~ 17,
+  m == as.Date("2020-06-01") ~ 27,
+  TRUE ~ as.numeric(days_in_month(m)))
+
+# Full monthly grid per area; Count == 0 (Apr-May 2020 closure) -> NA, never zero take
+bj <- expand_grid(area = unname(bj_sheets), month = grid) |>
+  left_join(bj_raw, by = c("area", "month")) |>
+  mutate(closed  = coalesce(count, 0) == 0,
+         partial = month %in% as.Date(c("2020-03-01", "2020-06-01")),
+         across(c(count, drop, win), ~ if_else(closed, NA_real_, .x)),
+         wpgd = win / count / open_days(month),
+         hold = win / drop) |>
+  left_join(cpi, by = "month") |>
+  mutate(real_wpgd = wpgd / (cpi / cpi_base))
+
+nvur <- read.csv(file.path(root, "data/raw/NVUR.csv")) |>
+  mutate(month = as.Date(observation_date), nvur = suppressWarnings(as.numeric(NVUR))) |>
+  select(month, nvur) |>
+  mutate(nvur = na.approx(nvur, na.rm = FALSE))   # Oct 2025 interpolated (shutdown)
+
+lvcva <- read.csv(file.path(root, "data/external/lvcva_historic_1970_2025.csv"))
+
+sqft_xlsx <- file.path(root, "data/raw/Listing of Financial Statements Square Footage fy95 to fy25 - NWang 11.20.26.xlsx")
+pit_sqft <- bind_rows(lapply(excel_sheets(sqft_xlsx), function(s) {
+  d <- read_excel(sqft_xlsx, sheet = s, skip = 5)
+  tot <- d[grepl("^Totals", d$Location), ]
+  # FY t runs Jul (t-1) to Jun t but is labelled calendar year t below: a half-year mismatch,
+  # so an annual "lag 0" with square footage partly reflects the previous calendar year.
+  data.frame(year = as.integer(s), pit = as.numeric(tot$`Pit Games`[1]))
+}))
+
+# Sanity checks: Clark = its 7 sub-areas in every open month; real take about 1,700 in 2008 (CLAUDE.md)
+clark_kids <- c("Bal. of Clark County", "Downtown Las Vegas", "Las Vegas Strip", "North Las Vegas",
+                "Laughlin", "Boulder Strip", "Mesquite")
+chk <- bj |> filter(!closed, area %in% c(clark_kids, "Clark County")) |> group_by(month) |>
+  summarise(gap = sum(count[area %in% clark_kids], na.rm = TRUE) - sum(count[area == "Clark County"]))
+stopifnot(all(abs(chk$gap) < 1e-6))
+real08 <- mean(bj$real_wpgd[bj$area == "Statewide" & year(bj$month) == 2008])
+stopifnot(real08 > 1500, real08 < 1900)
+
+# Monthly ts objects. Closure months (and Mesquite/Churchill gaps) are NA in the data;
+# decompose(), acf() and adf.test() cannot take NA, so they are linearly interpolated HERE ONLY.
+to_ts <- function(v, start = c(1995, 1)) ts(na.approx(v, na.rm = FALSE), start = start, frequency = 12)
+sw <- filter(bj, area == "Statewide")
+real  <- to_ts(sw$real_wpgd)
+nom   <- to_ts(sw$wpgd)
+hold  <- to_ts(100 * sw$hold)
+games <- to_ts(sw$count)
+nv_m  <- nvur |> filter(month >= as.Date("1995-01-01"), month <= max(grid))
+nvts  <- ts(nv_m$nvur, start = c(1995, 1), frequency = 12)
+cpi_m <- cpi |> filter(month >= as.Date("1995-01-01"), month <= max(grid))
+cpits <- ts(cpi_m$cpi, start = c(1995, 1), frequency = 12)
+```
+
+```{r helpers}
+# Shade GFC (2008-09) and COVID (2020-03..2020-12); dashed lines mark the Apr-May 2020 closure
+shade <- function() {
+  u <- par("usr")
+  rect(2008, u[3], 2010, u[4], col = adjustcolor("orange", .18), border = NA)
+  rect(2020 + 2/12, u[3], 2021, u[4], col = adjustcolor("red", .15), border = NA)
+  abline(v = 2020 + c(3, 4)/12, lty = 2, col = "red")
+}
+plot_ts <- function(x, main, ylab) { tsplot(x, main = main, ylab = ylab, col = 4, lwd = 1.3); shade() }
+
+# ADF (course method, Course/Modeling 2.8.1). KPSS is not in the course; it is here because the
+# project rules require it next to ADF. tseries::adf.test always includes a trend, so KPSS uses
+# null = "Trend" to test the same deterministic terms.
+st_tests <- function(x, label = deparse(substitute(x))) {
+  a <- adf.test(x); k <- suppressWarnings(kpss.test(x, null = "Trend"))
+  data.frame(series = label, ADF_stat = round(a$statistic, 3), ADF_p = round(a$p.value, 3),
+             KPSS_stat = round(k$statistic, 3), KPSS_p = round(k$p.value, 3),
+             verdict = ifelse(a$p.value < .05 & k$p.value > .05, "stationary",
+                       ifelse(a$p.value >= .05 & k$p.value <= .05, "non-stationary", "mixed")),
+             row.names = NULL)
+}
+diff_pair <- function(x, name) {
+  par(mfrow = c(2, 1))
+  tsplot(diff(x), main = paste("First difference:", name), ylab = "diff(x)", col = 4); shade()
+  tsplot(diff(log(x)), main = paste("First difference of log:", name), ylab = "diff(log x)", col = 2); shade()
+  par(mfrow = c(1, 1))
+}
+```
+
+## 1. Statewide real win per game per day (primary series)
+
+```{r real-plot}
+plot_ts(real, "Statewide blackjack win/game/day (Dec-2025 dollars)", "$ per game per day")
+```
+
+Real take hovers near $1,600-1,700 with no long-run trend, but it climbs into 2007, drops sharply through the GFC to about $1,400 in 2010-12, falls to about $1,000-1,300 in the second half of 2020 after the closure (March and June are measured over the days casinos were open), then jumps to a higher and noisier post-2021 level.
+
+```{r real-decomp, fig.height=7}
+plot(decompose(real, type = "additive"))
+```
+
+The trend tracks the GFC trough and the post-2021 jump, the seasonal factor is regular with a February peak (about +$180) and April/June dips (about -$100), and the remainder is roughly constant noise apart from the 2020 shock; as with any classical decomposition, the first and last six months have no trend, the seasonal pattern is forced to be identical every year, and the 2020 outlier leaks into the trend.
+
+```{r real-decomp-mult, fig.height=7}
+plot(decompose(real, type = "multiplicative"))
+```
+
+The multiplicative version gives the same trend and a February factor of about 1.10, so the seasonal swing does not visibly scale with the level and the additive form is adequate.
+
+```{r real-lag, fig.height=7}
+lag1.plot(real, 12)
+```
+
+Every lag from 1 to 12 shows a moderate positive linear relationship (r about 0.24-0.45), with lag 12 (0.41) standing out against lags 10-11, which points to persistence plus annual seasonality.
+
+```{r real-acf, fig.height=5.5}
+acf2(real, max.lag = 48, main = "Real win/game/day")
+```
+
+The ACF decays slowly with a bump at lag 12 and a PACF cut-off after about lag 3 plus a lag-12 spike, so the level is persistent and seasonal; the tests below disagree on the full sample (ADF p = 0.029 says stationary, KPSS p = 0.01 says not) and both say non-stationary for 1995-2019 (ADF p = 0.062), so the level should be treated as non-stationary and differenced.
+
+```{r real-adf}
+# Full sample vs pre-2020 (the pre-shock window the SARIMA will be fitted on).
+# The 2008 and 2020 breaks are judged from the plots; no formal break test is run.
+rbind(st_tests(real, "real 1995-2026"),
+      st_tests(window(real, end = c(2019, 12)), "real 1995-2019"))
+```
+
+```{r real-diff, fig.height=6}
+diff_pair(real, "real win/game/day")
+```
+
+Both differenced series fluctuate around zero and look nearly identical, and the log adds little because the swings still widen after 2021 in either form, confirming that the log is not doing the variance work.
+
+```{r real-dchoice, fig.height=4}
+# No log (variance does not grow with the level). Course/ARIMA 1.6.4 and 2.5.2: try ordinary,
+# seasonal and both; a strongly negative lag-1 ACF means over-differencing; tie-break on lower SD.
+cands <- list("diff(real)" = diff(real), "diff(real, 12)" = diff(real, 12),
+              "diff(diff(real), 12)" = diff(diff(real), 12))
+par(mfrow = c(1, 3))
+for (n in names(cands)) acf(cands[[n]], lag.max = 48, main = n, xlab = "")
+par(mfrow = c(1, 1))
+data.frame(series = names(cands), sd = sapply(cands, function(x) round(sd(x), 1)),
+           acf_lag1 = sapply(cands, function(x) round(stats::acf(x, plot = FALSE)$acf[2], 3)),
+           row.names = NULL)
+do.call(rbind, Map(st_tests, cands, names(cands)))
+```
+
+First differencing leaves a strongly negative lag-1 ACF (-0.54) and so does differencing both ways (-0.51, with the highest SD of 315), which the course reads as over-differencing, while the seasonal difference alone has the lowest SD (270) and a positive lag-1 (0.32), so diff(real, 12) is the minimum differencing that makes the series stationary.
+
+```{r real-final, fig.height=5.5}
+real_d <- diff(real, 12)
+acf2(real_d, max.lag = 48, main = "diff(real, 12)")
+```
+
+The ACF of the seasonally differenced series decays to zero within about six lags with a negative spike at lag 12 (-0.36), and the PACF cuts off after lags 2-3 with negative spikes at lags 12, 24 and 36, which points to an AR(1-2) term with a seasonal MA(1) for the SARIMA step.
+
+## 2. Statewide nominal win per game per day (check)
+
+```{r nom-plot}
+plot_ts(nom, "Statewide blackjack win/game/day (nominal $)", "$ per game per day")
+```
+
+Nominal take roughly doubles from about $800 in 1995 to about $1,800 after 2021, so unlike the real series it has a clear upward trend that is mostly inflation.
+
+```{r nom-decomp, fig.height=7}
+plot(decompose(nom, type = "multiplicative"))
+```
+
+The multiplicative decomposition shows a rising trend with the GFC dip and the 2021 step, the same February-high seasonal pattern as the real series, and a remainder that widens after 2021.
+
+```{r nom-lag, fig.height=7}
+lag1.plot(nom, 12)
+```
+
+The lag plots are tighter and more linear than for the real series because the shared inflation trend inflates every lag correlation.
+
+```{r nom-acf, fig.height=5.5}
+acf2(nom, max.lag = 48, main = "Nominal win/game/day")
+st_tests(nom, "nominal (level)")
+```
+
+The ACF stays high and decays slowly, the signature of a trend, and ADF (p = 0.12) with KPSS (p = 0.01) both call the level non-stationary.
+
+```{r nom-diff, fig.height=6}
+diff_pair(nom, "nominal win/game/day")
+rbind(st_tests(diff(nom), "diff(nom)"), st_tests(diff(log(nom)), "diff(log nom)"))
+```
+
+The plain difference fans out as the nominal level rises after 2021 while the log difference stays more even, so the log is worth applying to the nominal series, and both forms pass ADF and KPSS.
+
+## 3. Statewide hold % (supply-robust check)
+
+```{r hold-plot}
+plot_ts(hold, "Statewide blackjack hold (win / drop)", "hold %")
+```
+
+Hold drifts between about 11% and 15%, dips in 2005 and over 2008-2013, rises to a 2016-2023 high near 15%, and falls back toward 12% by 2026, with month-to-month noise that grows after 2010.
+
+```{r hold-decomp, fig.height=7}
+plot(decompose(hold, type = "additive"))
+```
+
+The trend shows the GFC-era trough and the 2016-2023 plateau, the seasonal factor is tiny (about ±0.3 points, high in February and low in December), and the remainder carries most of the monthly movement.
+
+```{r hold-lag, fig.height=7}
+lag1.plot(hold, 12)
+```
+
+The positive relationship holds at every lag up to 12 with similar strength, so hold has long memory rather than a sharp seasonal lag.
+
+```{r hold-acf, fig.height=5.5}
+acf2(hold, max.lag = 48, main = "Hold %")
+st_tests(hold, "hold (level)")
+```
+
+The ACF decays very slowly from about 0.55 and the PACF cuts off after lag 3 to 4, an AR-like persistent series, and both ADF (p = 0.28) and KPSS (p = 0.01) say non-stationary in levels.
+
+```{r hold-diff, fig.height=6}
+diff_pair(hold, "hold %")
+rbind(st_tests(diff(hold), "diff(hold)"), st_tests(diff(log(hold)), "diff(log hold)"))
+```
+
+Differencing removes the level shifts in both forms but the spread still grows after 2010 even in logs, so the variance change is real and not a scale effect.
+
+## 4. Statewide game count (supply)
+
+```{r games-plot}
+plot_ts(games, "Statewide blackjack tables (game count)", "games")
+```
+
+Game count falls almost linearly from about 3,600 in 2000 to 2,300 in early 2020, drops abruptly to about 1,650 at reopening, and then holds flat near 1,900-2,000.
+
+```{r games-decomp, fig.height=7}
+plot(decompose(games, type = "additive"))
+```
+
+The trend reproduces the long decline and the 2020 step down, and the seasonal factor is small (about ±20 games), so supply is driven by trend and the 2020 break rather than by season.
+
+```{r games-lag, fig.height=7}
+lag1.plot(games, 12)
+```
+
+The lag plots lie on an almost perfect line at every lag, the visual signature of a smooth, trending, non-stationary series.
+
+```{r games-acf, fig.height=5.5}
+acf2(games, max.lag = 48, main = "Game count")
+st_tests(games, "games (level)")
+```
+
+The ACF stays above 0.6 out to lag 48 and the PACF has a single spike near 1 at lag 1, a textbook random-walk-with-drift pattern, and ADF/KPSS agree that the level is non-stationary.
+
+```{r games-diff, fig.height=6}
+diff_pair(games, "game count")
+rbind(st_tests(diff(games), "diff(games)"), st_tests(diff(log(games)), "diff(log games)"))
+```
+
+The plain and log differences look the same apart from scale, so a log is not called for, and the first difference is stationary noise apart from the 2020 closure and reopening spikes.
+
+## 5. Nevada unemployment rate (FRED NVUR, SA)
+
+```{r nv-plot}
+plot_ts(nvts, "Nevada unemployment rate (SA)", "%")
+```
+
+Unemployment sits at 4-6% except for the GFC climb to about 13.5% in 2010-11 with a slow decline to 2019, and the April 2020 spike to about 30% that unwinds within a year.
+
+```{r nv-decomp, fig.height=7}
+plot(decompose(nvts, type = "additive"))
+```
+
+The series is already seasonally adjusted, so the trend carries almost everything, and the small seasonal component is an artefact of the 2020 spike falling in April-May.
+
+```{r nv-lag, fig.height=7}
+lag1.plot(nvts, 12)
+```
+
+Points hug the 45-degree line at every lag, so unemployment is extremely persistent month to month.
+
+```{r nv-acf, fig.height=5.5}
+acf2(nvts, max.lag = 48, main = "NV unemployment")
+st_tests(nvts, "nvur (level)")
+```
+
+The ACF decays very slowly and the PACF is dominated by lag 1, and ADF (p = 0.28) with KPSS (p = 0.01) both say non-stationary in levels.
+
+```{r nv-diff, fig.height=6}
+diff_pair(nvts, "NV unemployment")
+rbind(st_tests(diff(nvts), "diff(nvur)"), st_tests(diff(log(nvts)), "diff(log nvur)"))
+```
+
+The first difference is flat except for the 2020 spike, and logging does not tame that outlier, so plain diff(NVUR) is used for the cross-correlation.
+
+## 6. CPI-U (deflator)
+
+```{r cpi-plot}
+plot_ts(cpits, "CPI-U (SA, national)", "index 1982-84 = 100")
+```
+
+CPI rises smoothly and almost linearly over the whole sample, with a visibly steeper climb in 2021-2023.
+
+```{r cpi-decomp, fig.height=7}
+plot(decompose(cpits, type = "multiplicative"))
+```
+
+The trend accounts for essentially all variation and the seasonal factors are all within 0.1% of 1, as expected for a seasonally adjusted index.
+
+```{r cpi-acf, fig.height=5.5}
+acf2(cpits, max.lag = 48, main = "CPI")
+rbind(st_tests(cpits, "cpi (level)"), st_tests(diff(log(cpits)), "diff(log cpi)"))
+```
+
+The ACF is near 1 at every lag, so CPI is a trending integrated series; diff(log CPI), the monthly inflation rate, passes ADF (p = 0.01) but KPSS rejects trend-stationarity (p = 0.02), because inflation itself shifted in 2021-23.
+
+```{r cpi-diff, fig.height=6}
+diff_pair(cpits, "CPI")
+```
+
+The first difference shows the 2008 deflation dip, the 2020 dip and the 2021-22 inflation surge, and the log difference has the same shape because the index level varies by less than a factor of 2.
+
+## 7. Leaf areas (real win/game/day)
+
+```{r areas-setup}
+med_games <- bj |> filter(area %in% leaf_areas) |> group_by(area) |>
+  summarise(med = median(count, na.rm = TRUE)) |> filter(med >= 20) |> arrange(desc(med))
+areas <- med_games$area
+area_ts <- lapply(setNames(areas, areas), function(a) to_ts(bj$real_wpgd[bj$area == a]))
+# Churchill ends 2025-01: na.approx leaves trailing NA, so drop them
+area_ts <- lapply(area_ts, function(x) na.omit(x))
+med_games
+```
+
+```{r areas-plot, fig.height=10}
+par(mfrow = c(ceiling(length(areas) / 3), 3), mar = c(2, 3, 2, 1))
+for (a in areas) { tsplot(area_ts[[a]], main = a, ylab = "", col = 4); shade() }
+par(mfrow = c(1, 1))
+```
+
+Most areas share the GFC drop and the 2020 collapse, but they diverge after 2021: the Strip, Balance of Clark, Boulder Strip, North Las Vegas and Mesquite jump up, while Sparks, Downtown and the Tahoe areas stay flat or keep falling.
+
+```{r areas-acf, fig.height=10}
+par(mfrow = c(ceiling(length(areas) / 3), 3), mar = c(2, 3, 2, 1))
+for (a in areas) acf(area_ts[[a]], lag.max = 48, main = a, xlab = "")
+par(mfrow = c(1, 1))
+```
+
+Downtown, Reno, Balance of Clark, North Las Vegas, Sparks and Elko show slowly decaying ACFs (non-stationary levels), the Strip decays faster, and Laughlin, both Tahoe areas, Wendover and Mesquite have clear peaks at lags 12, 24 and 36 from strong annual seasonality.
+
+```{r areas-pacf, fig.height=10}
+par(mfrow = c(ceiling(length(areas) / 3), 3), mar = c(2, 3, 2, 1))
+for (a in areas) pacf(area_ts[[a]], lag.max = 48, main = a, xlab = "")
+par(mfrow = c(1, 1))
+```
+
+Most PACFs cut off within the first few lags, with extra spikes at lag 12 in the resort-seasonal areas (Tahoe, Laughlin, Wendover), consistent with AR(p) plus seasonal AR terms.
+
+```{r areas-dacf, fig.height=10}
+par(mfrow = c(ceiling(length(areas) / 3), 3), mar = c(2, 3, 2, 1))
+for (a in areas) acf(diff(area_ts[[a]]), lag.max = 48, main = paste("diff:", a), xlab = "")  # plain diff: small areas have months with negative win
+par(mfrow = c(1, 1))
+```
+
+After differencing, the slow decay disappears and the main remaining structure is a negative lag-1 spike, plus seasonal spikes in the Tahoe areas, Laughlin and Wendover; every differenced area series passes ADF and KPSS.
+
+```{r areas-adf}
+bind_rows(lapply(areas, function(a) rbind(st_tests(area_ts[[a]], paste(a, "level")),
+                                         st_tests(diff(area_ts[[a]]), paste(a, "diff")))))
+```
+
+## 8. Annual series (LVCVA visitors, Clark gaming revenue, pit square footage)
+
+```{r annual-setup}
+yr <- function(a) bj |> filter(area == a, year(month) <= 2025) |> group_by(year = year(month)) |>
+  summarise(v = mean(real_wpgd, na.rm = TRUE))
+ann <- yr("Statewide") |> rename(sw_real = v) |>
+  left_join(rename(yr("Clark County"), clark_real = v), by = "year") |>
+  left_join(select(lvcva, year, visitors = visitor_volume, gaming_rev = clark_gaming_revenue_usd), by = "year") |>
+  left_join(pit_sqft, by = "year")
+A <- function(v) ts(v, start = min(ann$year), frequency = 1)
+visitors <- A(ann$visitors / 1e6); gaming_rev <- A(ann$gaming_rev / 1e9); pit <- A(ann$pit / 1e3)
+sw_ann <- A(ann$sw_real); clark_ann <- A(ann$clark_real)
+head(ann); tail(ann)
+```
+
+```{r annual-plot, fig.height=8}
+par(mfrow = c(3, 1))
+plot_ts(visitors, "Las Vegas visitor volume (LVCVA)", "millions")
+plot_ts(gaming_rev, "Clark County gaming revenue (nominal, LVCVA)", "$ billions")
+plot_ts(pit, "Statewide pit square footage (TL101, FY end year)", "thousand sq ft")
+par(mfrow = c(1, 1))
+```
+
+Visitors and Clark gaming revenue both grow to 2007, dip in the GFC, recover, and collapse in 2020 before rebounding, while pit square footage rises until about 2010 and then slowly declines with a 2021 dip.
+
+```{r annual-lag, fig.height=4}
+lag1.plot(visitors, 4)
+lag1.plot(pit, 4)
+```
+
+The annual lag-1 plots show strong positive dependence for both visitors and pit square footage, but they rest on about 30 points, and the single 2020 point sits well off the line.
+
+```{r annual-acf, fig.height=5}
+acf2(visitors, max.lag = 12, main = "Visitors")
+acf2(gaming_rev, max.lag = 12, main = "Clark gaming revenue")
+acf2(pit, max.lag = 12, main = "Pit sq ft")
+```
+
+For visitors only lag 1 clears the wide band (n is about 31), and the other annual series also decay quickly, so with this little data an annual AR(1) is about all the ACF can identify.
+
+```{r annual-adf}
+rbind(st_tests(visitors), st_tests(diff(log(visitors)), "diff log visitors"),
+      st_tests(gaming_rev), st_tests(diff(log(gaming_rev)), "diff log gaming_rev"),
+      st_tests(pit), st_tests(diff(log(pit)), "diff log pit"))
+```
+
+```{r annual-diff, fig.height=8}
+par(mfrow = c(3, 1))
+tsplot(diff(log(visitors)), main = "diff log visitors", col = 2); shade()
+tsplot(diff(log(gaming_rev)), main = "diff log Clark gaming revenue", col = 2); shade()
+tsplot(diff(log(pit)), main = "diff log pit sq ft", col = 2); shade()
+par(mfrow = c(1, 1))
+```
+
+The differenced annual series are dominated by the 2020 drop and 2021 rebound, and diff-log pit square footage and gaming revenue still fail ADF (p = 0.17 and 0.09) with about 30 points, so the annual stationarity results are fragile.
+
+## 9. Cross-correlation (stationary, differenced series only)
+
+Cross-correlation and prewhitening are not in the course notes; they are used here because the project compares take with unemployment, visitors and other areas, and raw CCF bands are only valid once one series is white noise. Monthly series are differenced once on both sides (no log, as for real take above).
+
+```{r ccf-nvur, fig.height=4}
+d_real <- diff(real); d_nv <- diff(nvts)
+ccf2(d_real, d_nv, max.lag = 24, main = "diff real take vs diff NVUR (full sample)")
+```
+
+With March and June 2020 measured over open days, the large one-month spike disappears (lag -1 is now -0.08) and only 1 of 49 lags crosses the band (lag -18, r = 0.13), about what chance alone produces.
+
+```{r ccf-nvur-mask, fig.height=4}
+# Mask Mar 2020 - Jun 2021 so the closure and reopening do not drive the correlation
+m <- time(d_real) >= 2020 + 2/12 & time(d_real) < 2021.5
+d_real_m <- replace(d_real, m, NA); d_nv_m <- replace(d_nv, m, NA)
+ccf(d_real_m, d_nv_m, lag.max = 24, na.action = na.pass, main = "diff real take vs diff NVUR (2020-21 masked)")
+```
+
+With March 2020 to June 2021 removed, no lag comes near the band (largest |r| = 0.06), so outside the shock month-to-month changes in take and unemployment are unrelated.
+
+```{r ccf-nvur-pw, fig.height=4}
+TSA::prewhiten(d_nv, d_real, lag.max = 24, main = "Prewhitened: diff NVUR (x) vs diff real take (y)")
+```
+
+After prewhitening on an AR model for unemployment, nothing clearly exceeds the band (largest r = 0.11 at lag 18), which confirms there is no lead or lag between unemployment and take.
+
+```{r ccf-nvur-lag2, fig.height=6}
+lag2.plot(d_nv, d_real, max.lag = 8)
+```
+
+The lag scatterplots of take changes against past unemployment changes are flat clouds with a few 2020 points far from the rest, so no lag shows a real relationship.
+
+```{r ccf-split}
+# Take per game per day = hold (price: share of the drop kept) x drop per game per day (volume).
+dpg <- to_ts(sw$drop / sw$count / open_days(sw$month) / (sw$cpi / cpi_base))
+c(identity_R2 = summary(lm(log(real) ~ log(hold) + log(dpg)))$r.squared,
+  r_take_hold = cor(diff(log(real)), diff(log(hold))),
+  r_take_dpg  = cor(diff(log(real)), diff(log(dpg))))
+```
+
+```{r ccf-hold-dpg, fig.height=4}
+par(mfrow = c(1, 2))
+ccf2(diff(log(hold)), diff(log(dpg)), max.lag = 24, main = "hold vs drop/game (raw)")
+TSA::prewhiten(diff(log(hold)), diff(log(dpg)), lag.max = 24, main = "hold vs drop/game (prewhitened)")
+par(mfrow = c(1, 1))
+```
+
+Take is almost exactly hold x drop per game (R² = 0.99998) and its monthly changes correlate about equally with hold (0.69) and drop per game (0.70), while the two components barely move together (largest r = -0.20 at lag -7 raw, -0.16 prewhitened), so price and volume each drive take on their own.
+
+```{r ccf-games, fig.height=4}
+ccf2(d_real, diff(games), max.lag = 24, main = "diff real take vs diff game count")
+```
+
+Changes in take and game count are essentially unrelated, with only scattered spikes just above the band (largest r = 0.13 at lag -17).
+
+```{r ccf-areas, fig.height=4}
+strip <- diff(area_ts[["Las Vegas Strip"]]); reno <- diff(area_ts[["Reno"]])
+dtwn  <- diff(area_ts[["Downtown Las Vegas"]])
+par(mfrow = c(1, 3))
+ccf2(strip, reno, max.lag = 24, main = "Strip vs Reno")
+ccf2(strip, dtwn, max.lag = 24, main = "Strip vs Downtown")
+ccf2(dtwn, reno, max.lag = 24, main = "Downtown vs Reno")
+par(mfrow = c(1, 1))
+```
+
+The areas barely move together month to month: Strip-Downtown has r = 0.16 at lag 0 and Strip-Reno nothing above 0.10, so monthly area take is mostly area-specific noise.
+
+```{r ccf-areas-pw, fig.height=4}
+TSA::prewhiten(strip, dtwn, lag.max = 24, main = "Prewhitened: Strip (x) vs Downtown (y)")
+```
+
+After prewhitening the Strip series, the Strip-Downtown link at lag 0 is a little clearer (r = 0.19), the only sign of a shared Las Vegas shock in the monthly data.
+
+```{r ccf-annual, fig.height=4}
+# Annual growth rates (diff log) so series in different units are comparable.
+# n is about 30 years: bands are wide and these are exploratory.
+d_clark <- diff(log(clark_ann)); d_sw <- diff(log(sw_ann))
+dv <- diff(log(visitors)); dr <- diff(log(gaming_rev))
+par(mfrow = c(1, 3))
+ccf2(d_clark, dv, max.lag = 6, main = "Clark take vs visitors")
+ccf2(d_clark, dr, max.lag = 6, main = "Clark take vs gaming rev")
+ccf2(d_sw, diff(log(pit)), max.lag = 6, main = "Statewide take vs pit sq ft")
+par(mfrow = c(1, 1))
+keep <- !(time(d_clark) %in% c(2020, 2021))
+data.frame(pair = c("Clark take vs visitors", "Clark take vs gaming revenue"),
+           r_all = round(c(cor(d_clark, dv), cor(d_clark, dr)), 3),
+           r_without_2020_21 = round(c(cor(d_clark[keep], dv[keep]), cor(d_clark[keep], dr[keep])), 3),
+           band_without = round(2 / sqrt(sum(keep)), 3))
+```
+
+Annual Clark take growth moves with visitor growth (r = 0.61) and gaming-revenue growth (r = 0.77) at lag 0, but without 2020-21 these fall to 0.45 and 0.71 against a band of 0.38, and blackjack win is itself about 11% of Clark gaming revenue, so part of the second link is built in; pit square footage shows no link.
+
+```{r ccf-annual-pw, fig.height=4}
+TSA::prewhiten(diff(log(visitors)), d_clark, lag.max = 6,
+               main = "Prewhitened: diff log visitors (x) vs diff log Clark take (y)")
+```
+
+After prewhitening, the lag-0 visitor link disappears and alternating spikes near ±0.6 appear at lags -6 to -2, the pattern of an over-fitted AR filter on about 30 points, so this panel is not interpretable evidence of a lead or lag.
