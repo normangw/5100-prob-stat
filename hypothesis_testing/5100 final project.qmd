@@ -1,0 +1,443 @@
+---
+title: "Blackjack Simulation and Hypothesis Testing"
+author: "Zichen Tian(Semir)"
+format: html
+execute:
+  warning: false
+  message: false
+---
+
+## Blackjack rule and function
+
+The deck contains 13 card, with four cards with value of 10 (10, J, Q, K). Cards are drawn with replacement.
+
+```{r}
+library(tidyverse)
+library(boot)
+
+set.seed(123)
+deck <- c(2:9, rep(10, 4), 11)
+sample(deck, size = 2, replace = TRUE)
+```
+
+Hand Value Calculation: find the total hand value and adjust A from 11 to 1 when the total exceeds 21
+
+```{r}
+hand_value <- function(hand) {
+  total <- sum(hand)
+  aces <- sum(hand == 11)
+  while (total > 21 && aces > 0) {
+    total <- total - 10
+    aces <- aces - 1
+  }
+  
+  return(total)
+}
+```
+
+Player can take another card if value is below 17
+
+```{r}
+if_extra <- function(hand) {
+  while (hand_value(hand) < 17) {
+    hand <- c(hand, sample(deck, size = 1, replace = TRUE))
+  }
+  return(hand)}
+```
+
+Soft 17: If the total hand value is 17 and at least one Ace is counted as 11, the hand is considered a soft 17.
+
+```{r}
+soft17 <- function(hand) {
+  return(
+    hand_value(hand) == 17 &&
+      any(hand == 11) &&
+      sum(ifelse(hand == 11, 1, hand)) == 7
+  )
+}
+```
+
+Dealer Strategy: 
+  - S17: The dealer stands on soft 17.
+  - H17: The dealer hits on soft 17.
+
+```{r}
+dealer_extra <- function(hand, hit_soft17 = FALSE) {
+  
+  while (hand_value(hand) < 17 ||
+         (hit_soft17 && soft17(hand))) {
+    
+    hand <- c(hand, sample(deck, size = 1, replace = TRUE))
+  }
+  
+  return(hand)
+}
+```
+
+### Simulate One Blackjack Hand
+
+```{r}
+simulate_hand <- function(payout = 1.5, hit_soft17 = FALSE) {
+  
+  # Initial cards
+  player <- sample(deck, size = 2, replace = TRUE)
+  dealer <- sample(deck, size = 2, replace = TRUE)
+  
+  # Check natural blackjack
+  player_bj <- hand_value(player) == 21
+  dealer_bj <- hand_value(dealer) == 21
+  
+  if (player_bj && dealer_bj) {
+    return(0)
+  }
+  
+  if (player_bj) {
+    return(payout)
+  }
+  
+  if (dealer_bj) {
+    return(-1)
+  }
+  
+  # Player strategy
+  player <- if_extra(player)
+  player_total <- hand_value(player)
+  
+  if (player_total > 21) {
+    return(-1)
+  }
+  
+  # Dealer strategy
+  dealer <- dealer_extra(dealer, hit_soft17)
+  dealer_total <- hand_value(dealer)
+  
+  # result
+  if (dealer_total > 21 || player_total > dealer_total) {
+    return(1)
+  } else if (player_total == dealer_total) {
+    return(0)
+  } else {
+    return(-1)
+  }
+}
+```
+
+## Monte Carlo simulation
+```{r}
+set.seed(123)
+
+n <- 100000
+
+group_A <- replicate(n, simulate_hand(1.5, FALSE)) # 3:2 payout, dealer stands on soft 17 (S17).
+group_B <- replicate(n, simulate_hand(1.5, TRUE)) # 3:2 payout, dealer hits on soft 17 (H17).
+group_C <- replicate(n, simulate_hand(1.2, FALSE)) # 6:5 payout, dealer stands on soft 17 (S17)
+group_D <- replicate(n, simulate_hand(1.2, TRUE)) # 6:5 payout, dealer hits on soft 17 (H17)
+
+head(group_A)
+head(group_B)
+head(group_C)
+head(group_D)
+
+```
+
+### Data Preparation
+
+Combine all simulation result into one data frame
+```{r}
+simulation_data <- data.frame(
+  rule = rep(c("A", "B", "C", "D"), each = n),
+  player_return = c(group_A, group_B, group_C, group_D)
+)
+
+simulation_data <- simulation_data %>%
+  mutate(
+    outcome = case_when(
+      player_return > 0 ~ "Win",
+      player_return == 0 ~ "Push",
+      player_return < 0 ~ "Loss"
+    )
+  )
+
+head(simulation_data)
+```
+
+### Summary
+Summarize all simulated result: sample size, mean player return, standard deviation, house edge, and outcome percentages. The house edge is calculated as the negative mean player return multiplied by 100.
+
+```{r}
+summary_stats <- simulation_data %>%
+  group_by(rule) %>%
+  summarise(
+    n = n(),
+    mean_return = mean(player_return),
+    sd_return = sd(player_return),
+    house_edge = -mean(player_return) * 100,
+    win_rate = mean(outcome == "Win") * 100,
+    loss_rate = mean(outcome == "Loss") * 100,
+    push_rate = mean(outcome == "Push") * 100
+  )
+
+```
+
+# Hypothesis Test 
+
+## H1 Does changing the blackjack payout from 3:2 to 6:5 significantly reduce the player's expected return? (Welch's t-test)
+
+```{r}
+# H0: Changing the payout from 3:2 to 6:5 does not reduce the player's expected return.
+# H1: Changing the payout from 3:2 to 6:5 reduces the player's expected return.
+
+t_test_result_AC <- t.test(
+  group_A,
+  group_C,
+  alternative = "greater",
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+t_test_result_AC
+
+t_test_result_BD <- t.test(
+  group_B,
+  group_D,
+  alternative = "greater",
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+t_test_result_BD
+```
+
+
+#### Result 
+For Group A and Group C, the Welch's t-test produced a t-statistic of 3.5924 and a p-value of 0.0001639.
+For Group B and Group D, the Welch's t-test produced a t-statistic of 4.9514 and a p-value of 3.686e-07.
+Since both p-values are below the significance level of 0.05, we reject the null hypothesis.
+The results suggest that changing the blackjack payout from 3:2 to 6:5 significantly reduces the player's expected return under both dealer rules in the simulation.
+
+## Chi-square Test: Does the distribution of game outcomes depend on different blackjack rules?
+
+```{r}
+# H0: Game outcomes are independent of blackjack rules.
+# H1: Game outcomes are associated with blackjack rules.
+
+outcome_table <- table(
+  simulation_data$rule,
+  simulation_data$outcome
+)
+
+outcome_table
+chi_result <- chisq.test(outcome_table)
+chi_result
+chi_result$expected
+prop.table(outcome_table, margin = 1)
+```
+
+
+#### Result 
+
+The chi-square test produced a chi-square statistic of 10.896, with 6 degrees of freedom and a p-value of 0.09164.
+Since the p-value is greater than 0.05, we fail to reject the null hypothesis.
+The results suggest that there is insufficient evidence of an association between blackjack rules and game outcomes. However, different payout ratios can still affect the expected player return.
+
+
+## H2: Do market areas with above-median HHI generate higher average blackjack win per game per day?
+
+```{r}
+# H0: High-HHI markets do not generate higher average win per game per day.
+# H1: High-HHI markets generate higher average win per game per day.
+
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+property_panel <- read_csv("data/external/property_panel.csv")
+
+head(property_panel)
+```
+
+
+
+## H3: Does the expected player return differ across the four blackjack rule sets? (One-way ANOVA)
+
+### One-way ANOVA
+
+Each group contains 100,000 independently simulated hands. The returns are discrete rather than normally distributed, but the large sample sizes support inference about the group means. We first report the traditional ANOVA and Tukey results for comparison, then check equal variances before selecting the final tests.
+
+```{r}
+# H0: All four rule sets have the same expected player return.
+# H1: At least one rule set has a different expected player return.
+
+anova_result <- aov(player_return ~ rule, data = simulation_data)
+summary(anova_result)
+```
+
+#### Result
+
+The F-statistic is 12.58 and the p-value is 3.2e-08. Since the p-value is less than 0.05, we reject H0. At least one of the four rule sets has a different mean player return, subject to the ANOVA assumptions.
+
+### Post-hoc Test (Tukey HSD)
+
+ANOVA does not tell us which groups are different, so we use Tukey HSD to compare the six pairs.
+
+```{r}
+tukey_result <- TukeyHSD(anova_result)
+tukey_result
+```
+
+#### Result
+
+The initial comparisons suggest differences between the 3:2 and 6:5 payout groups. The A-B and C-D comparisons are not statistically significant. These two comparisons isolate the soft 17 rule. The Tukey results are preliminary because the test assumes equal variances.
+
+### Homogeneity of Variance (Fligner-Killeen Test)
+
+```{r}
+# H0: All four groups have equal variances.
+# H1: At least one group has a different variance.
+
+fligner.test(player_return ~ rule, data = simulation_data)
+```
+
+#### Result
+
+The chi-square statistic is 200.56 with 3 degrees of freedom, and the p-value is less than 2.2e-16. We reject H0 since the p-value is less than 0.05. This provides evidence against equal variances, so the original ANOVA and Tukey results should be interpreted with caution.
+
+### Welch ANOVA
+
+```{r}
+welch_anova <- oneway.test(
+  player_return ~ rule,
+  data = simulation_data,
+  var.equal = FALSE
+)
+welch_anova
+```
+
+#### Result
+
+The p-value is 3.187e-08, which is less than 0.05. We reject H0. The result is consistent with the original ANOVA even after accounting for unequal variances. We use Welch ANOVA as the main test for H3.
+
+### Pairwise Welch t-test
+
+```{r}
+pairwise_result <- pairwise.t.test(
+  simulation_data$player_return,
+  simulation_data$rule,
+  pool.sd = FALSE,
+  p.adjust.method = "holm"
+)
+pairwise_result
+```
+
+#### Result
+
+The Holm-adjusted p-values are used for the final pairwise comparisons. A-C and B-D compare payout ratios under the same dealer rule, while A-B and C-D compare dealer rules under the same payout ratio. The adjustment accounts for the six comparisons.
+
+### Non-parametric Check (Kruskal-Wallis)
+
+```{r}
+kruskal.test(player_return ~ rule, data = simulation_data)
+```
+
+This test compares ranks rather than mean returns. Because the return distributions may differ in spread and shape, its result should not be interpreted as a direct test of equal means.
+
+### Effect Size
+
+```{r}
+anova_table <- summary(anova_result)[[1]]
+eta_squared <- anova_table[1, "Sum Sq"] / sum(anova_table[, "Sum Sq"])
+eta_squared
+```
+
+The rule sets explain about 0.0094% of the variation in individual hand returns. The effect is small at the hand level, even though the difference in average returns is statistically significant.
+
+## Bootstrap Confidence Intervals
+
+We use 1,000 bootstrap samples within each group to estimate the 95% confidence intervals for the house edge.
+
+```{r}
+bootstrap_edge <- function(data, indices) {
+  -mean(data[indices]) * 100
+}
+
+set.seed(123)
+boot_A <- boot(group_A, bootstrap_edge, R = 1000)
+boot_B <- boot(group_B, bootstrap_edge, R = 1000)
+boot_C <- boot(group_C, bootstrap_edge, R = 1000)
+boot_D <- boot(group_D, bootstrap_edge, R = 1000)
+
+ci_A <- boot.ci(boot_A, type = "perc")
+ci_B <- boot.ci(boot_B, type = "perc")
+ci_C <- boot.ci(boot_C, type = "perc")
+ci_D <- boot.ci(boot_D, type = "perc")
+
+ci_data <- data.frame(
+  rule = c("A", "B", "C", "D"),
+  house_edge = summary_stats$house_edge,
+  lower = c(ci_A$percent[4], ci_B$percent[4],
+            ci_C$percent[4], ci_D$percent[4]),
+  upper = c(ci_A$percent[5], ci_B$percent[5],
+            ci_C$percent[5], ci_D$percent[5])
+)
+ci_data
+```
+
+#### Result
+
+The confidence intervals show the uncertainty in the estimated house edge under each rule set. They describe the simulated model, not uncertainty in actual Nevada casino revenue.
+
+## Visualization
+
+```{r}
+rule_labels <- c("A" = "A: 3:2 S17", "B" = "B: 3:2 H17",
+                 "C" = "C: 6:5 S17", "D" = "D: 6:5 H17")
+rule_colors <- c("A" = "#52799B", "B" = "#52799B",
+                 "C" = "#C47B45", "D" = "#C47B45")
+```
+
+### House Edge by Blackjack Rule
+
+```{r}
+ggplot(summary_stats, aes(x = rule, y = house_edge, fill = rule)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = paste0(round(house_edge, 2), "%")), vjust = -0.5) +
+  scale_x_discrete(labels = rule_labels) +
+  scale_fill_manual(values = rule_colors) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "House Edge by Blackjack Rule", x = "Rule", y = "House Edge (%)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Groups C and D have a higher estimated house edge than Groups A and B. Changing the payout from 3:2 to 6:5 increases the estimated house edge by about 1.55 percentage points under S17 and 2.14 percentage points under H17.
+
+### Outcome Distribution
+
+```{r}
+ggplot(simulation_data, aes(x = rule, fill = outcome)) +
+  geom_bar(position = "fill", width = 0.6) +
+  scale_x_discrete(labels = rule_labels) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = c("Loss" = "#BA655B", "Push" = "#B9B9B9", "Win" = "#52799B")) +
+  labs(title = "Outcome Distribution by Blackjack Rule", x = "Rule",
+       y = "Proportion", fill = "Outcome") +
+  theme_minimal()
+```
+
+The proportions of wins, losses and pushes are similar across the four groups. This is consistent with the chi-square result. A lower blackjack payout can reduce expected returns without necessarily changing the frequency of winning hands.
+
+### House Edge with 95% Bootstrap Confidence Intervals
+
+```{r}
+ggplot(ci_data, aes(x = rule, y = house_edge, color = rule)) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.15) +
+  scale_x_discrete(labels = rule_labels) +
+  scale_color_manual(values = rule_colors) +
+  labs(title = "Estimated House Edge with 95% Confidence Intervals",
+       x = "Rule", y = "House Edge (%)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+The points represent the estimated house edge and the error bars represent the 95% bootstrap confidence intervals. The chart helps compare the size and uncertainty of the estimates. Formal differences between groups are assessed using the hypothesis tests rather than interval overlap alone.
