@@ -12,7 +12,7 @@ In nominal dollars the statewide take per table roughly doubled, from about $870
 
 **Fig 3. Seasonality: year × month heatmap.**
 Report: Analysis, About the Data/EDA, or Appendix. Slides: optional.
-Colour changes far more from one row (year) to the next than across a row (month). Most of the variation is year-to-year, with only a weak month-of-year pattern. This is why the SARIMA model needs a seasonal term but why the trend dominates. The two closure months (Apr-May 2020) are blank.
+Colour changes far more from one row (year) to the next than across a row (month). Most of the variation is year-to-year, with only a weak month-of-year pattern. The trend dominates the seasonal pattern; see `notebooks/01_ts_eda.qmd` for the decomposition. The two closure months (Apr-May 2020) are blank.
 
 **Fig 4. Distribution by market area (supports H3).**
 Report: Results, next to the H3 test. Slides: H3 slide.
@@ -20,7 +20,7 @@ The Strip's distribution barely overlaps any other market's. The other twelve ma
 
 **Fig 5. Shock vs. other months, statewide (supports H1).**
 Report: Results, next to the H1 test. Slides: H1 slide.
-Median take was $1,658 in non-shock months and $1,557 in the 2008-09 crisis window. In Mar-Dec 2020 it was $1,286, with the Apr-May closure months excluded. The COVID drop is much clearer than the GFC drop, but it rests on only 8 months. The windows match `config.SHOCKS`, which differ from the NBER recession dates shaded in figs 1-2.
+Median take was $1,658 in non-shock months and $1,557 in the 2008-09 crisis window. In Mar-Dec 2020 it was $1,305, with the Apr-May closure months excluded and the partial months (Mar, Jun 2020) divided by days open. The COVID drop is much clearer than the GFC drop, but it rests on only 8 months. The windows match `config.SHOCKS`, which differ from the NBER recession dates shaded in figs 1-2.
 
 **Fig 6. HHI over time by market area** (`fig06_hhi_timeline`).
 Report: Results, before H2. Slides: H2 slide.

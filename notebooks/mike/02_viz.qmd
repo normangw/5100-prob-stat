@@ -9,8 +9,8 @@ execute:
   message: false
 ---
 
-Figures 1-5 from the plan in `diagnosis_mike.md`. HHI (fig 6-7), visitors/unemployment (8),
-other games (9) and teammates' results (10-12) are blocked; see the diagnosis.
+Storytelling figures 1-7 (take and HHI). Statistical diagnostics (decomposition, ACF/PACF, stationarity,
+CCF) live in `notebooks/01_ts_eda.qmd`; models and tests belong to Jason (SARIMA) and Zichen (H1-H3).
 
 Figures are saved to `reports/figures/` as `<name>_report.png` (6.5" wide) and `<name>_slide.png` (16:9),
 both 300 dpi. Fig 1 is Plotly (`.html`); its PNG is the identical ggplot before conversion.
@@ -50,7 +50,7 @@ min_median_games <- 20
 ## Data
 
 Same rules as `load_blackjack()` in `src/blackjack_take/data/load.py`. The Python env isn't runnable
-here and no processed file exists yet (diagnosis D1). Swap this chunk for
+here and no processed file exists yet. Swap this chunk for
 `read_csv("data/processed/blackjack_monthly.csv")` once Norman exports it.
 
 ```{r data}
@@ -66,7 +66,12 @@ bj <- imap(sheets, \(area, sh) read_excel(bj_xlsx, sheet = sh, skip = 1) |>
   complete(area, month = seq(min(month), max(month), by = "month")) |>  # gaps -> explicit NA
   mutate(closed = coalesce(count, 0) == 0,
          across(c(count, drop, win), \(x) if_else(closed, NA_real_, x)),
-         win_per_game_per_day = win / count / unname(days_in_month(month)),
+         # Days open, as in notebooks/01_ts_eda.qmd: closed 17 Mar 2020, reopened 4 Jun 2020,
+         # so those partial months are divided by 17 and 27 days, not 31 and 30.
+         open_days = case_when(month == as.Date("2020-03-01") ~ 17,
+                               month == as.Date("2020-06-01") ~ 27,
+                               .default = as.numeric(days_in_month(month))),
+         win_per_game_per_day = win / count / open_days,
          hold = win / drop) |>
   left_join(deflator |> select(month, defl), by = "month") |>
   mutate(real_wpgpd = win_per_game_per_day / defl)
@@ -342,7 +347,7 @@ p7
 
 ## Spot checks
 
-Plotted values against the raw sheet, recomputed by hand. Same three cells as the diagnosis.
+Plotted values against the raw sheet, recomputed by hand. Three cells checked by hand.
 
 ```{r checks}
 chk <- tribble(~area, ~month, ~win, ~count,
