@@ -1,0 +1,378 @@
+---
+title: "Blackjack Market Performance: Economic Shocks, Ownership and Hold"
+author: "Semir"
+format:
+  html:
+    embed-resources: false
+    html-math-method: mathml
+
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 300
+    fig.width: 8
+    fig.height: 5
+---
+
+## Data Cleaning
+
+We selected monthly blackjack data from 13 non-overlapping markets and checked the dates and table counts before combining the data with CPI. We calculated the real daily win per table based on December 2025 dollars. The monthly data was then averaged by market and time period, with each market given equal weight. We kept the same market selection criteria as in the previous analysis. However, since different markets may be affected by similar economic conditions, the results are used to explore relationships rather than prove causality.COVID comparisons exclude first-half-year performance and shutdown losses. H2 uses fiscal years 2000–2025; H4 uses calendar years 2000–2004 and 2021–2025. Their additional data preparation appears within each test.
+
+| Phase | GFC: all months | COVID: July–December only |
+|---|---|---|
+| Pre | 2005–2007 | 2017–2019 |
+| During | 2008–2009 | 2020–2021 |
+| Post | 2010–2012 | 2022–2024 |
+
+```{r}
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+set.seed(123)
+
+cpi <- read.csv("CPIAUCSL.csv", na.strings = c("", "."))
+device_file <- "Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx"
+
+# The 13 market names and their corresponding Excel worksheets.
+market_sheets <- c(
+  "Bal. of Clark County" = "Bal. of Clark County Games",
+  "Bal. of Elko County" = "Elko Bal of County Games",
+  "Boulder Strip" = "Boulder Hwy Games",
+  "Downtown Las Vegas" = "Downtown Games",
+  "Las Vegas Strip" = "LV Strip Games",
+  "Laughlin" = "Laughlin Games",
+  "Mesquite" = "Mesquite Games",
+  "North Las Vegas" = "N. Las Vegas Games",
+  "North Shore Lake Tahoe" = "No Shore Lake Tahoe Games",
+  "Reno" = "Reno Games",
+  "South Shore Lake Tahoe" = "South Shore Lake Tahoe Games",
+  "Sparks" = "Sparks Games",
+  "Wendover" = "Wendover Games"
+)
+
+# Read and combine the selected market sheets
+blackjack <- data.frame()
+for (area_name in names(market_sheets)) {
+  x <- read_excel(device_file, sheet = market_sheets[[area_name]],
+                  skip = 1, col_types = c("text", "numeric", "numeric", "numeric"))
+  x$area <- area_name
+  blackjack <- bind_rows(blackjack, x)
+}
+
+
+blackjack <- blackjack %>%
+  filter(grepl("^[0-9]{2}/[0-9]{4}$", Period)) %>%
+  mutate(date = as.Date(paste0("01/", Period), format = "%d/%m/%Y"),
+         year = as.integer(format(date, "%Y")),
+         month = as.integer(format(date, "%m")))
+
+blackjack_all <- blackjack
+
+blackjack <- blackjack_all %>%
+  filter(year %in% 2005:2012 |
+         (year %in% 2017:2024 & month >= 7)) %>%
+  mutate(episode = ifelse(year <= 2012, "GFC", "COVID"),
+         phase = case_when(
+           year %in% c(2005:2007, 2017:2019) ~ "pre",
+           year %in% c(2008:2009, 2020:2021) ~ "during",
+           year %in% c(2010:2012, 2022:2024) ~ "post"
+         ))
+
+cpi$observation_date <- as.Date(cpi$observation_date)
+base_cpi <- cpi$CPIAUCSL[cpi$observation_date == as.Date("2025-12-01")]
+stopifnot(length(base_cpi) == 1, is.finite(base_cpi), base_cpi > 0,
+          !anyDuplicated(cpi$observation_date))
+
+monthly_data <- blackjack %>%
+  left_join(cpi, by = c("date" = "observation_date")) %>%
+  mutate(days = as.integer(as.Date(format(date + 32, "%Y-%m-01")) - date),
+         take = Win / (Count * days) * base_cpi / CPIAUCSL)
+
+market_data <- monthly_data %>%
+  group_by(episode, area, phase) %>%
+  summarise(take = mean(take), tables = mean(Count), n = n(), .groups = "drop") %>%
+  pivot_wider(names_from = phase, values_from = c(take, tables, n)) %>%
+  rename(pre = take_pre, during = take_during, post = take_post) %>%
+  mutate(shock_pct = 100 * (during / pre - 1),
+         recovery_pct = 100 * (post / during - 1),
+         net_pct = 100 * (post / pre - 1)) %>%
+  arrange(episode, area) %>%
+  as.data.frame()
+
+
+gfc <- subset(market_data, episode == "GFC")
+covid <- subset(market_data, episode == "COVID")
+```
+
+## H1 — Paired t-test
+
+**Research question:** Did average blackjack take change before and after each economic crisis?
+
+- H0: There is no difference in average blackjack take between the pre-crisis and post-crisis periods.
+- H1: here is a difference in average blackjack take between the pre-crisis and post-crisis periods.
+
+```{r}
+shapiro.test(gfc$post - gfc$pre)
+shapiro.test(covid$post - covid$pre)
+t_gfc <- t.test(gfc$post, gfc$pre, paired = TRUE)
+t_covid <- t.test(covid$post, covid$pre, paired = TRUE)
+t_gfc
+t_covid
+boxplot(list(GFC = gfc$post - gfc$pre, COVID = covid$post - covid$pre),
+        ylab = "Post minus pre ($)", main = "Market-level net changes")
+abline(h = 0, lty = 2)
+```
+
+### Phase Comparison
+
+```{r}
+aggregate(cbind(pre, during, post, shock_pct, recovery_pct, net_pct) ~ episode,
+          data = market_data, FUN = mean)
+means <- rbind(colMeans(gfc[c("pre", "during", "post")]),
+               colMeans(covid[c("pre", "during", "post")]))
+matplot(1:3, t(means), type = "b", pch = c(16, 17), lty = 1,
+        col = c("steelblue", "darkorange"), xaxt = "n",
+        xlab = "Period", ylab = "Real win per table per calendar day ($)")
+axis(1, 1:3, c("Pre", "During", "Post"))
+legend("topright", c("GFC", "COVID"), col = c("steelblue", "darkorange"),
+       pch = c(16, 17), lty = 1, bty = "n")
+```
+
+### Results and Interpretation
+
+Based on the paired t-test results, both p-values were below 0.05 before adjusting for multiple tests. After the 2008 financial crisis, the average real blackjack take per table per day decreased by 270.86 (p = 0.0002196), while it increased by 118.72 after COVID-19 (p = 0.02815). The results suggest that blackjack markets had different recovery patterns after the two crises. The average blackjack take did not recover to its pre-crisis level after the financial crisis, but it was higher than its pre-crisis level after COVID-19.
+
+## H2 — ANOVA
+
+**Research question:** Is market ownership concentration related to average blackjack take?
+
+- H0: The mean real blackjack take is the same across low, medium, and high HHI groups.
+- H1: At least one HHI group has a different average real blackjack take.
+
+We used data from 2000 to 2025 and matched the monthly blackjack data with the annual ownership data. HHI was calculated based on each parent company's share of pit square footage. We also calculated the average real daily blackjack win per table for each market and year. Months with zero reported tables were excluded, including the casino shutdown months in 2020.
+
+For the one-way ANOVA, we calculated the average HHI and blackjack take over the 26 years for each market. We then divided the 13 markets into three groups: low, medium, and high HHI. This avoids treating repeated yearly observations from the same market as independent samples. However, pit square footage also includes other table games, and some ownership information has not been fully verified.
+
+```{r}
+property_data <- read.csv("property_panel.csv")
+hhi_yearly <- property_data %>%
+  filter(fy %in% 2000:2025, area %in% names(market_sheets), pit > 0) %>%
+  group_by(fy, area, parent_company) %>%
+  summarise(pit = sum(pit), .groups = "drop") %>%
+  group_by(fy, area) %>%
+  summarise(hhi = 10000 * sum((pit / sum(pit))^2), .groups = "drop")
+
+take_yearly <- blackjack_all %>%
+  mutate(fy = year + ifelse(month >= 7, 1, 0)) %>%
+  filter(fy %in% 2000:2025, Count > 0) %>%
+  left_join(cpi, by = c("date" = "observation_date")) %>%
+  mutate(days = as.integer(as.Date(format(date + 32, "%Y-%m-01")) - date),
+         take = Win / (Count * days) * base_cpi / CPIAUCSL) %>%
+  group_by(fy, area) %>%
+  summarise(real_take = mean(take), n_month = n(), .groups = "drop")
+
+hhi_yearly_data <- inner_join(hhi_yearly, take_yearly, by = c("fy", "area"))
+
+```
+
+### One-way ANOVA
+
+```{r}
+hhi_market_data <- hhi_yearly_data %>%
+  group_by(area) %>%
+  summarise(hhi = mean(hhi), real_take = mean(real_take),
+            n_fy = n(), .groups = "drop") %>%
+  mutate(hhi_group = cut(hhi, breaks = quantile(hhi, c(0, 1/3, 2/3, 1)),
+                        include.lowest = TRUE, labels = c("Low", "Medium", "High")))
+anova_hhi <- aov(real_take ~ hhi_group, data = hhi_market_data)
+summary(anova_hhi)
+
+hhi_market_data %>%
+  group_by(hhi_group) %>%
+  summarise(n = n(), mean_hhi = mean(hhi), mean_take = mean(real_take),
+            sd_take = sd(real_take), .groups = "drop")
+boxplot(real_take ~ hhi_group, data = hhi_market_data,
+        xlab = "Ownership concentration", ylab = "Real daily win per table ($)",
+        col = "lightblue")
+```
+
+### Assumption checks
+
+```{r}
+shapiro_hhi <- shapiro.test(residuals(anova_hhi))
+fligner_hhi <- fligner.test(real_take ~ hhi_group, data = hhi_market_data)
+shapiro_hhi
+fligner_hhi
+qqnorm(residuals(anova_hhi))
+qqline(residuals(anova_hhi))
+```
+
+### Robustness check — Kruskal-Wallis test
+
+```{r}
+kw_hhi <- kruskal.test(real_take ~ hhi_group, data = hhi_market_data)
+kw_hhi
+```
+
+### Results and Interpretation
+
+Based on the results, the average real blackjack take per table per day was about 1,232, 689, and 837 for the low, medium, and high HHI groups. Although there were differences between the three groups, the ANOVA p-value is 0.2566, which is greater than 0.05. Therefore, we fail to reject the null hypothesis.
+
+The Shapiro-Wilk test showed that the normality assumption was not satisfied (p = 0.004324), while the Fligner-Killeen test showed no significant difference in variances (p = 0.3791). Therefore, we also conducted a Kruskal-Wallis test, which produced a p-value of 0.0811. Both tests showed no statistically significant differences among the three HHI groups.So we do not have enough evidence to conclude that ownership concentration is related to blackjack take.
+
+## H3 — Chi-square
+
+**Research question:** Did more markets recover than not recover after each economic crisis?
+
+- H0: The proportions of recovered and non-recovered markets are equal.
+- Ha: The proportions of recovered and non-recovered markets are different.
+
+```{r}
+recovery_counts <- function(d) {
+  c(Recovered = sum(d$post >= d$pre), Not_recovered = sum(d$post < d$pre))
+}
+counts_gfc <- recovery_counts(gfc)
+counts_covid <- recovery_counts(covid)
+chi_gfc <- chisq.test(counts_gfc, p = c(0.5, 0.5))
+chi_covid <- chisq.test(counts_covid, p = c(0.5, 0.5))
+chi_gfc
+chi_covid
+barplot(cbind(GFC = counts_gfc, COVID = counts_covid), beside = TRUE,
+        legend.text = TRUE, col = c("steelblue", "gray70"), ylab = "Markets")
+```
+
+### Results and Interpretation
+
+Based on the chi-square test results, none of the 13 markets recovered to their pre-crisis level after the 2008 financial crisis. The p-value was 0.0003115, which is below 0.05, and we reject the null hypothesis. However, after COVID-19, 10 out of 13 markets (76.9%) recovered to or exceeded their pre-crisis level. However, the p-value was 0.0522, which is slightly above 0.05, so we fail to reject the null hypothesis.
+
+The results suggest that blackjack markets had better recovery performance after COVID-19 than after the financial crisis. Although most markets recovered after COVID-19, there is not enough statistical evidence to conclude that the recovery rate was different from 50%. This may be due to the relatively small sample size of 13 markets. 
+
+## H4 — Bootstrap
+
+**Research question:** Has actual blackjack hold changed between 2010–2014 and 2021–2025?
+
+```{r}
+hold_data <- blackjack_all %>%
+  filter(year %in% c(2010:2014, 2021:2025)) %>%
+  mutate(period = ifelse(year <= 2014, "early", "recent")) %>%
+  group_by(area, period) %>%
+  summarise(hold = 100 * sum(Win) / sum(Drop), n = n(), .groups = "drop") %>%
+  pivot_wider(names_from = period, values_from = c(hold, n)) %>%
+  mutate(hold_change = hold_recent - hold_early)
+
+set.seed(123)
+boot_hold <- replicate(5000, mean(sample(hold_data$hold_change, replace = TRUE)))
+ci_hold <- quantile(boot_hold, c(.025, .975))
+colMeans(hold_data[c("hold_early", "hold_recent", "hold_change")])
+ci_hold
+
+hist(boot_hold, main = "Bootstrap distribution of mean hold change",
+     xlab = "Recent minus early (percentage points)", col = "lightblue")
+abline(v = ci_hold, col = "red", lty = 2)
+abline(v = 0, lty = 3)
+```
+
+### Results and Interpretation
+
+Based on the bootstrap results, the average blackjack hold percentage increased from 15.34% in 2010–2014 to 17.14% in 2021–2025, with an average increase of 1.80 percentage points. The 95% confidence interval was between 0.91 and 2.76 percentage points.Because the entire interval is above zero, which suggest that casinos retained a higher percentage of blackjack drop in recent years. 
+
+## H5 — Monte Carlo Welch t-test
+
+**Research question:** Does changing the payout from 3:2 to 6:5 reduce expected player return?
+
+- H0: Mean player return under 3:2 is less than or equal to mean return under 6:5.
+- Ha: Mean player return under 3:2 is greater than mean return under 6:5.
+
+```{r}
+deck <- c(2:9, rep(10, 4), 11)
+hand_value <- function(hand) {
+  total <- sum(hand)
+  aces <- sum(hand == 11)
+  while (total > 21 && aces > 0) {
+    total <- total - 10
+    aces <- aces - 1
+  }
+  total
+}
+if_extra <- function(hand) {
+  while (hand_value(hand) < 17) hand <- c(hand, sample(deck, 1, replace = TRUE))
+  hand
+}
+soft17 <- function(hand) {
+  hand_value(hand) == 17 && any(hand == 11) && sum(ifelse(hand == 11, 1, hand)) == 7
+}
+dealer_extra <- function(hand, hit_soft17 = FALSE) {
+  while (hand_value(hand) < 17 || (hit_soft17 && soft17(hand))) {
+    hand <- c(hand, sample(deck, 1, replace = TRUE))
+  }
+  hand
+}
+simulate_hand <- function(payout = 1.5, hit_soft17 = FALSE) {
+  player <- sample(deck, 2, replace = TRUE)
+  dealer <- sample(deck, 2, replace = TRUE)
+  player_bj <- hand_value(player) == 21
+  dealer_bj <- hand_value(dealer) == 21
+  if (player_bj && dealer_bj) return(0)
+  if (player_bj) return(payout)
+  if (dealer_bj) return(-1)
+  player_total <- hand_value(if_extra(player))
+  if (player_total > 21) return(-1)
+  dealer_total <- hand_value(dealer_extra(dealer, hit_soft17))
+  if (dealer_total > 21 || player_total > dealer_total) return(1)
+  if (player_total == dealer_total) return(0)
+  -1
+}
+set.seed(123)
+n <- 100000
+group_A <- replicate(n, simulate_hand(1.5, FALSE))
+group_B <- replicate(n, simulate_hand(1.5, TRUE))
+group_C <- replicate(n, simulate_hand(1.2, FALSE))
+group_D <- replicate(n, simulate_hand(1.2, TRUE))
+simulation_data <- data.frame(rule = rep(c("A: 3:2 S17", "B: 3:2 H17", "C: 6:5 S17", "D: 6:5 H17"), each = n), player_return = c(group_A, group_B, group_C, group_D))
+summary_stats <- simulation_data %>% group_by(rule) %>% summarise(
+  n = n(), house_edge = -100 * mean(player_return),
+  mc_se = 100 * sd(player_return) / sqrt(n()), .groups = "drop")
+summary_stats
+barplot(summary_stats$house_edge, names.arg = summary_stats$rule, las = 2, ylab = "Simulated house edge (%)", col = "steelblue")
+```
+
+```{r}
+t_test_result_AC <- t.test(
+  group_A,
+  group_C,
+  alternative = "greater",
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+t_test_result_AC
+
+t_test_result_BD <- t.test(
+  group_B,
+  group_D,
+  alternative = "greater",
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+t_test_result_BD
+```
+
+### Results and Interpretation
+
+For Group A and Group C, the Welch's t-test produced a t-statistic of 3.5924 and a p-value of 0.0001639. For Group B and Group D, the Welch's t-test produced a t-statistic of 4.9514 and a p-value of 3.686e-07. Since both p-values are below the significance level of 0.05, we reject the null hypothesis. The results suggest that changing the blackjack payout from 3:2 to 6:5 significantly reduces the player's expected return under both dealer rules in the simulation.
+
+This shows that lower blackjack payouts can increase the casino’s expected advantage under the simulated rules. These estimates depend on the simplified player strategy and include simulation uncertainty.
+
+
+## Summary
+
+```{r}
+results <- data.frame(
+  Test = c("H1 paired t-test", "H1 paired t-test", "H2 ANOVA", "H3 Chi-square", "H3 Chi-square"),
+  Context = c("GFC", "COVID", "FY2000-2025", "GFC", "COVID"),
+  p_value = c(t_gfc$p.value, t_covid$p.value, summary(anova_hhi)[[1]][1, "Pr(>F)"], chi_gfc$p.value, chi_covid$p.value))
+results$decision <- ifelse(results$p_value < .05, "Reject H0", "Fail to reject H0")
+results
+```
