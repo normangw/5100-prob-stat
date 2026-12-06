@@ -11,6 +11,31 @@ DSAN 5100 Group 6, "Dealing the House's Edge": how Nevada's blackjack take (win 
 - H3: win/game differs across areas. One-way ANOVA, Kruskal-Wallis backup.
 - Time series: ADF/KPSS, STL, ACF/PACF, SARIMA fit on pre-shock data vs. actual, structural breaks, cross-correlation with FRED Nevada unemployment (monthly) and LVCVA visitors (annual only, so aggregate take to calendar years).
 
+## Final project requirements (course rubric, minimum)
+
+**Hypothesis testing:** use each of these at least once or twice:
+- t-tests
+- chi-square tests
+- bootstrap methods
+- ANOVA
+
+Test every assumption (normality, equal variances, etc.). When one fails, use the appropriate non-parametric alternative. H1-H3 cover the t-test, permutation and ANOVA but not yet chi-square or bootstrap. Add both, e.g. chi-square on counts of above/below-median take months by shock period or area, and bootstrap CIs for the H1/H2 effect sizes.
+
+**Time series:** analyze at least two time-varying variables with TS EDA, ARIMA and model diagnostics. Required steps, in order:
+1. **Visuals:** use at least two visualization tools, and **Plotly is required for one figure** (others: ggplot, Seaborn, Tableau). Tell a time-based story that marks the real-world events explaining shifts (GFC 2008-09, COVID 2020 closure, post-2021).
+2. **EDA:** plot each series and describe trend, seasonality, variability and unusual behavior.
+3. **Classical decomposition:** summarize what the trend, seasonal and remainder components show.
+4. **Lag plots and ACF:** explain the relationships (seasonality, high correlation) and whether the series looks stationary.
+5. **ADF test:** compare the result with the ACF.
+6. **Log transform:** apply only if needed to reduce variability. Show the differenced plot before and after the log.
+7. **ACF/PACF of the differenced series:** identify candidate (p, d, q). Fit several models by hand and show the AIC/BIC table.
+8. **auto.arima():** compare its pick with the manual models.
+9. **Diagnostics with `sarima()` on at least two models:** interpret the residual plot, residual ACF, residual distribution, Q-Q plot, Ljung-Box and the t-table of coefficient significance.
+10. **Benchmarks:** compare the best model with simple benchmarks (mean, naive, seasonal naive, drift). Plot the forecasts and compare error measures (MAE, MSE/RMSE).
+11. **Final forecast:** plot it for the best model, with a short interpretation of what it says about future behavior.
+
+The rubric requires `auto.arima()` (forecast package) and Plotly, so both are allowed despite the package preference below.
+
 ## Commands
 
 Use uv. Do not use the system anaconda Python: it has a broken NumPy 2 / NumPy 1 compiled-module mix.
@@ -39,7 +64,8 @@ Primary: `Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx` (NGCB T
 - **Hierarchy (verified exact):** Clark = Bal. of Clark + Downtown + Strip + North LV + Laughlin + Boulder + Mesquite. Washoe = Bal. + Reno + Sparks + North Shore LT. Elko County = Bal. + Wendover. South Shore LT sits inside Douglas. Never mix a parent with its child in ANOVA/permutation: use `config.LEAF_AREAS` (via `eligible_leaf_areas`, median games >= `MIN_MEDIAN_GAMES`).
 - **Derived:** `win_per_game_per_day = Win / Count / days_in_month`; `hold = Win/Drop`. No per-day column in the source.
 - **Real dollars:** `data/raw/CPIAUCSL.csv` (FRED CPI-U SA, national, proxy for NV prices). Oct 2025 CPI was never published (shutdown) and is interpolated. `real_win_per_game_per_day` is in `config.CPI_BASE` prices; use it for long-run comparisons and report nominal as a check. In real terms the post-2021 jump is mostly inflation (about 1,700 in 2008, 2025 and 2026).
-- Game count fell from about 3,300 (1990s) to about 1,900, so the take per game also moves with supply. Hold % is the supply-robust check.
+- **Deflator check:** `data/raw/CUUR0400SA0.csv` holds FRED CPI-U West (NSA; Oct 2025 interpolated). It is a sensitivity check only. Real take under the West index correlates 0.99 with the national series, so conclusions do not depend on the deflator.
+- Game count fell from about 3,600 (2000) to about 1,950, so take per game also moves with supply. Total real win was the same in 2019 and 2023 ($1,419M/yr) while take per game rose 20%, so the post-2021 jump comes from fewer tables. Report take per game next to total real win and hold % (the supply-robust check), and control for game count in H1.
 - **Square footage (TL101):** `data/raw/Listing of Financial Statements Square Footage ...xlsx`, pit/slot/etc. sq ft per property, FY1995-FY2025, county only. Fiscal year is 1 Jul - 30 Jun (FY2025 = Jul 2024 - Jun 2025; `config.SQFT_FY_END_MONTH`). Load with `load_sqft()`. Area and owner come from `data/external/` (`property_master.csv`, `ownership.csv`, `property_panel.csv`; owners are an unverified draft, see `data/external/README.md` and `needs_review.md`).
 - **Ownership/HHI:** HHI = sum of squared parent-company shares of pit sq ft within leaf area and FY, from `property_panel.csv` (`data/hhi.py`). Only rows whose `source` starts with `verified 2026-11`/`verified 2026-12` are checked against a source; the rest are drafts. Ownership mapping is Norman's task.
 - **Unemployment:** `data/raw/NVUR.csv` (FRED Nevada unemployment rate, SA, monthly from 1976). Load with `load_nvur()`; Oct 2025 is interpolated (shutdown). Only feeds the cross-correlation step, not H1-H3.
@@ -62,7 +88,8 @@ No p-value, coefficient, or forecast may be reported until its assumptions have 
 
 Source: `https://drpurnagamage.georgetown.domains/DSAN5100_2026_TS/docs/` (needs Georgetown login). Pages: Intro (components, decomposition, lag, ACF/PACF), TS Data Visualization, Time Series Modeling (regression residuals, stationarity, white noise, ADF, Ljung-Box, ARMA), ARIMA/SARIMA. References: Shumway & Stoffer, Hyndman & Athanasopoulos (fpp), Box et al. Match the time-series write-up to this workflow and vocabulary.
 
-- **Packages the course uses:** `forecast` (`autoplot`, `gglagplot`, `ggAcf`, `ggPacf`, `Arima`, `auto.arima`, `checkresiduals`, `forecast`, `accuracy`, benchmarks `meanf`/`naive`/`snaive`/`rwf`), `astsa` (`sarima(x, p, d, q, P, D, Q, S)` for fit + diagnostics, datasets), `tseries::adf.test`, `imputeTS::na_interpolation`, `car::vif`, base `decompose`, `Box.test(type = "Ljung-Box")`; also `fable`/`feasts`/`tsibble`, `prophet`, `seasonal` (X-11) in the ARIMA page. **User preference:** use only TSA and astsa (plus `tseries::adf.test`, since neither has ADF); do not add packages the user has not learned (no `urca`, `strucchange`, no Box-Cox).
+- **Packages the course uses:** `forecast` (`autoplot`, `gglagplot`, `ggAcf`, `ggPacf`, `Arima`, `auto.arima`, `checkresiduals`, `forecast`, `accuracy`, benchmarks `meanf`/`naive`/`snaive`/`rwf`), `astsa` (`sarima(x, p, d, q, P, D, Q, S)` for fit + diagnostics, datasets), `tseries::adf.test`, `imputeTS::na_interpolation`, `car::vif`, base `decompose`, `Box.test(type = "Ljung-Box")`; also `fable`/`feasts`/`tsibble`, `prophet`, `seasonal` (X-11) in the ARIMA page. **User preference:** use TSA and astsa (plus `tseries::adf.test`/`kpss.test`), `forecast` for `ggAcf`/`ggPacf`/`gglagplot`/`auto.arima`/benchmarks, fpp3, and Plotly for the required interactive figure; do not add packages the user has not learned (no `urca`, `strucchange`, no Box-Cox).
+- **COVID months:** Mar-Jun 2020 are NA in the EDA (closure plus partial months); never interpolate them, never rescale by open days, and keep every series monthly (frequency 12). Methods that cannot take NA (`decompose`, `adf.test`, `kpss.test`, `prewhiten`, `lag2.plot`) run on the pre-COVID (1995-01..2020-02) or post-COVID (2020-07..) segment.
 - **Not covered in the course:** KPSS, cross-correlation/CCF, prewhitening, STL, structural-break tests. KPSS is still required by the rigor policy above as a companion to ADF; CCF/prewhitening use `astsa::ccf2` / `TSA::prewhiten`.
 - **EDA order:** plot the series and describe trend, seasonality, cyclic and irregular components -> classical `decompose()` (additive vs multiplicative chosen by whether the seasonal swing grows with the level; note the drawbacks: lost end values, fixed seasonal pattern, not robust to outliers; course compares with X-11) -> lag plots (white noise = no structure; seasonality = tight clusters at the seasonal lag) -> ACF/PACF (significant if outside +-1.96/sqrt(n); slow decay = trend/non-stationary; spikes at 12, 24, 36 = seasonality) -> ADF.
 - **ADF reading:** H0 = unit root (non-stationary); p < 0.05 = evidence of stationarity. Always compare with the ACF.
