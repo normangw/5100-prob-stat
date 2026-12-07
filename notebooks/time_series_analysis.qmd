@@ -8,8 +8,6 @@ library(forecast)
 library(tseries)
 library(plotly)
 library(ggplot2)
-library(readxl)
-library(zoo)
 library(lubridate)
 library(dplyr)
 library(tidyr)
@@ -19,43 +17,28 @@ library(kableExtra)
 ```
 
 ```{r}
-root    <- if (dir.exists("../data")) ".." else "."
-bj_xlsx <- file.path(root, "data/raw/Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx")
+root <- if (dir.exists("../data")) ".." else "."
+proc <- function(f) read.csv(file.path(root, "data/processed", f)) |> mutate(month = as.Date(month))
 
-# CPI (Oct 2025 interpolated), deflated to Dec-2025 dollars
-cpi <- read.csv(file.path(root, "data/raw/CPIAUCSL.csv")) |>
-  mutate(month = as.Date(observation_date), cpi = suppressWarnings(as.numeric(CPIAUCSL))) |>
-  select(month, cpi) |> mutate(cpi = na.approx(cpi, na.rm = FALSE))
-cpi_base <- cpi$cpi[cpi$month == as.Date("2025-12-01")]
+# Statewide blackjack from the processed table (built by `uv run python -m blackjack_take.data.processed`,
+# columns in data/processed/README.md). real_win_per_game_per_day is already in Dec-2025 dollars
+# (national CPI, Oct 2025 interpolated) and is NA for the closure and Mar-Jun 2020 (project rule:
+# no interpolation, no open-day rescaling).
+bj <- proc("blackjack_monthly.csv") |>
+  filter(area == "Statewide") |>
+  arrange(month) |>
+  transmute(month, covid = as.logical(covid_na), real_wpgd = real_win_per_game_per_day)
 
-# Statewide blackjack (same cleaning as 01_ts_eda)
-sw_raw <- read_excel(bj_xlsx, sheet = "Statewide", skip = 1) |>
-  transmute(month = as.Date(paste0("01/", Period), format = "%d/%m/%Y"),
-            count = as.numeric(Count), drop = as.numeric(Drop), win = as.numeric(Win)) |>
-  filter(!is.na(month))
-
-grid <- seq(as.Date("1995-01-01"), max(sw_raw$month), by = "month")
-
-# Proj rule: Mar-Jun 2020 stay NA (no interpolation, no open-day rescaling)
-covid_na <- as.Date(c("2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01"))
-
-bj <- tibble(month = grid) |>
-  left_join(sw_raw, by = "month") |>
-  mutate(closed = coalesce(count, 0) == 0,
-         across(c(count, drop, win), ~ if_else(closed | month %in% covid_na, NA_real_, .x)),
-         wpgd = win / count / days_in_month(month)) |>
-  left_join(cpi, by = "month") |>
-  mutate(real_wpgd = wpgd / (cpi / cpi_base))
-
-# Unemployment (Oct 2025 interpolated)
-nvur <- read.csv(file.path(root, "data/raw/NVUR.csv")) |>
-  mutate(month = as.Date(observation_date), nvur = suppressWarnings(as.numeric(NVUR))) |>
-  select(month, nvur) |> mutate(nvur = na.approx(nvur, na.rm = FALSE)) |>
-  filter(month >= as.Date("1995-01-01"), month <= max(grid))
+# Nevada unemployment (FRED NVUR, SA; Oct 2025 interpolated), same months as take
+nvur <- proc("fred_monthly.csv") |>
+  select(month, nvur = nv_unemployment) |>
+  right_join(select(bj, month), by = "month") |>
+  arrange(month)
 
 to_ts <- function(v) ts(v, start = c(1995, 1), frequency = 12)   # no interpolation
 real <- to_ts(bj$real_wpgd)     # Y1: real win / game / day (4 NAs)
 nvts <- to_ts(nvur$nvur)        # Y2: Nevada unemployment rate (%)
+stopifnot(sum(is.na(real)) == 4, !anyNA(nvts))
 
 # Helpers
 ts_dates <- function(x) {
