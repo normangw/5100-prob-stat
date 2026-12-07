@@ -14,6 +14,9 @@ knitr:
     fig.width: 9
     fig.height: 4.5
     dev: png
+    dev.args:
+      type: cairo
+      antialias: none
     dpi: 110
     fig.path: "../reports/figures/eda_"
 ---
@@ -149,20 +152,50 @@ diff_pair <- function(x, name) {
 plot_ts(real, "Statewide blackjack win/game/day (Dec-2025 dollars)", "$ per game per day")
 ```
 
-Real take hovers near $1,600-1,700 with no long-run trend, but it climbs into 2007, drops sharply through the GFC to about $1,400 in 2010-12, and after the gap for March-June 2020 (NA: closure and partial months) restarts at about $1,000-1,500 in the second half of 2020 before jumping to a higher and noisier post-2021 level.
+Interactive version (Plotly; hover for monthly values, drag to zoom). The shaded bands and labels mark the events behind the main shifts.
+
+```{r real-plotly}
+real_df <- data.frame(
+  date = as.Date(sprintf("%d-%02d-01", floor(time(real) + 1e-6), cycle(real))),
+  take = as.numeric(real)
+)
+band <- function(x0, x1, color) list(
+  type = "rect", xref = "x", yref = "paper", x0 = x0, x1 = x1, y0 = 0, y1 = 1,
+  fillcolor = color, opacity = 0.18, line = list(width = 0), layer = "below"
+)
+note <- function(x, text) list(
+  x = x, y = 1, xref = "x", yref = "paper", yanchor = "bottom", text = text, showarrow = FALSE
+)
+plotly::plot_ly(real_df, x = ~date, y = ~take, type = "scatter", mode = "lines",
+                line = list(color = "steelblue"), connectgaps = FALSE,
+                hovertemplate = "%{x|%b %Y}: $%{y:,.0f}<extra></extra>") |>
+  plotly::layout(
+    title = "Statewide blackjack win/game/day (Dec-2025 dollars)",
+    xaxis = list(title = "", rangeslider = list(visible = TRUE)),
+    yaxis = list(title = "$ per game per day", tickformat = "$,.0f"),
+    shapes = list(band("2008-01-01", "2009-12-31", "orange"),
+                  band("2020-03-01", "2020-12-31", "red"),
+                  band("2021-07-01", "2026-09-30", "gray")),
+    annotations = list(note("2009-01-01", "GFC 2008-09"),
+                       note("2020-07-01", "COVID closure<br>(Mar-Jun 2020 NA)"),
+                       note("2024-02-01", "Post-2021: fewer tables,<br>higher take per table"))
+  )
+```
+
+Real take hovers near \$1,600-1,700 with no long-run trend, but it climbs into 2007, drops sharply through the GFC to about \$1,400 in 2010-12, and after the gap for March-June 2020 (NA: closure and partial months) restarts at about \$1,000-1,500 in the second half of 2020 before jumping to a higher and noisier post-2021 level.
 
 ```{r real-decomp, fig.height=7}
 # decompose() cannot take the COVID NAs, so it runs on the pre-COVID segment (1995-01..2020-02)
 plot(decompose(pre(real), type = "additive"))
 ```
 
-On the pre-COVID segment (1995-01 to 2020-02, because `decompose()` cannot take the COVID NAs) the trend shows the 2007 peak near $2,000 and the GFC trough near $1,400 with a slow recovery to about $1,650. The seasonal factor is regular, with a February peak (+$154), Jan/Mar highs (+$88, +$101) and June/October/April dips (-$107, -$80, -$74). The remainder is roughly constant noise. Like any classical decomposition, it has no trend for the first and last six months, forces the seasonal pattern to be identical every year, and cannot describe the post-COVID level.
+On the pre-COVID segment (1995-01 to 2020-02, because `decompose()` cannot take the COVID NAs) the trend shows the 2007 peak near \$2,000 and the GFC trough near \$1,400 with a slow recovery to about \$1,650. The seasonal factor is regular, with a February peak (+\$154), Jan/Mar highs (+\$88, +\$101) and June/October/April dips (-\$107, -\$80, -\$74). The remainder is roughly constant noise. Like any classical decomposition, it has no trend for the first and last six months, forces the seasonal pattern to be identical every year, and cannot describe the post-COVID level.
 
 ```{r real-decomp-mult, fig.height=7}
 plot(decompose(pre(real), type = "multiplicative"))
 ```
 
-The multiplicative version gives the same trend and a February factor of 1.10 (June 0.94). Those factors are the additive ones divided by a level of about $1,600, so the seasonal swing does not scale with the level and the additive form is adequate.
+The multiplicative version gives the same trend and a February factor of 1.10 (June 0.94). Those factors are the additive ones divided by a level of about \$1,600, so the seasonal swing does not scale with the level and the additive form is adequate.
 
 ```{r real-lag, fig.height=7}
 lag_plot(real)
@@ -246,7 +279,7 @@ sw |> filter(year(month) %in% c(2000, 2008, 2019, 2022, 2025)) |> group_by(year 
             real_west = round(mean(real_wpgd_west, na.rm = TRUE)))
 ```
 
-The two deflators give almost the same real series (r = 0.99). The West index puts 2000-2008 about $60 higher and 2019-2025 about $5-15 lower, so the conclusion that real take in 2025 ($1,700-1,710) is back near its 2000-2008 level, with the 2022 peak about 20% above it, does not depend on using the national CPI.
+The two deflators give almost the same real series (r = 0.99). The West index puts 2000-2008 about \$60 higher and 2019-2025 about \$5-15 lower, so the conclusion that real take in 2025 (\$1,700-1,710) is back near its 2000-2008 level, with the 2022 peak about 20% above it, does not depend on using the national CPI.
 
 ## 2. Statewide nominal win per game per day (check)
 
@@ -254,7 +287,7 @@ The two deflators give almost the same real series (r = 0.99). The West index pu
 plot_ts(nom, "Statewide blackjack win/game/day (nominal $)", "$ per game per day")
 ```
 
-Nominal take roughly doubles from about $800 in 1995 to about $1,800 after 2021, so unlike the real series it has a clear upward trend, and that trend is mostly inflation.
+Nominal take roughly doubles from about \$800 in 1995 to about \$1,800 after 2021, so unlike the real series it has a clear upward trend, and that trend is mostly inflation.
 
 ```{r nom-decomp, fig.height=7}
 plot(decompose(pre(nom), type = "multiplicative"))
@@ -338,7 +371,7 @@ sw |> filter(year(month) %in% c(2000, 2019, 2023, 2025)) |> group_by(year = year
             real_per_game_day = round(mean(real_wpgd, na.rm = TRUE)), hold_pct = round(100 * sum(win, na.rm = TRUE) / sum(drop, na.rm = TRUE), 2))
 ```
 
-Total real blackjack win was the same in 2019 and 2023 ($1,419M), while game count fell 17% (2,396 to 1,998) and take per game rose 20% ($1,624 to $1,948). So the post-2021 jump in take per game comes from fewer tables, plus a small rise in hold (14.1% to 14.8%), not from more money being played. By 2025, total win ($1,213M) and hold (12.9%) are both below their 2019 levels. Take per game should therefore be read alongside total win and hold, and game count should be a control in any H1 regression.
+Total real blackjack win was the same in 2019 and 2023 (\$1,419M), while game count fell 17% (2,396 to 1,998) and take per game rose 20% (\$1,624 to \$1,948). So the post-2021 jump in take per game comes from fewer tables, plus a small rise in hold (14.1% to 14.8%), not from more money being played. By 2025, total win (\$1,213M) and hold (12.9%) are both below their 2019 levels. Take per game should therefore be read alongside total win and hold, and game count should be a control in any H1 regression.
 
 ```{r games-decomp, fig.height=7}
 plot(decompose(pre(games), type = "additive"))
@@ -562,7 +595,7 @@ d_real_m <- replace(d_real, m, NA); d_nv_m <- replace(d_nv, m, NA)
 ccf2(d_real_m, d_nv_m, max.lag = 24, main = "diff real take vs diff NVUR (reopening year also masked)")
 ```
 
-With the reopening year (July 2020 to June 2021) also masked, no lag comes near the band (largest |r| = 0.06), so outside the shock, month-to-month changes in take and unemployment are unrelated.
+With the reopening year (July 2020 to June 2021) also masked, no lag comes near the band (largest \|r\| = 0.06), so outside the shock, month-to-month changes in take and unemployment are unrelated.
 
 ```{r ccf-nvur-pw, fig.height=4}
 # prewhiten() fits an AR filter that cannot take NA: pre-COVID segment only
