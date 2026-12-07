@@ -179,6 +179,101 @@ t.test(
   paired = TRUE
 )
 ```
+### Assumption Checks for Additional Paired t-tests
+
+```{r}
+# Normality checks for total real win
+shapiro.test(gfc_robustness$real_win_post - gfc_robustness$real_win_pre)
+shapiro.test(covid_robustness$real_win_post - covid_robustness$real_win_pre)
+
+# Normality checks for hold percentage
+shapiro.test(gfc_robustness$hold_post - gfc_robustness$hold_pre)
+shapiro.test(covid_robustness$hold_post - covid_robustness$hold_pre)
+```
+### Additional Wilcoxon Tests
+```{r}
+# Total real win
+wilcox_gfc_win <- wilcox.test(
+  gfc_robustness$real_win_post,
+  gfc_robustness$real_win_pre,
+  paired = TRUE
+)
+
+wilcox_covid_win <- wilcox.test(
+  covid_robustness$real_win_post,
+  covid_robustness$real_win_pre,
+  paired = TRUE
+)
+
+# Hold percentage
+wilcox_gfc_hold <- wilcox.test(
+  gfc_robustness$hold_post,
+  gfc_robustness$hold_pre,
+  paired = TRUE
+)
+
+wilcox_covid_hold <- wilcox.test(
+  covid_robustness$hold_post,
+  covid_robustness$hold_pre,
+  paired = TRUE
+)
+
+wilcox_gfc_win
+wilcox_covid_win
+wilcox_gfc_hold
+wilcox_covid_hold
+```
+
+### Confidence Intervals for Additional Paired t-tests
+```{r}
+t.test(gfc_robustness$real_win_post,
+       gfc_robustness$real_win_pre,
+       paired = TRUE)$conf.int
+
+t.test(covid_robustness$real_win_post,
+       covid_robustness$real_win_pre,
+       paired = TRUE)$conf.int
+
+t.test(gfc_robustness$hold_post,
+       gfc_robustness$hold_pre,
+       paired = TRUE)$conf.int
+
+t.test(covid_robustness$hold_post,
+       covid_robustness$hold_pre,
+       paired = TRUE)$conf.int
+```
+### Outlier check
+```{r}
+# Main H1 tests
+which(abs(scale(gfc$post - gfc$pre)) > 3)
+which(abs(scale(covid$post - covid$pre)) > 3)
+
+# Total real win
+which(abs(scale(gfc_robustness$real_win_post -
+                gfc_robustness$real_win_pre)) > 3)
+
+which(abs(scale(covid_robustness$real_win_post -
+                covid_robustness$real_win_pre)) > 3)
+
+# Hold percentage
+which(abs(scale(gfc_robustness$hold_post -
+                gfc_robustness$hold_pre)) > 3)
+
+which(abs(scale(covid_robustness$hold_post -
+                covid_robustness$hold_pre)) > 3)
+```
+```{r}
+gfc_robustness[5, ]
+```
+```{r}
+gfc_win_diff <- gfc_robustness$real_win_post -
+  gfc_robustness$real_win_pre
+
+gfc_win_diff[5]
+
+scale(gfc_win_diff)[5]
+```
+
 ### Table Count and Total Real Win Comparison
 
 ```{r}
@@ -212,9 +307,13 @@ legend("topright", c("GFC", "COVID"), col = c("steelblue", "darkorange"),
 
 ### Results and Interpretation
 
-Based on the paired t-test results, the average real daily blackjack win per table decreased by 270.86 after the GFC (p = 0.0002196), while it increased by 118.72 after COVID-19 (p = 0.02815). The Shapiro-Wilk tests showed no significant departure from normality. Both results remained significant using the Wilcoxon signed-rank test and after Holm adjustment (adjusted p = 0.0004392 and 0.02815).
+Based on the paired t-test results, the average real daily blackjack win per table decreased by 270.86 after the GFC (p = 0.0002196, 95% CI: [-384.21, -157.51]), while it increased by 118.72 after COVID-19 (p = 0.02815, 95% CI: [15.06, 222.38]). Both confidence intervals excluded zero, indicating statistically significant changes. The Shapiro-Wilk tests showed no significant departure from normality. Both results remained significant using the Wilcoxon signed-rank test and after Holm adjustment of the paired t-test p-values (adjusted p = 0.0004392 and 0.02815).
 
-However, monthly total real win per market decreased after both crises, with only the COVID-19 result being significant (p = 0.0312). Hold percentage showed no significant change after either crisis. After COVID-19, table count decreased by 19.07%, while total real win decreased by 4.05%. Consistent with our time series EDA, the increase in win per table may partly reflect reduced table supply rather than overall market recovery.
+However, average monthly real win per market decreased by 4.57 million after the GFC (p = 0.1349, 95% CI: [-10.77, 1.64] million dollars) and $0.38 million after COVID-19 (p = 0.0312, 95% CI: [-0.73, -0.04] million dollars). Only the COVID-19 result was statistically significant in the paired t-tests. Hold percentage showed no significant change after either the GFC (-0.060 pp, p = 0.8836, 95% CI: [-0.928, 0.809]) or COVID-19 (-0.097 pp, p = 0.7404, 95% CI: [-0.717, 0.524]).
+
+The Shapiro-Wilk test showed that the normality assumption was violated for GFC total real win (p = 3.387e-06), which also limits the reliability of its t-based confidence interval. The Las Vegas Strip was identified as an outlier (z = -3.29), but we retained it because it represents an actual market rather than a known data error. The Wilcoxon tests indicated a negative location shift in total real win after both crises (GFC: p = 0.0002441; COVID-19: p = 0.01709), although the GFC result should be interpreted cautiously due to potential asymmetry in the paired differences.
+
+After COVID-19, table count decreased by 19.07%, while total real win decreased by 4.05%. Consistent with our time series EDA, the increase in win per table may partly reflect reduced table supply rather than overall market recovery. The additional tests are exploratory and were not adjusted for multiple comparisons.
 
 
 ## H2 — ANOVA
@@ -291,6 +390,12 @@ fligner_hhi
 qqnorm(residuals(anova_hhi))
 qqline(residuals(anova_hhi))
 ```
+### Outlier Check
+```{r}
+hhi_z <- scale(residuals(anova_hhi))
+which(abs(hhi_z) > 3)
+hhi_market_data[which(abs(hhi_z) > 3), ]
+```
 
 ### Robustness check — Kruskal-Wallis test
 
@@ -311,19 +416,20 @@ summary(anova_no_strip)
 ```
 
 ### Results and Interpretation
+Based on the ANOVA results, there was no statistically significant difference in average blackjack take across the three HHI groups (p = 0.256). However, the effect size was relatively large (η² = 0.2385), indicating that the HHI groups accounted for approximately 23.85% of the variation in blackjack take in our sample. The small sample size may limit statistical power.
 
-Based on the ANOVA results, there was no statistically significant difference in average blackjack take across the three HHI groups (p = 0.256). However, the effect size was relatively large (η² = 0.2385), while the small sample size may limit statistical power. The Shapiro-Wilk test showed that the normality assumption was violated (p = 0.00433), while the Fligner-Killeen test showed no significant difference in variances (p = 0.3791). Therefore, we conducted the Kruskal-Wallis test (p = 0.0811). We also excluded the Las Vegas Strip as a sensitivity check, and the ANOVA result still not significant (p = 0.279).
+The Shapiro-Wilk test showed that the normality assumption was violated (p = 0.00433), while the Fligner-Killeen test showed no significant difference in variances (p = 0.3791). Therefore, we conducted the Kruskal-Wallis test (p = 0.0811), which also showed no statistically significant difference. The outlier check did not identify any ANOVA residuals with an absolute z-score greater than 3. We also excluded the Las Vegas Strip as a sensitivity check, and the ANOVA result was still not statistically significant (p = 0.279).
 
-Overall, there is not enough evidence to conclude that ownership concentration is related to blackjack take. However, the results are limited by the small sample size, unverified ownership data, and the use of pit square footage as a proxy for market share. The ownership data is still preliminary. Among the 4,723 property-year records, 2,603 (55.1%) are classified as independent by default. After filtering the data for H2, 1,549 out of 3,374 records (45.9%) remain classified as independent by default. None of the records are marked as verified. This may lead to an underestimation of HHI and affect the classification of markets into different HHI groups.
+Overall, there is not enough evidence to conclude that ownership concentration is related to blackjack take. However, the results are limited by the small sample size, unverified ownership data, and the use of pit square footage as a proxy for market share. The ownership data is still preliminary. Among the 4,723 property-year records, 2,603 (55.1%) are classified as independent by default. After filtering the data for H2, 1,549 out of 3,374 records (45.9%) remain classified as independent by default. None of the records are marked as verified. This may lead to an underestimation of HHI and affect the classification of markets into different HHI groups. 
 
 ## H3 — Chi-square
 
 **Research question:** Did the proportions of recovered and non-recovered markets differ after each economic crisis?
 
 - H0: The proportions of recovered and non-recovered markets are equal.
-- Ha: The proportions of recovered and non-recovered markets are different.
+- H1: The proportions of recovered and non-recovered markets are different.
 
-A market is considered recovered if its average real daily blackjack win per table reaches or exceeds its pre-crisis level. We used a chi-square goodness-of-fit test to compare the proportions of recovered and non-recovered markets after each crisis. Due to the small sample size of 13 markets, we also conducted an exact binomial test as a robustness check.
+A market is considered recovered if its average real daily blackjack win per table reaches or exceeds its pre-crisis level. We used a chi-square goodness-of-fit test to compare the proportions of recovered and non-recovered markets after each crisis. Under the null hypothesis, the expected count is 6.5 for each category, which meets the minimum expected count guideline of 5. However, due to the small sample size of 13 markets, we also conducted an exact binomial test as a robustness check. Each of the 13 non-overlapping markets is treated as an independent observation within each crisis.
 
 ```{r}
 recovery_counts <- function(d) {
@@ -349,7 +455,7 @@ binom_covid
 
 ### Results and Interpretation
 
-Based on the chi-square test results, none of the 13 markets recovered to their pre-crisis level after the 2008 financial crisis (p = 0.0003115). However, after COVID-19, 10 out of 13 markets (76.9%) recovered to or exceeded their pre-crisis level (p = 0.0522). The exact binomial test showed consistent results for both the financial crisis (p = 0.0002441) and COVID-19 (p = 0.09229). Therefore, we reject the null hypothesis for the financial crisis but fail to reject the null hypothesis for COVID-19.
+Based on the chi-square test results, none of the 13 markets recovered to their pre-crisis level after the GFC (p = 0.0003115). However, after COVID-19, 10 out of 13 markets (76.9%) recovered to or exceeded their pre-crisis level (p = 0.0522). The exact binomial test showed consistent results for both the GFC (p = 0.0002441, 95% CI: [0%, 24.71%]) and COVID-19 (p = 0.09229, 95% CI: [46.19%, 94.96%]). Given the small sample size, we rely primarily on the exact binomial results. Since the GFC confidence interval excludes 50% while the COVID-19 confidence interval includes 50%, we reject the null hypothesis for the GFC but fail to reject it for COVID-19.
 
 Overall, more markets experienced a recovery in blackjack take after COVID-19 than after the financial crisis. However, the recovery in win per table may be partly explained by the reduction in the number of blackjack tables rather than an increase in overall market demand. Additionally, H1 and H3 are based on the same market-level data, so their results should not be treated as independent statistical evidence.
 
@@ -357,7 +463,7 @@ Overall, more markets experienced a recovery in blackjack take after COVID-19 th
 
 **Research question:** Has actual blackjack hold changed between 2010–2014 and 2021–2025?
 
-We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.
+We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.
 
 ```{r}
 hold_data <- blackjack_all %>%
@@ -415,12 +521,20 @@ t_hold_alt$conf.int
 
 shapiro.test(hold_data_alt$hold_change)
 ```
+### Outlier check
+```{r}
+# the original baseline (2010-2014)
+which(abs(scale(hold_data$hold_change)) > 3)
+
+# the alternative baseline (2015-2019)
+which(abs(scale(hold_data_alt$hold_change)) > 3)
+```
 
 ### Results and Interpretation
 
 The average blackjack hold increased from 15.34% in 2010–2014 to 17.14% in 2021–2025, with an increase of 1.80 percentage points. Both the bootstrap 95% confidence interval [0.91, 2.76] and the t-based confidence interval [0.71, 2.90] were above zero.
 
-We also use 2015–2019 as an alternative baseline, the average hold increased by 0.62 percentage points, with a bootstrap confidence interval of [0.25, 1.01] and a t-based confidence interval of [0.18, 1.06]. The results suggest that hold increased under both baselines, although the magnitude depends on the baseline selection. However, the small sample size of 13 markets remains a limitation, and actual hold should not be interpreted as the theoretical house edge.
+We also used 2015–2019 as an alternative baseline. The average hold increased by 0.62 percentage points, with a bootstrap 95% confidence interval of [0.25, 1.01] and a t-based confidence interval of [0.18, 1.06]. The Shapiro-Wilk tests showed no significant departure from normality under either baseline (p = 0.9201 and p = 0.8932). The outlier checks did not identify any observations with an absolute z-score greater than 3 under either baseline period. The results suggest that hold increased under both baselines, although the magnitude depends on the baseline selection. However, the small sample size of 13 markets remains a limitation, and actual hold should not be interpreted as the theoretical house edge.
 
 ## H5 — Monte Carlo Welch t-test
 
@@ -428,6 +542,8 @@ We also use 2015–2019 as an alternative baseline, the average hold increased b
 
 - H0: Mean player return under 3:2 is less than or equal to mean return under 6:5.
 - Ha: Mean player return under 3:2 is greater than mean return under 6:5.
+
+Although individual blackjack returns are discrete and not normally distributed, each simulation group contains 100,000 independent hands. According to the Central Limit Theorem (CLT), the sampling distribution of the mean is approximately normal due to the large sample size. Therefore, the Welch t-test is appropriate and does not require equal variances between groups.
 
 ```{r}
 deck <- c(2:9, rep(10, 4), 11)
@@ -502,6 +618,10 @@ t_test_result_BD <- t.test(
 )
 
 t_test_result_BD
+
+# 95% one-sided confidence intervals in percentage points
+100 * t_test_result_AC$conf.int
+100 * t_test_result_BD$conf.int
 ```
 
 ### Payout Effect and Monte Carlo Uncertainty
@@ -541,14 +661,15 @@ theoretical_effect
 
 ### Results and Interpretation
 
-Based on the Welch t-test results, both S17 (p = 0.0001639) and H17 (p = 3.686e-07) showed statistically significant differences in player return. Therefore, changing the blackjack payout from 3:2 to 6:5 significantly reduces expected player return under both dealer rules in our simulation.
+Based on the Welch t-test results, both S17 (p = 0.0001639) and H17 (p = 3.686e-07) showed statistically significant differences in player return. The estimated payout effects were 1.55 percentage points under S17 (95% one-sided CI: [0.842, +∞)) and 2.14 percentage points under H17 (95% one-sided CI: [1.431, +∞)). Since both lower confidence bounds are greater than zero, changing the blackjack payout from 3:2 to 6:5 significantly reduces expected player return under both dealer rules in our simulation.
 
-The estimated payout effects were 1.55 and 2.14 percentage points under S17 and H17, respectively. However, their difference of 0.59 percentage points was smaller than the Monte Carlo standard error of 0.61 percentage points, suggesting that the difference may be due to simulation variability. The theoretical payout effect was approximately 1.35 percentage points under both dealer rules.
+However, the difference between the two estimated payout effects was 0.59 percentage points, which was smaller than the Monte Carlo standard error of 0.61 percentage points, suggesting that the difference may be due to simulation variability. The theoretical payout effect was approximately 1.35 percentage points under both dealer rules.
 
 The simulated house edge may be higher than real-world estimates due to the simplified player strategy and the exclusion of options such as splitting and doubling down.
 
 
 ## Summary
+Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H5. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors.
 
 ```{r}
 results <- data.frame(
@@ -561,16 +682,51 @@ results <- data.frame(
     "H3 Chi-square",
     "H3 Exact Binomial",
     "H3 Exact Binomial",
+    "H4 Bootstrap",
+    "H4 Bootstrap",
     "H5 Welch t-test",
     "H5 Welch t-test"
   ),
+
   Context = c(
     "GFC", "COVID",
     "FY2000-2025", "FY2000-2025",
     "GFC", "COVID",
     "GFC", "COVID",
+    "2010-2014 baseline", "2015-2019 baseline",
     "S17", "H17"
   ),
+
+  Effect_Size = c(
+    "-270.86 dollars",
+    "118.72 dollars",
+    "Eta squared = 0.2385",
+    NA,
+    "0%",
+    "76.92%",
+    "0%",
+    "76.92%",
+    "1.80 pp",
+    "0.62 pp",
+    "1.55 pp",
+    "2.14 pp"
+  ),
+
+  CI_95 = c(
+    "[-384.21, -157.51]",
+    "[15.06, 222.38]",
+    NA,
+    NA,
+    NA,
+    NA,
+    "[0%, 24.71%]",
+    "[46.19%, 94.96%]",
+    "[0.91, 2.76]",
+    "[0.25, 1.01]",
+    "[0.842, Inf)",
+    "[1.431, Inf)"
+  ),
+
   p_value = c(
     t_gfc$p.value,
     t_covid$p.value,
@@ -580,15 +736,21 @@ results <- data.frame(
     chi_covid$p.value,
     binom_gfc$p.value,
     binom_covid$p.value,
+    NA,
+    NA,
     t_test_result_AC$p.value,
     t_test_result_BD$p.value
   )
 )
 
 results$decision <- ifelse(
-  results$p_value < 0.05,
-  "Reject H0",
-  "Fail to reject H0"
+  results$Test == "H4 Bootstrap",
+  "CI excludes zero",
+  ifelse(
+    results$p_value < 0.05,
+    "Reject H0",
+    "Fail to reject H0"
+  )
 )
 
 results

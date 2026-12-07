@@ -2545,22 +2545,225 @@ mean difference
 </div>
 </div>
 </section>
+<section id="assumption-checks-for-additional-paired-t-tests" class="level3">
+<h3 class="anchored" data-anchor-id="assumption-checks-for-additional-paired-t-tests">Assumption Checks for Additional Paired t-tests</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normality checks for total real win</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(gfc_robustness<span class="sc">$</span>real_win_post <span class="sc">-</span> gfc_robustness<span class="sc">$</span>real_win_pre)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  gfc_robustness$real_win_post - gfc_robustness$real_win_pre
+W = 0.43516, p-value = 3.387e-06</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(covid_robustness<span class="sc">$</span>real_win_post <span class="sc">-</span> covid_robustness<span class="sc">$</span>real_win_pre)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  covid_robustness$real_win_post - covid_robustness$real_win_pre
+W = 0.9303, p-value = 0.3439</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normality checks for hold percentage</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(gfc_robustness<span class="sc">$</span>hold_post <span class="sc">-</span> gfc_robustness<span class="sc">$</span>hold_pre)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  gfc_robustness$hold_post - gfc_robustness$hold_pre
+W = 0.93187, p-value = 0.3605</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(covid_robustness<span class="sc">$</span>hold_post <span class="sc">-</span> covid_robustness<span class="sc">$</span>hold_pre)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  covid_robustness$hold_post - covid_robustness$hold_pre
+W = 0.95846, p-value = 0.7297</code></pre>
+</div>
+</div>
+</section>
+<section id="additional-wilcoxon-tests" class="level3">
+<h3 class="anchored" data-anchor-id="additional-wilcoxon-tests">Additional Wilcoxon Tests</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Total real win</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>wilcox_gfc_win <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  gfc_robustness<span class="sc">$</span>real_win_post,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  gfc_robustness<span class="sc">$</span>real_win_pre,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>wilcox_covid_win <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  covid_robustness<span class="sc">$</span>real_win_post,</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  covid_robustness<span class="sc">$</span>real_win_pre,</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Hold percentage</span></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>wilcox_gfc_hold <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>  gfc_robustness<span class="sc">$</span>hold_post,</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>  gfc_robustness<span class="sc">$</span>hold_pre,</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb38-20"><a href="#cb38-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-21"><a href="#cb38-21" aria-hidden="true" tabindex="-1"></a>wilcox_covid_hold <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(</span>
+<span id="cb38-22"><a href="#cb38-22" aria-hidden="true" tabindex="-1"></a>  covid_robustness<span class="sc">$</span>hold_post,</span>
+<span id="cb38-23"><a href="#cb38-23" aria-hidden="true" tabindex="-1"></a>  covid_robustness<span class="sc">$</span>hold_pre,</span>
+<span id="cb38-24"><a href="#cb38-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb38-25"><a href="#cb38-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb38-26"><a href="#cb38-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-27"><a href="#cb38-27" aria-hidden="true" tabindex="-1"></a>wilcox_gfc_win</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon signed rank exact test
+
+data:  gfc_robustness$real_win_post and gfc_robustness$real_win_pre
+V = 0, p-value = 0.0002441
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>wilcox_covid_win</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon signed rank exact test
+
+data:  covid_robustness$real_win_post and covid_robustness$real_win_pre
+V = 12, p-value = 0.01709
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>wilcox_gfc_hold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon signed rank exact test
+
+data:  gfc_robustness$hold_post and gfc_robustness$hold_pre
+V = 40, p-value = 0.7354
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>wilcox_covid_hold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon signed rank exact test
+
+data:  covid_robustness$hold_post and covid_robustness$hold_pre
+V = 43, p-value = 0.8926
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+</div>
+</section>
+<section id="confidence-intervals-for-additional-paired-t-tests" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-additional-paired-t-tests">Confidence Intervals for Additional Paired t-tests</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(gfc_robustness<span class="sc">$</span>real_win_post,</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>       gfc_robustness<span class="sc">$</span>real_win_pre,</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -10772057   1639671
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(covid_robustness<span class="sc">$</span>real_win_post,</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>       covid_robustness<span class="sc">$</span>real_win_pre,</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -725528.76  -40928.68
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(gfc_robustness<span class="sc">$</span>hold_post,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>       gfc_robustness<span class="sc">$</span>hold_pre,</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.9278286  0.8085976
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(covid_robustness<span class="sc">$</span>hold_post,</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>       covid_robustness<span class="sc">$</span>hold_pre,</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.7167094  0.5236849
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
+</div>
+</section>
+<section id="outlier-check" class="level3">
+<h3 class="anchored" data-anchor-id="outlier-check">Outlier check</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Main H1 tests</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(gfc<span class="sc">$</span>post <span class="sc">-</span> gfc<span class="sc">$</span>pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(covid<span class="sc">$</span>post <span class="sc">-</span> covid<span class="sc">$</span>pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Total real win</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(gfc_robustness<span class="sc">$</span>real_win_post <span class="sc">-</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>                gfc_robustness<span class="sc">$</span>real_win_pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(covid_robustness<span class="sc">$</span>real_win_post <span class="sc">-</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>                covid_robustness<span class="sc">$</span>real_win_pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hold percentage</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(gfc_robustness<span class="sc">$</span>hold_post <span class="sc">-</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>                gfc_robustness<span class="sc">$</span>hold_pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(covid_robustness<span class="sc">$</span>hold_post <span class="sc">-</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>                covid_robustness<span class="sc">$</span>hold_pre)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>gfc_robustness[<span class="dv">5</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 11
+  episode area  real_win_during real_win_post real_win_pre hold_during hold_post
+  &lt;chr&gt;   &lt;chr&gt;           &lt;dbl&gt;         &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+1 GFC     Las …      103202715.     90845318.   129238086.        10.7      10.3
+# ℹ 4 more variables: hold_pre &lt;dbl&gt;, tables_during &lt;dbl&gt;, tables_post &lt;dbl&gt;,
+#   tables_pre &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>gfc_win_diff <span class="ot">&lt;-</span> gfc_robustness<span class="sc">$</span>real_win_post <span class="sc">-</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  gfc_robustness<span class="sc">$</span>real_win_pre</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>gfc_win_diff[<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -38392768</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scale</span>(gfc_win_diff)[<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -3.293851</code></pre>
+</div>
+</div>
+</section>
 <section id="table-count-and-total-real-win-comparison" class="level3">
 <h3 class="anchored" data-anchor-id="table-count-and-total-real-win-comparison">Table Count and Total Real Win Comparison</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>market_robustness <span class="sc">%&gt;%</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(episode) <span class="sc">%&gt;%</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pre_tables =</span> <span class="fu">sum</span>(tables_pre),</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">post_tables =</span> <span class="fu">sum</span>(tables_post),</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">table_change_pct =</span></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> (post_tables <span class="sc">/</span> pre_tables <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">pre_real_win =</span> <span class="fu">sum</span>(real_win_pre),</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">post_real_win =</span> <span class="fu">sum</span>(real_win_post),</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">real_win_change_pct =</span></span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> (post_real_win <span class="sc">/</span> pre_real_win <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>market_robustness <span class="sc">%&gt;%</span></span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(episode) <span class="sc">%&gt;%</span></span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pre_tables =</span> <span class="fu">sum</span>(tables_pre),</span>
+<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">post_tables =</span> <span class="fu">sum</span>(tables_post),</span>
+<span id="cb72-6"><a href="#cb72-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">table_change_pct =</span></span>
+<span id="cb72-7"><a href="#cb72-7" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> (post_tables <span class="sc">/</span> pre_tables <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb72-8"><a href="#cb72-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">pre_real_win =</span> <span class="fu">sum</span>(real_win_pre),</span>
+<span id="cb72-9"><a href="#cb72-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">post_real_win =</span> <span class="fu">sum</span>(real_win_post),</span>
+<span id="cb72-10"><a href="#cb72-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">real_win_change_pct =</span></span>
+<span id="cb72-11"><a href="#cb72-11" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> (post_real_win <span class="sc">/</span> pre_real_win <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb72-12"><a href="#cb72-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb72-13"><a href="#cb72-13" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 7
   episode pre_tables post_tables table_change_pct pre_real_win post_real_win
@@ -2574,14 +2777,14 @@ mean difference
 <section id="phase-comparison-real-win-per-table" class="level3">
 <h3 class="anchored" data-anchor-id="phase-comparison-real-win-per-table">Phase Comparison — Real Win per Table</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">colMeans</span>(gfc[<span class="fu">c</span>(<span class="st">&quot;pre&quot;</span>, <span class="st">&quot;during&quot;</span>, <span class="st">&quot;post&quot;</span>)]),</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>               <span class="fu">colMeans</span>(covid[<span class="fu">c</span>(<span class="st">&quot;pre&quot;</span>, <span class="st">&quot;during&quot;</span>, <span class="st">&quot;post&quot;</span>)]))</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">t</span>(means), <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">lty =</span> <span class="dv">1</span>,</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;darkorange&quot;</span>), <span class="at">xaxt =</span> <span class="st">&quot;n&quot;</span>,</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Period&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Real win per table per calendar day ($)&quot;</span>)</span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;Pre&quot;</span>, <span class="st">&quot;During&quot;</span>, <span class="st">&quot;Post&quot;</span>))</span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topright&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;darkorange&quot;</span>),</span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">colMeans</span>(gfc[<span class="fu">c</span>(<span class="st">&quot;pre&quot;</span>, <span class="st">&quot;during&quot;</span>, <span class="st">&quot;post&quot;</span>)]),</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>               <span class="fu">colMeans</span>(covid[<span class="fu">c</span>(<span class="st">&quot;pre&quot;</span>, <span class="st">&quot;during&quot;</span>, <span class="st">&quot;post&quot;</span>)]))</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">t</span>(means), <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">lty =</span> <span class="dv">1</span>,</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;darkorange&quot;</span>), <span class="at">xaxt =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Period&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Real win per table per calendar day ($)&quot;</span>)</span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;Pre&quot;</span>, <span class="st">&quot;During&quot;</span>, <span class="st">&quot;Post&quot;</span>))</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topright&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;darkorange&quot;</span>),</span>
+<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>), <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2593,8 +2796,10 @@ mean difference
 </section>
 <section id="results-and-interpretation" class="level3">
 <h3 class="anchored" data-anchor-id="results-and-interpretation">Results and Interpretation</h3>
-<p>Based on the paired t-test results, the average real daily blackjack win per table decreased by 270.86 after the GFC (p = 0.0002196), while it increased by 118.72 after COVID-19 (p = 0.02815). The Shapiro-Wilk tests showed no significant departure from normality. Both results remained significant using the Wilcoxon signed-rank test and after Holm adjustment (adjusted p = 0.0004392 and 0.02815).</p>
-<p>However, monthly total real win per market decreased after both crises, with only the COVID-19 result being significant (p = 0.0312). Hold percentage showed no significant change after either crisis. After COVID-19, table count decreased by 19.07%, while total real win decreased by 4.05%. Consistent with our time series EDA, the increase in win per table may partly reflect reduced table supply rather than overall market recovery.</p>
+<p>Based on the paired t-test results, the average real daily blackjack win per table decreased by 270.86 after the GFC (p = 0.0002196, 95% CI: [-384.21, -157.51]), while it increased by 118.72 after COVID-19 (p = 0.02815, 95% CI: [15.06, 222.38]). Both confidence intervals excluded zero, indicating statistically significant changes. The Shapiro-Wilk tests showed no significant departure from normality. Both results remained significant using the Wilcoxon signed-rank test and after Holm adjustment of the paired t-test p-values (adjusted p = 0.0004392 and 0.02815).</p>
+<p>However, average monthly real win per market decreased by 4.57 million after the GFC (p = 0.1349, 95% CI: [-10.77, 1.64] million dollars) and $0.38 million after COVID-19 (p = 0.0312, 95% CI: [-0.73, -0.04] million dollars). Only the COVID-19 result was statistically significant in the paired t-tests. Hold percentage showed no significant change after either the GFC (-0.060 pp, p = 0.8836, 95% CI: [-0.928, 0.809]) or COVID-19 (-0.097 pp, p = 0.7404, 95% CI: [-0.717, 0.524]).</p>
+<p>The Shapiro-Wilk test showed that the normality assumption was violated for GFC total real win (p = 3.387e-06), which also limits the reliability of its t-based confidence interval. The Las Vegas Strip was identified as an outlier (z = -3.29), but we retained it because it represents an actual market rather than a known data error. The Wilcoxon tests indicated a negative location shift in total real win after both crises (GFC: p = 0.0002441; COVID-19: p = 0.01709), although the GFC result should be interpreted cautiously due to potential asymmetry in the paired differences.</p>
+<p>After COVID-19, table count decreased by 19.07%, while total real win decreased by 4.05%. Consistent with our time series EDA, the increase in win per table may partly reflect reduced table supply rather than overall market recovery. The additional tests are exploratory and were not adjusted for multiple comparisons.</p>
 </section>
 </section>
 <section id="h2-anova" class="level2">
@@ -2607,45 +2812,45 @@ mean difference
 <p>We used data from 2000 to 2025 and matched the monthly blackjack data with the annual ownership data. HHI was calculated based on each parent company’s share of pit square footage. We also calculated the average real daily blackjack win per table for each market and year. Months with zero reported tables and all observations from March to June 2020 were excluded.</p>
 <p>For the one-way ANOVA, we calculated the average HHI and blackjack take over the 26 years for each market. We divided the 13 markets into three groups based on HHI terciles: low, medium, and high. This avoids treating repeated yearly observations from the same market as independent samples. We used ANOVA instead of the originally proposed median-based permutation test to compare blackjack take across three levels of ownership concentration.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>property_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;../data/external/property_panel.csv&quot;</span>)</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>hhi_yearly <span class="ot">&lt;-</span> property_data <span class="sc">%&gt;%</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(fy <span class="sc">%in%</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2025</span>, area <span class="sc">%in%</span> <span class="fu">names</span>(market_sheets), pit <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area, parent_company) <span class="sc">%&gt;%</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">pit =</span> <span class="fu">sum</span>(pit), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area) <span class="sc">%&gt;%</span></span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hhi =</span> <span class="dv">10000</span> <span class="sc">*</span> <span class="fu">sum</span>((pit <span class="sc">/</span> <span class="fu">sum</span>(pit))<span class="sc">^</span><span class="dv">2</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>take_yearly <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fy =</span> year <span class="sc">+</span> <span class="fu">ifelse</span>(month <span class="sc">&gt;=</span> <span class="dv">7</span>, <span class="dv">1</span>, <span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(fy <span class="sc">%in%</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2025</span>, Count <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="sc">!</span>(year <span class="sc">==</span> <span class="dv">2020</span> <span class="sc">&amp;</span> month <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">6</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(cpi, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;date&quot;</span> <span class="ot">=</span> <span class="st">&quot;observation_date&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">days =</span> <span class="fu">as.integer</span>(<span class="fu">as.Date</span>(<span class="fu">format</span>(date <span class="sc">+</span> <span class="dv">32</span>, <span class="st">&quot;%Y-%m-01&quot;</span>)) <span class="sc">-</span> date),</span>
-<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">take =</span> Win <span class="sc">/</span> (Count <span class="sc">*</span> days) <span class="sc">*</span> base_cpi <span class="sc">/</span> CPIAUCSL) <span class="sc">%&gt;%</span></span>
-<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area) <span class="sc">%&gt;%</span></span>
-<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">real_take =</span> <span class="fu">mean</span>(take), <span class="at">n_month =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
-<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>hhi_yearly_data <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(hhi_yearly, take_yearly, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;fy&quot;</span>, <span class="st">&quot;area&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>property_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;../data/external/property_panel.csv&quot;</span>)</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>hhi_yearly <span class="ot">&lt;-</span> property_data <span class="sc">%&gt;%</span></span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(fy <span class="sc">%in%</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2025</span>, area <span class="sc">%in%</span> <span class="fu">names</span>(market_sheets), pit <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area, parent_company) <span class="sc">%&gt;%</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">pit =</span> <span class="fu">sum</span>(pit), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area) <span class="sc">%&gt;%</span></span>
+<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hhi =</span> <span class="dv">10000</span> <span class="sc">*</span> <span class="fu">sum</span>((pit <span class="sc">/</span> <span class="fu">sum</span>(pit))<span class="sc">^</span><span class="dv">2</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-9"><a href="#cb75-9" aria-hidden="true" tabindex="-1"></a>take_yearly <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
+<span id="cb75-10"><a href="#cb75-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fy =</span> year <span class="sc">+</span> <span class="fu">ifelse</span>(month <span class="sc">&gt;=</span> <span class="dv">7</span>, <span class="dv">1</span>, <span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb75-11"><a href="#cb75-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(fy <span class="sc">%in%</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">2025</span>, Count <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="sc">!</span>(year <span class="sc">==</span> <span class="dv">2020</span> <span class="sc">&amp;</span> month <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">6</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb75-12"><a href="#cb75-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(cpi, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;date&quot;</span> <span class="ot">=</span> <span class="st">&quot;observation_date&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb75-13"><a href="#cb75-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">days =</span> <span class="fu">as.integer</span>(<span class="fu">as.Date</span>(<span class="fu">format</span>(date <span class="sc">+</span> <span class="dv">32</span>, <span class="st">&quot;%Y-%m-01&quot;</span>)) <span class="sc">-</span> date),</span>
+<span id="cb75-14"><a href="#cb75-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">take =</span> Win <span class="sc">/</span> (Count <span class="sc">*</span> days) <span class="sc">*</span> base_cpi <span class="sc">/</span> CPIAUCSL) <span class="sc">%&gt;%</span></span>
+<span id="cb75-15"><a href="#cb75-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(fy, area) <span class="sc">%&gt;%</span></span>
+<span id="cb75-16"><a href="#cb75-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">real_take =</span> <span class="fu">mean</span>(take), <span class="at">n_month =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb75-17"><a href="#cb75-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-18"><a href="#cb75-18" aria-hidden="true" tabindex="-1"></a>hhi_yearly_data <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(hhi_yearly, take_yearly, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;fy&quot;</span>, <span class="st">&quot;area&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="one-way-anova" class="level3">
 <h3 class="anchored" data-anchor-id="one-way-anova">One-way ANOVA</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>hhi_market_data <span class="ot">&lt;-</span> hhi_yearly_data <span class="sc">%&gt;%</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area) <span class="sc">%&gt;%</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hhi =</span> <span class="fu">mean</span>(hhi), <span class="at">real_take =</span> <span class="fu">mean</span>(real_take),</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_fy =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hhi_group =</span> <span class="fu">cut</span>(hhi, <span class="at">breaks =</span> <span class="fu">quantile</span>(hhi, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">1</span>)),</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>                        <span class="at">include.lowest =</span> <span class="cn">TRUE</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Medium&quot;</span>, <span class="st">&quot;High&quot;</span>)))</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>anova_hhi <span class="ot">&lt;-</span> <span class="fu">aov</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_hhi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>hhi_market_data <span class="ot">&lt;-</span> hhi_yearly_data <span class="sc">%&gt;%</span></span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area) <span class="sc">%&gt;%</span></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hhi =</span> <span class="fu">mean</span>(hhi), <span class="at">real_take =</span> <span class="fu">mean</span>(real_take),</span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_fy =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hhi_group =</span> <span class="fu">cut</span>(hhi, <span class="at">breaks =</span> <span class="fu">quantile</span>(hhi, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">1</span>)),</span>
+<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a>                        <span class="at">include.lowest =</span> <span class="cn">TRUE</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Medium&quot;</span>, <span class="st">&quot;High&quot;</span>)))</span>
+<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>anova_hhi <span class="ot">&lt;-</span> <span class="fu">aov</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
+<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_hhi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Df  Sum Sq Mean Sq F value Pr(&gt;F)
 hhi_group    2  726612  363306   1.566  0.256
 Residuals   10 2319742  231974               </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>hhi_market_data <span class="sc">%&gt;%</span></span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(hhi_group) <span class="sc">%&gt;%</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean_hhi =</span> <span class="fu">mean</span>(hhi), <span class="at">mean_take =</span> <span class="fu">mean</span>(real_take),</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">sd_take =</span> <span class="fu">sd</span>(real_take), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>hhi_market_data <span class="sc">%&gt;%</span></span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(hhi_group) <span class="sc">%&gt;%</span></span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean_hhi =</span> <span class="fu">mean</span>(hhi), <span class="at">mean_take =</span> <span class="fu">mean</span>(real_take),</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">sd_take =</span> <span class="fu">sd</span>(real_take), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 5
   hhi_group     n mean_hhi mean_take sd_take
@@ -2654,9 +2859,9 @@ Residuals   10 2319742  231974               </code></pre>
 2 Medium        4    3444.      690.    116.
 3 High          4    6021.      838.    268.</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data,</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Ownership concentration&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Real daily win per table ($)&quot;</span>,</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="st">&quot;lightblue&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data,</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Ownership concentration&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Real daily win per table ($)&quot;</span>,</span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="st">&quot;lightblue&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2669,12 +2874,12 @@ Residuals   10 2319742  231974               </code></pre>
 <section id="effect-size-eta-squared" class="level3">
 <h3 class="anchored" data-anchor-id="effect-size-eta-squared">Effect Size (Eta Squared)</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>anova_table <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_hhi)[[<span class="dv">1</span>]]</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>eta_squared <span class="ot">&lt;-</span> anova_table[<span class="dv">1</span>, <span class="st">&quot;Sum Sq&quot;</span>] <span class="sc">/</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(anova_table[, <span class="st">&quot;Sum Sq&quot;</span>])</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>eta_squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>anova_table <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_hhi)[[<span class="dv">1</span>]]</span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>eta_squared <span class="ot">&lt;-</span> anova_table[<span class="dv">1</span>, <span class="st">&quot;Sum Sq&quot;</span>] <span class="sc">/</span></span>
+<span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(anova_table[, <span class="st">&quot;Sum Sq&quot;</span>])</span>
+<span id="cb81-5"><a href="#cb81-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb81-6"><a href="#cb81-6" aria-hidden="true" tabindex="-1"></a>eta_squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.2385185</code></pre>
 </div>
@@ -2683,9 +2888,9 @@ Residuals   10 2319742  231974               </code></pre>
 <section id="assumption-checks" class="level3">
 <h3 class="anchored" data-anchor-id="assumption-checks">Assumption checks</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>shapiro_hhi <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_hhi))</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>fligner_hhi <span class="ot">&lt;-</span> <span class="fu">fligner.test</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>shapiro_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a>shapiro_hhi <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_hhi))</span>
+<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a>fligner_hhi <span class="ot">&lt;-</span> <span class="fu">fligner.test</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
+<span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a>shapiro_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Shapiro-Wilk normality test
@@ -2693,7 +2898,7 @@ Residuals   10 2319742  231974               </code></pre>
 data:  residuals(anova_hhi)
 W = 0.78316, p-value = 0.00433</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>fligner_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>fligner_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Fligner-Killeen test of homogeneity of variances
@@ -2701,8 +2906,8 @@ W = 0.78316, p-value = 0.00433</code></pre>
 data:  real_take by hhi_group
 Fligner-Killeen:med chi-squared = 1.9399, df = 2, p-value = 0.3791</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(<span class="fu">residuals</span>(anova_hhi))</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(<span class="fu">residuals</span>(anova_hhi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(<span class="fu">residuals</span>(anova_hhi))</span>
+<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(<span class="fu">residuals</span>(anova_hhi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2712,11 +2917,27 @@ Fligner-Killeen:med chi-squared = 1.9399, df = 2, p-value = 0.3791</code></pre>
 </div>
 </div>
 </section>
+<section id="outlier-check-1" class="level3">
+<h3 class="anchored" data-anchor-id="outlier-check-1">Outlier Check</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>hhi_z <span class="ot">&lt;-</span> <span class="fu">scale</span>(<span class="fu">residuals</span>(anova_hhi))</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(hhi_z) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>hhi_market_data[<span class="fu">which</span>(<span class="fu">abs</span>(hhi_z) <span class="sc">&gt;</span> <span class="dv">3</span>), ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 5
+# ℹ 5 variables: area &lt;chr&gt;, hhi &lt;dbl&gt;, real_take &lt;dbl&gt;, n_fy &lt;int&gt;,
+#   hhi_group &lt;fct&gt;</code></pre>
+</div>
+</div>
+</section>
 <section id="robustness-check-kruskal-wallis-test" class="level3">
 <h3 class="anchored" data-anchor-id="robustness-check-kruskal-wallis-test">Robustness check — Kruskal-Wallis test</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>kw_hhi <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>kw_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>kw_hhi <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(real_take <span class="sc">~</span> hhi_group, <span class="at">data =</span> hhi_market_data)</span>
+<span id="cb92-2"><a href="#cb92-2" aria-hidden="true" tabindex="-1"></a>kw_hhi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Kruskal-Wallis rank sum test
@@ -2729,13 +2950,13 @@ Kruskal-Wallis chi-squared = 5.0242, df = 2, p-value = 0.0811</code></pre>
 <section id="sensitivity-analysis-excluding-las-vegas-strip" class="level3">
 <h3 class="anchored" data-anchor-id="sensitivity-analysis-excluding-las-vegas-strip">Sensitivity Analysis — Excluding Las Vegas Strip</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>hhi_no_strip <span class="ot">&lt;-</span> hhi_market_data <span class="sc">%&gt;%</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(area <span class="sc">!=</span> <span class="st">&quot;Las Vegas Strip&quot;</span>)</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>anova_no_strip <span class="ot">&lt;-</span> <span class="fu">aov</span>(real_take <span class="sc">~</span> hhi_group,</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">data =</span> hhi_no_strip)</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_no_strip)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>hhi_no_strip <span class="ot">&lt;-</span> hhi_market_data <span class="sc">%&gt;%</span></span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(area <span class="sc">!=</span> <span class="st">&quot;Las Vegas Strip&quot;</span>)</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a>anova_no_strip <span class="ot">&lt;-</span> <span class="fu">aov</span>(real_take <span class="sc">~</span> hhi_group,</span>
+<span id="cb94-5"><a href="#cb94-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">data =</span> hhi_no_strip)</span>
+<span id="cb94-6"><a href="#cb94-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb94-7"><a href="#cb94-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_no_strip)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Df Sum Sq Mean Sq F value Pr(&gt;F)
 hhi_group    2 108462   54231   1.474  0.279
@@ -2745,7 +2966,8 @@ Residuals    9 331091   36788               </code></pre>
 </section>
 <section id="results-and-interpretation-1" class="level3">
 <h3 class="anchored" data-anchor-id="results-and-interpretation-1">Results and Interpretation</h3>
-<p>Based on the ANOVA results, there was no statistically significant difference in average blackjack take across the three HHI groups (p = 0.256). However, the effect size was relatively large (η² = 0.2385), while the small sample size may limit statistical power. The Shapiro-Wilk test showed that the normality assumption was violated (p = 0.00433), while the Fligner-Killeen test showed no significant difference in variances (p = 0.3791). Therefore, we conducted the Kruskal-Wallis test (p = 0.0811). We also excluded the Las Vegas Strip as a sensitivity check, and the ANOVA result still not significant (p = 0.279).</p>
+<p>Based on the ANOVA results, there was no statistically significant difference in average blackjack take across the three HHI groups (p = 0.256). However, the effect size was relatively large (η² = 0.2385), indicating that the HHI groups accounted for approximately 23.85% of the variation in blackjack take in our sample. The small sample size may limit statistical power.</p>
+<p>The Shapiro-Wilk test showed that the normality assumption was violated (p = 0.00433), while the Fligner-Killeen test showed no significant difference in variances (p = 0.3791). Therefore, we conducted the Kruskal-Wallis test (p = 0.0811), which also showed no statistically significant difference. The outlier check did not identify any ANOVA residuals with an absolute z-score greater than 3. We also excluded the Las Vegas Strip as a sensitivity check, and the ANOVA result was still not statistically significant (p = 0.279).</p>
 <p>Overall, there is not enough evidence to conclude that ownership concentration is related to blackjack take. However, the results are limited by the small sample size, unverified ownership data, and the use of pit square footage as a proxy for market share. The ownership data is still preliminary. Among the 4,723 property-year records, 2,603 (55.1%) are classified as independent by default. After filtering the data for H2, 1,549 out of 3,374 records (45.9%) remain classified as independent by default. None of the records are marked as verified. This may lead to an underestimation of HHI and affect the classification of markets into different HHI groups.</p>
 </section>
 </section>
@@ -2754,18 +2976,18 @@ Residuals    9 331091   36788               </code></pre>
 <p><strong>Research question:</strong> Did the proportions of recovered and non-recovered markets differ after each economic crisis?</p>
 <ul>
 <li>H0: The proportions of recovered and non-recovered markets are equal.</li>
-<li>Ha: The proportions of recovered and non-recovered markets are different.</li>
+<li>H1: The proportions of recovered and non-recovered markets are different.</li>
 </ul>
-<p>A market is considered recovered if its average real daily blackjack win per table reaches or exceeds its pre-crisis level. We used a chi-square goodness-of-fit test to compare the proportions of recovered and non-recovered markets after each crisis. Due to the small sample size of 13 markets, we also conducted an exact binomial test as a robustness check.</p>
+<p>A market is considered recovered if its average real daily blackjack win per table reaches or exceeds its pre-crisis level. We used a chi-square goodness-of-fit test to compare the proportions of recovered and non-recovered markets after each crisis. Under the null hypothesis, the expected count is 6.5 for each category, which meets the minimum expected count guideline of 5. However, due to the small sample size of 13 markets, we also conducted an exact binomial test as a robustness check. Each of the 13 non-overlapping markets is treated as an independent observation within each crisis.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>recovery_counts <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">Recovered =</span> <span class="fu">sum</span>(d<span class="sc">$</span>post <span class="sc">&gt;=</span> d<span class="sc">$</span>pre), <span class="at">Not_recovered =</span> <span class="fu">sum</span>(d<span class="sc">$</span>post <span class="sc">&lt;</span> d<span class="sc">$</span>pre))</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>counts_gfc <span class="ot">&lt;-</span> <span class="fu">recovery_counts</span>(gfc)</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>counts_covid <span class="ot">&lt;-</span> <span class="fu">recovery_counts</span>(covid)</span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>chi_gfc <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(counts_gfc, <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>chi_covid <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(counts_covid, <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>chi_gfc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>recovery_counts <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">Recovered =</span> <span class="fu">sum</span>(d<span class="sc">$</span>post <span class="sc">&gt;=</span> d<span class="sc">$</span>pre), <span class="at">Not_recovered =</span> <span class="fu">sum</span>(d<span class="sc">$</span>post <span class="sc">&lt;</span> d<span class="sc">$</span>pre))</span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb96-4"><a href="#cb96-4" aria-hidden="true" tabindex="-1"></a>counts_gfc <span class="ot">&lt;-</span> <span class="fu">recovery_counts</span>(gfc)</span>
+<span id="cb96-5"><a href="#cb96-5" aria-hidden="true" tabindex="-1"></a>counts_covid <span class="ot">&lt;-</span> <span class="fu">recovery_counts</span>(covid)</span>
+<span id="cb96-6"><a href="#cb96-6" aria-hidden="true" tabindex="-1"></a>chi_gfc <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(counts_gfc, <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
+<span id="cb96-7"><a href="#cb96-7" aria-hidden="true" tabindex="-1"></a>chi_covid <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(counts_covid, <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
+<span id="cb96-8"><a href="#cb96-8" aria-hidden="true" tabindex="-1"></a>chi_gfc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Chi-squared test for given probabilities
@@ -2773,7 +2995,7 @@ Residuals    9 331091   36788               </code></pre>
 data:  counts_gfc
 X-squared = 13, df = 1, p-value = 0.0003115</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>chi_covid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a>chi_covid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Chi-squared test for given probabilities
@@ -2781,8 +3003,8 @@ X-squared = 13, df = 1, p-value = 0.0003115</code></pre>
 data:  counts_covid
 X-squared = 3.7692, df = 1, p-value = 0.0522</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">cbind</span>(<span class="at">GFC =</span> counts_gfc, <span class="at">COVID =</span> counts_covid), <span class="at">beside =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.text =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;gray70&quot;</span>), <span class="at">ylab =</span> <span class="st">&quot;Markets&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">cbind</span>(<span class="at">GFC =</span> counts_gfc, <span class="at">COVID =</span> counts_covid), <span class="at">beside =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">legend.text =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;steelblue&quot;</span>, <span class="st">&quot;gray70&quot;</span>), <span class="at">ylab =</span> <span class="st">&quot;Markets&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2794,10 +3016,10 @@ X-squared = 3.7692, df = 1, p-value = 0.0522</code></pre>
 <section id="binomial-test" class="level3">
 <h3 class="anchored" data-anchor-id="binomial-test">Binomial Test</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>binom_gfc <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(counts_gfc[<span class="st">&quot;Recovered&quot;</span>], <span class="fu">sum</span>(counts_gfc), <span class="at">p =</span> <span class="fl">0.5</span>)</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>binom_covid <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(counts_covid[<span class="st">&quot;Recovered&quot;</span>], <span class="fu">sum</span>(counts_covid), <span class="at">p =</span> <span class="fl">0.5</span>)</span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>binom_gfc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb101"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a>binom_gfc <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(counts_gfc[<span class="st">&quot;Recovered&quot;</span>], <span class="fu">sum</span>(counts_gfc), <span class="at">p =</span> <span class="fl">0.5</span>)</span>
+<span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a>binom_covid <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(counts_covid[<span class="st">&quot;Recovered&quot;</span>], <span class="fu">sum</span>(counts_covid), <span class="at">p =</span> <span class="fl">0.5</span>)</span>
+<span id="cb101-3"><a href="#cb101-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb101-4"><a href="#cb101-4" aria-hidden="true" tabindex="-1"></a>binom_gfc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Exact binomial test
@@ -2811,7 +3033,7 @@ sample estimates:
 probability of success 
                      0 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>binom_covid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a>binom_covid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Exact binomial test
@@ -2829,41 +3051,41 @@ probability of success
 </section>
 <section id="results-and-interpretation-2" class="level3">
 <h3 class="anchored" data-anchor-id="results-and-interpretation-2">Results and Interpretation</h3>
-<p>Based on the chi-square test results, none of the 13 markets recovered to their pre-crisis level after the 2008 financial crisis (p = 0.0003115). However, after COVID-19, 10 out of 13 markets (76.9%) recovered to or exceeded their pre-crisis level (p = 0.0522). The exact binomial test showed consistent results for both the financial crisis (p = 0.0002441) and COVID-19 (p = 0.09229). Therefore, we reject the null hypothesis for the financial crisis but fail to reject the null hypothesis for COVID-19.</p>
+<p>Based on the chi-square test results, none of the 13 markets recovered to their pre-crisis level after the GFC (p = 0.0003115). However, after COVID-19, 10 out of 13 markets (76.9%) recovered to or exceeded their pre-crisis level (p = 0.0522). The exact binomial test showed consistent results for both the GFC (p = 0.0002441, 95% CI: [0%, 24.71%]) and COVID-19 (p = 0.09229, 95% CI: [46.19%, 94.96%]). Given the small sample size, we rely primarily on the exact binomial results. Since the GFC confidence interval excludes 50% while the COVID-19 confidence interval includes 50%, we reject the null hypothesis for the GFC but fail to reject it for COVID-19.</p>
 <p>Overall, more markets experienced a recovery in blackjack take after COVID-19 than after the financial crisis. However, the recovery in win per table may be partly explained by the reduction in the number of blackjack tables rather than an increase in overall market demand. Additionally, H1 and H3 are based on the same market-level data, so their results should not be treated as independent statistical evidence.</p>
 </section>
 </section>
 <section id="h4-bootstrap" class="level2">
 <h2 class="anchored" data-anchor-id="h4-bootstrap">H4 — Bootstrap</h2>
 <p><strong>Research question:</strong> Has actual blackjack hold changed between 2010–2014 and 2021–2025?</p>
-<p>We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.</p>
+<p>We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>hold_data <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
-<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2010</span><span class="sc">:</span><span class="dv">2014</span>, <span class="dv">2021</span><span class="sc">:</span><span class="dv">2025</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">ifelse</span>(year <span class="sc">&lt;=</span> <span class="dv">2014</span>, <span class="st">&quot;early&quot;</span>, <span class="st">&quot;recent&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area, period) <span class="sc">%&gt;%</span></span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hold =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Win) <span class="sc">/</span> <span class="fu">sum</span>(Drop), <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> period, <span class="at">values_from =</span> <span class="fu">c</span>(hold, n)) <span class="sc">%&gt;%</span></span>
-<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hold_change =</span> hold_recent <span class="sc">-</span> hold_early)</span>
-<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>boot_hold <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(hold_data<span class="sc">$</span>hold_change, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>ci_hold <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_hold, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
-<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(hold_data[<span class="fu">c</span>(<span class="st">&quot;hold_early&quot;</span>, <span class="st">&quot;hold_recent&quot;</span>, <span class="st">&quot;hold_change&quot;</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a>hold_data <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
+<span id="cb105-2"><a href="#cb105-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2010</span><span class="sc">:</span><span class="dv">2014</span>, <span class="dv">2021</span><span class="sc">:</span><span class="dv">2025</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb105-3"><a href="#cb105-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">ifelse</span>(year <span class="sc">&lt;=</span> <span class="dv">2014</span>, <span class="st">&quot;early&quot;</span>, <span class="st">&quot;recent&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb105-4"><a href="#cb105-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area, period) <span class="sc">%&gt;%</span></span>
+<span id="cb105-5"><a href="#cb105-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hold =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Win) <span class="sc">/</span> <span class="fu">sum</span>(Drop), <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb105-6"><a href="#cb105-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> period, <span class="at">values_from =</span> <span class="fu">c</span>(hold, n)) <span class="sc">%&gt;%</span></span>
+<span id="cb105-7"><a href="#cb105-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hold_change =</span> hold_recent <span class="sc">-</span> hold_early)</span>
+<span id="cb105-8"><a href="#cb105-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb105-9"><a href="#cb105-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb105-10"><a href="#cb105-10" aria-hidden="true" tabindex="-1"></a>boot_hold <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(hold_data<span class="sc">$</span>hold_change, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb105-11"><a href="#cb105-11" aria-hidden="true" tabindex="-1"></a>ci_hold <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_hold, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
+<span id="cb105-12"><a href="#cb105-12" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(hold_data[<span class="fu">c</span>(<span class="st">&quot;hold_early&quot;</span>, <span class="st">&quot;hold_recent&quot;</span>, <span class="st">&quot;hold_change&quot;</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> hold_early hold_recent hold_change 
   15.340919   17.142141    1.801222 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>ci_hold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb107"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a>ci_hold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     2.5%     97.5% 
 0.9119775 2.7585606 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(boot_hold, <span class="at">main =</span> <span class="st">&quot;Bootstrap distribution of mean hold change&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Recent minus early (percentage points)&quot;</span>,</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">xlim =</span> <span class="fu">range</span>(<span class="fu">c</span>(<span class="dv">0</span>, boot_hold)))</span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> ci_hold, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
-<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb109"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(boot_hold, <span class="at">main =</span> <span class="st">&quot;Bootstrap distribution of mean hold change&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Recent minus early (percentage points)&quot;</span>,</span>
+<span id="cb109-2"><a href="#cb109-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">xlim =</span> <span class="fu">range</span>(<span class="fu">c</span>(<span class="dv">0</span>, boot_hold)))</span>
+<span id="cb109-3"><a href="#cb109-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb109-4"><a href="#cb109-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> ci_hold, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb109-5"><a href="#cb109-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -2875,14 +3097,14 @@ probability of success
 <section id="t-based-confidence-interval" class="level3">
 <h3 class="anchored" data-anchor-id="t-based-confidence-interval">t-based Confidence Interval</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>t_hold <span class="ot">&lt;-</span> <span class="fu">t.test</span>(hold_data<span class="sc">$</span>hold_change)</span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>t_hold<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb110"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a>t_hold <span class="ot">&lt;-</span> <span class="fu">t.test</span>(hold_data<span class="sc">$</span>hold_change)</span>
+<span id="cb110-2"><a href="#cb110-2" aria-hidden="true" tabindex="-1"></a>t_hold<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.7055393 2.8969048
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(hold_data<span class="sc">$</span>hold_change)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb112"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(hold_data<span class="sc">$</span>hold_change)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Shapiro-Wilk normality test
@@ -2895,41 +3117,41 @@ W = 0.9723, p-value = 0.9201</code></pre>
 <section id="sensitivity-analysis-alternative-baseline-20152019" class="level3">
 <h3 class="anchored" data-anchor-id="sensitivity-analysis-alternative-baseline-20152019">Sensitivity Analysis — Alternative Baseline (2015–2019)</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>hold_data_alt <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2015</span><span class="sc">:</span><span class="dv">2019</span>, <span class="dv">2021</span><span class="sc">:</span><span class="dv">2025</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">ifelse</span>(year <span class="sc">&lt;=</span> <span class="dv">2019</span>, <span class="st">&quot;early&quot;</span>, <span class="st">&quot;recent&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area, period) <span class="sc">%&gt;%</span></span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hold =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Win) <span class="sc">/</span> <span class="fu">sum</span>(Drop),</span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> period,</span>
-<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_from =</span> <span class="fu">c</span>(hold, n)) <span class="sc">%&gt;%</span></span>
-<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hold_change =</span> hold_recent <span class="sc">-</span> hold_early)</span>
-<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>boot_hold_alt <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>,</span>
-<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">sample</span>(hold_data_alt<span class="sc">$</span>hold_change, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>ci_hold_alt <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_hold_alt, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
-<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(hold_data_alt[<span class="fu">c</span>(<span class="st">&quot;hold_early&quot;</span>, <span class="st">&quot;hold_recent&quot;</span>, <span class="st">&quot;hold_change&quot;</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb114"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb114-1"><a href="#cb114-1" aria-hidden="true" tabindex="-1"></a>hold_data_alt <span class="ot">&lt;-</span> blackjack_all <span class="sc">%&gt;%</span></span>
+<span id="cb114-2"><a href="#cb114-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2015</span><span class="sc">:</span><span class="dv">2019</span>, <span class="dv">2021</span><span class="sc">:</span><span class="dv">2025</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb114-3"><a href="#cb114-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">ifelse</span>(year <span class="sc">&lt;=</span> <span class="dv">2019</span>, <span class="st">&quot;early&quot;</span>, <span class="st">&quot;recent&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb114-4"><a href="#cb114-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(area, period) <span class="sc">%&gt;%</span></span>
+<span id="cb114-5"><a href="#cb114-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hold =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Win) <span class="sc">/</span> <span class="fu">sum</span>(Drop),</span>
+<span id="cb114-6"><a href="#cb114-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb114-7"><a href="#cb114-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> period,</span>
+<span id="cb114-8"><a href="#cb114-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_from =</span> <span class="fu">c</span>(hold, n)) <span class="sc">%&gt;%</span></span>
+<span id="cb114-9"><a href="#cb114-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hold_change =</span> hold_recent <span class="sc">-</span> hold_early)</span>
+<span id="cb114-10"><a href="#cb114-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb114-11"><a href="#cb114-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb114-12"><a href="#cb114-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb114-13"><a href="#cb114-13" aria-hidden="true" tabindex="-1"></a>boot_hold_alt <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>,</span>
+<span id="cb114-14"><a href="#cb114-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">sample</span>(hold_data_alt<span class="sc">$</span>hold_change, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb114-15"><a href="#cb114-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb114-16"><a href="#cb114-16" aria-hidden="true" tabindex="-1"></a>ci_hold_alt <span class="ot">&lt;-</span> <span class="fu">quantile</span>(boot_hold_alt, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>))</span>
+<span id="cb114-17"><a href="#cb114-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb114-18"><a href="#cb114-18" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(hold_data_alt[<span class="fu">c</span>(<span class="st">&quot;hold_early&quot;</span>, <span class="st">&quot;hold_recent&quot;</span>, <span class="st">&quot;hold_change&quot;</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> hold_early hold_recent hold_change 
  16.5254772  17.1421410   0.6166638 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>ci_hold_alt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb116"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb116-1"><a href="#cb116-1" aria-hidden="true" tabindex="-1"></a>ci_hold_alt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     2.5%     97.5% 
 0.2487016 1.0140307 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>t_hold_alt <span class="ot">&lt;-</span> <span class="fu">t.test</span>(hold_data_alt<span class="sc">$</span>hold_change)</span>
-<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>t_hold_alt<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb118"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb118-1"><a href="#cb118-1" aria-hidden="true" tabindex="-1"></a>t_hold_alt <span class="ot">&lt;-</span> <span class="fu">t.test</span>(hold_data_alt<span class="sc">$</span>hold_change)</span>
+<span id="cb118-2"><a href="#cb118-2" aria-hidden="true" tabindex="-1"></a>t_hold_alt<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.1762664 1.0570613
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(hold_data_alt<span class="sc">$</span>hold_change)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb120"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb120-1"><a href="#cb120-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(hold_data_alt<span class="sc">$</span>hold_change)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Shapiro-Wilk normality test
@@ -2939,10 +3161,25 @@ W = 0.96991, p-value = 0.8932</code></pre>
 </div>
 </div>
 </section>
+<section id="outlier-check-2" class="level3">
+<h3 class="anchored" data-anchor-id="outlier-check-2">Outlier check</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb122"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb122-1"><a href="#cb122-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the original baseline (2010-2014)</span></span>
+<span id="cb122-2"><a href="#cb122-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(hold_data<span class="sc">$</span>hold_change)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb124"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the alternative baseline (2015-2019)</span></span>
+<span id="cb124-2"><a href="#cb124-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">abs</span>(<span class="fu">scale</span>(hold_data_alt<span class="sc">$</span>hold_change)) <span class="sc">&gt;</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>integer(0)</code></pre>
+</div>
+</div>
+</section>
 <section id="results-and-interpretation-3" class="level3">
 <h3 class="anchored" data-anchor-id="results-and-interpretation-3">Results and Interpretation</h3>
 <p>The average blackjack hold increased from 15.34% in 2010–2014 to 17.14% in 2021–2025, with an increase of 1.80 percentage points. Both the bootstrap 95% confidence interval [0.91, 2.76] and the t-based confidence interval [0.71, 2.90] were above zero.</p>
-<p>We also use 2015–2019 as an alternative baseline, the average hold increased by 0.62 percentage points, with a bootstrap confidence interval of [0.25, 1.01] and a t-based confidence interval of [0.18, 1.06]. The results suggest that hold increased under both baselines, although the magnitude depends on the baseline selection. However, the small sample size of 13 markets remains a limitation, and actual hold should not be interpreted as the theoretical house edge.</p>
+<p>We also used 2015–2019 as an alternative baseline. The average hold increased by 0.62 percentage points, with a bootstrap 95% confidence interval of [0.25, 1.01] and a t-based confidence interval of [0.18, 1.06]. The Shapiro-Wilk tests showed no significant departure from normality under either baseline (p = 0.9201 and p = 0.8932). The outlier checks did not identify any observations with an absolute z-score greater than 3 under either baseline period. The results suggest that hold increased under both baselines, although the magnitude depends on the baseline selection. However, the small sample size of 13 markets remains a limitation, and actual hold should not be interpreted as the theoretical house edge.</p>
 </section>
 </section>
 <section id="h5-monte-carlo-welch-t-test" class="level2">
@@ -2952,56 +3189,57 @@ W = 0.96991, p-value = 0.8932</code></pre>
 <li>H0: Mean player return under 3:2 is less than or equal to mean return under 6:5.</li>
 <li>Ha: Mean player return under 3:2 is greater than mean return under 6:5.</li>
 </ul>
+<p>Although individual blackjack returns are discrete and not normally distributed, each simulation group contains 100,000 independent hands. According to the Central Limit Theorem (CLT), the sampling distribution of the mean is approximately normal due to the large sample size. Therefore, the Welch t-test is appropriate and does not require equal variances between groups.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>deck <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>, <span class="fu">rep</span>(<span class="dv">10</span>, <span class="dv">4</span>), <span class="dv">11</span>)</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>hand_value <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
-<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand)</span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>  aces <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand <span class="sc">==</span> <span class="dv">11</span>)</span>
-<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">&amp;&amp;</span> aces <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a>    total <span class="ot">&lt;-</span> total <span class="sc">-</span> <span class="dv">10</span></span>
-<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>    aces <span class="ot">&lt;-</span> aces <span class="sc">-</span> <span class="dv">1</span></span>
-<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb76-9"><a href="#cb76-9" aria-hidden="true" tabindex="-1"></a>  total</span>
-<span id="cb76-10"><a href="#cb76-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb76-11"><a href="#cb76-11" aria-hidden="true" tabindex="-1"></a>if_extra <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
-<span id="cb76-12"><a href="#cb76-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(hand) <span class="sc">&lt;</span> <span class="dv">17</span>) hand <span class="ot">&lt;-</span> <span class="fu">c</span>(hand, <span class="fu">sample</span>(deck, <span class="dv">1</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb76-13"><a href="#cb76-13" aria-hidden="true" tabindex="-1"></a>  hand</span>
-<span id="cb76-14"><a href="#cb76-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb76-15"><a href="#cb76-15" aria-hidden="true" tabindex="-1"></a>soft17 <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
-<span id="cb76-16"><a href="#cb76-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hand_value</span>(hand) <span class="sc">==</span> <span class="dv">17</span> <span class="sc">&amp;&amp;</span> <span class="fu">any</span>(hand <span class="sc">==</span> <span class="dv">11</span>) <span class="sc">&amp;&amp;</span> <span class="fu">sum</span>(<span class="fu">ifelse</span>(hand <span class="sc">==</span> <span class="dv">11</span>, <span class="dv">1</span>, hand)) <span class="sc">==</span> <span class="dv">7</span></span>
-<span id="cb76-17"><a href="#cb76-17" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb76-18"><a href="#cb76-18" aria-hidden="true" tabindex="-1"></a>dealer_extra <span class="ot">&lt;-</span> <span class="cf">function</span>(hand, <span class="at">hit_soft17 =</span> <span class="cn">FALSE</span>) {</span>
-<span id="cb76-19"><a href="#cb76-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(hand) <span class="sc">&lt;</span> <span class="dv">17</span> <span class="sc">||</span> (hit_soft17 <span class="sc">&amp;&amp;</span> <span class="fu">soft17</span>(hand))) {</span>
-<span id="cb76-20"><a href="#cb76-20" aria-hidden="true" tabindex="-1"></a>    hand <span class="ot">&lt;-</span> <span class="fu">c</span>(hand, <span class="fu">sample</span>(deck, <span class="dv">1</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb76-21"><a href="#cb76-21" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb76-22"><a href="#cb76-22" aria-hidden="true" tabindex="-1"></a>  hand</span>
-<span id="cb76-23"><a href="#cb76-23" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb76-24"><a href="#cb76-24" aria-hidden="true" tabindex="-1"></a>simulate_hand <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">payout =</span> <span class="fl">1.5</span>, <span class="at">hit_soft17 =</span> <span class="cn">FALSE</span>) {</span>
-<span id="cb76-25"><a href="#cb76-25" aria-hidden="true" tabindex="-1"></a>  player <span class="ot">&lt;-</span> <span class="fu">sample</span>(deck, <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb76-26"><a href="#cb76-26" aria-hidden="true" tabindex="-1"></a>  dealer <span class="ot">&lt;-</span> <span class="fu">sample</span>(deck, <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb76-27"><a href="#cb76-27" aria-hidden="true" tabindex="-1"></a>  player_bj <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(player) <span class="sc">==</span> <span class="dv">21</span></span>
-<span id="cb76-28"><a href="#cb76-28" aria-hidden="true" tabindex="-1"></a>  dealer_bj <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(dealer) <span class="sc">==</span> <span class="dv">21</span></span>
-<span id="cb76-29"><a href="#cb76-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_bj <span class="sc">&amp;&amp;</span> dealer_bj) <span class="fu">return</span>(<span class="dv">0</span>)</span>
-<span id="cb76-30"><a href="#cb76-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_bj) <span class="fu">return</span>(payout)</span>
-<span id="cb76-31"><a href="#cb76-31" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (dealer_bj) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
-<span id="cb76-32"><a href="#cb76-32" aria-hidden="true" tabindex="-1"></a>  player_total <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(<span class="fu">if_extra</span>(player))</span>
-<span id="cb76-33"><a href="#cb76-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_total <span class="sc">&gt;</span> <span class="dv">21</span>) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
-<span id="cb76-34"><a href="#cb76-34" aria-hidden="true" tabindex="-1"></a>  dealer_total <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(<span class="fu">dealer_extra</span>(dealer, hit_soft17))</span>
-<span id="cb76-35"><a href="#cb76-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (dealer_total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">||</span> player_total <span class="sc">&gt;</span> dealer_total) <span class="fu">return</span>(<span class="dv">1</span>)</span>
-<span id="cb76-36"><a href="#cb76-36" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_total <span class="sc">==</span> dealer_total) <span class="fu">return</span>(<span class="dv">0</span>)</span>
-<span id="cb76-37"><a href="#cb76-37" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="dv">1</span></span>
-<span id="cb76-38"><a href="#cb76-38" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb76-39"><a href="#cb76-39" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb76-40"><a href="#cb76-40" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
-<span id="cb76-41"><a href="#cb76-41" aria-hidden="true" tabindex="-1"></a>group_A <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.5</span>, <span class="cn">FALSE</span>))</span>
-<span id="cb76-42"><a href="#cb76-42" aria-hidden="true" tabindex="-1"></a>group_B <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.5</span>, <span class="cn">TRUE</span>))</span>
-<span id="cb76-43"><a href="#cb76-43" aria-hidden="true" tabindex="-1"></a>group_C <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.2</span>, <span class="cn">FALSE</span>))</span>
-<span id="cb76-44"><a href="#cb76-44" aria-hidden="true" tabindex="-1"></a>group_D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.2</span>, <span class="cn">TRUE</span>))</span>
-<span id="cb76-45"><a href="#cb76-45" aria-hidden="true" tabindex="-1"></a>simulation_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">rule =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A: 3:2 S17&quot;</span>, <span class="st">&quot;B: 3:2 H17&quot;</span>, <span class="st">&quot;C: 6:5 S17&quot;</span>, <span class="st">&quot;D: 6:5 H17&quot;</span>), <span class="at">each =</span> n), <span class="at">player_return =</span> <span class="fu">c</span>(group_A, group_B, group_C, group_D))</span>
-<span id="cb76-46"><a href="#cb76-46" aria-hidden="true" tabindex="-1"></a>summary_stats <span class="ot">&lt;-</span> simulation_data <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(rule) <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(</span>
-<span id="cb76-47"><a href="#cb76-47" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">house_edge =</span> <span class="sc">-</span><span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(player_return),</span>
-<span id="cb76-48"><a href="#cb76-48" aria-hidden="true" tabindex="-1"></a>  <span class="at">mc_se =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sd</span>(player_return) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">n</span>()), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
-<span id="cb76-49"><a href="#cb76-49" aria-hidden="true" tabindex="-1"></a>summary_stats</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb126"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb126-1"><a href="#cb126-1" aria-hidden="true" tabindex="-1"></a>deck <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>, <span class="fu">rep</span>(<span class="dv">10</span>, <span class="dv">4</span>), <span class="dv">11</span>)</span>
+<span id="cb126-2"><a href="#cb126-2" aria-hidden="true" tabindex="-1"></a>hand_value <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
+<span id="cb126-3"><a href="#cb126-3" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand)</span>
+<span id="cb126-4"><a href="#cb126-4" aria-hidden="true" tabindex="-1"></a>  aces <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand <span class="sc">==</span> <span class="dv">11</span>)</span>
+<span id="cb126-5"><a href="#cb126-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">&amp;&amp;</span> aces <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb126-6"><a href="#cb126-6" aria-hidden="true" tabindex="-1"></a>    total <span class="ot">&lt;-</span> total <span class="sc">-</span> <span class="dv">10</span></span>
+<span id="cb126-7"><a href="#cb126-7" aria-hidden="true" tabindex="-1"></a>    aces <span class="ot">&lt;-</span> aces <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb126-8"><a href="#cb126-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb126-9"><a href="#cb126-9" aria-hidden="true" tabindex="-1"></a>  total</span>
+<span id="cb126-10"><a href="#cb126-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb126-11"><a href="#cb126-11" aria-hidden="true" tabindex="-1"></a>if_extra <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
+<span id="cb126-12"><a href="#cb126-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(hand) <span class="sc">&lt;</span> <span class="dv">17</span>) hand <span class="ot">&lt;-</span> <span class="fu">c</span>(hand, <span class="fu">sample</span>(deck, <span class="dv">1</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb126-13"><a href="#cb126-13" aria-hidden="true" tabindex="-1"></a>  hand</span>
+<span id="cb126-14"><a href="#cb126-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb126-15"><a href="#cb126-15" aria-hidden="true" tabindex="-1"></a>soft17 <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
+<span id="cb126-16"><a href="#cb126-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hand_value</span>(hand) <span class="sc">==</span> <span class="dv">17</span> <span class="sc">&amp;&amp;</span> <span class="fu">any</span>(hand <span class="sc">==</span> <span class="dv">11</span>) <span class="sc">&amp;&amp;</span> <span class="fu">sum</span>(<span class="fu">ifelse</span>(hand <span class="sc">==</span> <span class="dv">11</span>, <span class="dv">1</span>, hand)) <span class="sc">==</span> <span class="dv">7</span></span>
+<span id="cb126-17"><a href="#cb126-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb126-18"><a href="#cb126-18" aria-hidden="true" tabindex="-1"></a>dealer_extra <span class="ot">&lt;-</span> <span class="cf">function</span>(hand, <span class="at">hit_soft17 =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb126-19"><a href="#cb126-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(hand) <span class="sc">&lt;</span> <span class="dv">17</span> <span class="sc">||</span> (hit_soft17 <span class="sc">&amp;&amp;</span> <span class="fu">soft17</span>(hand))) {</span>
+<span id="cb126-20"><a href="#cb126-20" aria-hidden="true" tabindex="-1"></a>    hand <span class="ot">&lt;-</span> <span class="fu">c</span>(hand, <span class="fu">sample</span>(deck, <span class="dv">1</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb126-21"><a href="#cb126-21" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb126-22"><a href="#cb126-22" aria-hidden="true" tabindex="-1"></a>  hand</span>
+<span id="cb126-23"><a href="#cb126-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb126-24"><a href="#cb126-24" aria-hidden="true" tabindex="-1"></a>simulate_hand <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">payout =</span> <span class="fl">1.5</span>, <span class="at">hit_soft17 =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb126-25"><a href="#cb126-25" aria-hidden="true" tabindex="-1"></a>  player <span class="ot">&lt;-</span> <span class="fu">sample</span>(deck, <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb126-26"><a href="#cb126-26" aria-hidden="true" tabindex="-1"></a>  dealer <span class="ot">&lt;-</span> <span class="fu">sample</span>(deck, <span class="dv">2</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb126-27"><a href="#cb126-27" aria-hidden="true" tabindex="-1"></a>  player_bj <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(player) <span class="sc">==</span> <span class="dv">21</span></span>
+<span id="cb126-28"><a href="#cb126-28" aria-hidden="true" tabindex="-1"></a>  dealer_bj <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(dealer) <span class="sc">==</span> <span class="dv">21</span></span>
+<span id="cb126-29"><a href="#cb126-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_bj <span class="sc">&amp;&amp;</span> dealer_bj) <span class="fu">return</span>(<span class="dv">0</span>)</span>
+<span id="cb126-30"><a href="#cb126-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_bj) <span class="fu">return</span>(payout)</span>
+<span id="cb126-31"><a href="#cb126-31" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (dealer_bj) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb126-32"><a href="#cb126-32" aria-hidden="true" tabindex="-1"></a>  player_total <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(<span class="fu">if_extra</span>(player))</span>
+<span id="cb126-33"><a href="#cb126-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_total <span class="sc">&gt;</span> <span class="dv">21</span>) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb126-34"><a href="#cb126-34" aria-hidden="true" tabindex="-1"></a>  dealer_total <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(<span class="fu">dealer_extra</span>(dealer, hit_soft17))</span>
+<span id="cb126-35"><a href="#cb126-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (dealer_total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">||</span> player_total <span class="sc">&gt;</span> dealer_total) <span class="fu">return</span>(<span class="dv">1</span>)</span>
+<span id="cb126-36"><a href="#cb126-36" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player_total <span class="sc">==</span> dealer_total) <span class="fu">return</span>(<span class="dv">0</span>)</span>
+<span id="cb126-37"><a href="#cb126-37" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="dv">1</span></span>
+<span id="cb126-38"><a href="#cb126-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb126-39"><a href="#cb126-39" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb126-40"><a href="#cb126-40" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
+<span id="cb126-41"><a href="#cb126-41" aria-hidden="true" tabindex="-1"></a>group_A <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.5</span>, <span class="cn">FALSE</span>))</span>
+<span id="cb126-42"><a href="#cb126-42" aria-hidden="true" tabindex="-1"></a>group_B <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.5</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb126-43"><a href="#cb126-43" aria-hidden="true" tabindex="-1"></a>group_C <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.2</span>, <span class="cn">FALSE</span>))</span>
+<span id="cb126-44"><a href="#cb126-44" aria-hidden="true" tabindex="-1"></a>group_D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, <span class="fu">simulate_hand</span>(<span class="fl">1.2</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb126-45"><a href="#cb126-45" aria-hidden="true" tabindex="-1"></a>simulation_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">rule =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A: 3:2 S17&quot;</span>, <span class="st">&quot;B: 3:2 H17&quot;</span>, <span class="st">&quot;C: 6:5 S17&quot;</span>, <span class="st">&quot;D: 6:5 H17&quot;</span>), <span class="at">each =</span> n), <span class="at">player_return =</span> <span class="fu">c</span>(group_A, group_B, group_C, group_D))</span>
+<span id="cb126-46"><a href="#cb126-46" aria-hidden="true" tabindex="-1"></a>summary_stats <span class="ot">&lt;-</span> simulation_data <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(rule) <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(</span>
+<span id="cb126-47"><a href="#cb126-47" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">house_edge =</span> <span class="sc">-</span><span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(player_return),</span>
+<span id="cb126-48"><a href="#cb126-48" aria-hidden="true" tabindex="-1"></a>  <span class="at">mc_se =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sd</span>(player_return) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">n</span>()), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb126-49"><a href="#cb126-49" aria-hidden="true" tabindex="-1"></a>summary_stats</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 4
   rule            n house_edge mc_se
@@ -3011,7 +3249,7 @@ W = 0.96991, p-value = 0.8932</code></pre>
 3 C: 6:5 S17 100000       7.32 0.303
 4 D: 6:5 H17 100000       7.78 0.303</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(summary_stats<span class="sc">$</span>house_edge, <span class="at">names.arg =</span> summary_stats<span class="sc">$</span>rule, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">&quot;Simulated house edge (%)&quot;</span>, <span class="at">col =</span> <span class="st">&quot;steelblue&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb128"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb128-1"><a href="#cb128-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(summary_stats<span class="sc">$</span>house_edge, <span class="at">names.arg =</span> summary_stats<span class="sc">$</span>rule, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">&quot;Simulated house edge (%)&quot;</span>, <span class="at">col =</span> <span class="st">&quot;steelblue&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -3021,15 +3259,15 @@ W = 0.96991, p-value = 0.8932</code></pre>
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>t_test_result_AC <span class="ot">&lt;-</span> <span class="fu">t.test</span>(</span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>  group_A,</span>
-<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>  group_C,</span>
-<span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>,</span>
-<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.level =</span> <span class="fl">0.95</span></span>
-<span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb79-9"><a href="#cb79-9" aria-hidden="true" tabindex="-1"></a>t_test_result_AC</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb129"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb129-1"><a href="#cb129-1" aria-hidden="true" tabindex="-1"></a>t_test_result_AC <span class="ot">&lt;-</span> <span class="fu">t.test</span>(</span>
+<span id="cb129-2"><a href="#cb129-2" aria-hidden="true" tabindex="-1"></a>  group_A,</span>
+<span id="cb129-3"><a href="#cb129-3" aria-hidden="true" tabindex="-1"></a>  group_C,</span>
+<span id="cb129-4"><a href="#cb129-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>,</span>
+<span id="cb129-5"><a href="#cb129-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb129-6"><a href="#cb129-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.level =</span> <span class="fl">0.95</span></span>
+<span id="cb129-7"><a href="#cb129-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb129-8"><a href="#cb129-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb129-9"><a href="#cb129-9" aria-hidden="true" tabindex="-1"></a>t_test_result_AC</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Welch Two Sample t-test
@@ -3043,15 +3281,15 @@ sample estimates:
 mean of x mean of y 
 -0.057645 -0.073180 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>t_test_result_BD <span class="ot">&lt;-</span> <span class="fu">t.test</span>(</span>
-<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>  group_B,</span>
-<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>  group_D,</span>
-<span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>,</span>
-<span id="cb81-5"><a href="#cb81-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb81-6"><a href="#cb81-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.level =</span> <span class="fl">0.95</span></span>
-<span id="cb81-7"><a href="#cb81-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb81-8"><a href="#cb81-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb81-9"><a href="#cb81-9" aria-hidden="true" tabindex="-1"></a>t_test_result_BD</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb131"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb131-1"><a href="#cb131-1" aria-hidden="true" tabindex="-1"></a>t_test_result_BD <span class="ot">&lt;-</span> <span class="fu">t.test</span>(</span>
+<span id="cb131-2"><a href="#cb131-2" aria-hidden="true" tabindex="-1"></a>  group_B,</span>
+<span id="cb131-3"><a href="#cb131-3" aria-hidden="true" tabindex="-1"></a>  group_D,</span>
+<span id="cb131-4"><a href="#cb131-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>,</span>
+<span id="cb131-5"><a href="#cb131-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb131-6"><a href="#cb131-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.level =</span> <span class="fl">0.95</span></span>
+<span id="cb131-7"><a href="#cb131-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb131-8"><a href="#cb131-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb131-9"><a href="#cb131-9" aria-hidden="true" tabindex="-1"></a>t_test_result_BD</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Welch Two Sample t-test
@@ -3065,24 +3303,37 @@ sample estimates:
 mean of x mean of y 
 -0.056400 -0.077834 </code></pre>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb133"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb133-1"><a href="#cb133-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 95% one-sided confidence intervals in percentage points</span></span>
+<span id="cb133-2"><a href="#cb133-2" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> t_test_result_AC<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.8421933       Inf
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb135"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb135-1"><a href="#cb135-1" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> t_test_result_BD<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.431366      Inf
+attr(,&quot;conf.level&quot;)
+[1] 0.95</code></pre>
+</div>
 </div>
 <section id="payout-effect-and-monte-carlo-uncertainty" class="level3">
 <h3 class="anchored" data-anchor-id="payout-effect-and-monte-carlo-uncertainty">Payout Effect and Monte Carlo Uncertainty</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate payout effects in percentage points</span></span>
-<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a>effect_s17 <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">mean</span>(group_A) <span class="sc">-</span> <span class="fu">mean</span>(group_C))</span>
-<span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a>effect_h17 <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">mean</span>(group_B) <span class="sc">-</span> <span class="fu">mean</span>(group_D))</span>
-<span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a>effect_s17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb137"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb137-1"><a href="#cb137-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate payout effects in percentage points</span></span>
+<span id="cb137-2"><a href="#cb137-2" aria-hidden="true" tabindex="-1"></a>effect_s17 <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">mean</span>(group_A) <span class="sc">-</span> <span class="fu">mean</span>(group_C))</span>
+<span id="cb137-3"><a href="#cb137-3" aria-hidden="true" tabindex="-1"></a>effect_h17 <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">mean</span>(group_B) <span class="sc">-</span> <span class="fu">mean</span>(group_D))</span>
+<span id="cb137-4"><a href="#cb137-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb137-5"><a href="#cb137-5" aria-hidden="true" tabindex="-1"></a>effect_s17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1.5535</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>effect_h17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb139"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb139-1"><a href="#cb139-1" aria-hidden="true" tabindex="-1"></a>effect_h17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 2.1434</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Difference between the two estimated effects</span></span>
-<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a>effect_h17 <span class="sc">-</span> effect_s17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb141"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb141-1"><a href="#cb141-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Difference between the two estimated effects</span></span>
+<span id="cb141-2"><a href="#cb141-2" aria-hidden="true" tabindex="-1"></a>effect_h17 <span class="sc">-</span> effect_s17</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.5899</code></pre>
 </div>
@@ -3091,14 +3342,14 @@ mean of x mean of y
 <section id="monte-carlo-standard-error" class="level3">
 <h3 class="anchored" data-anchor-id="monte-carlo-standard-error">Monte Carlo standard error</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>se_diff <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sqrt</span>(</span>
-<span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_A) <span class="sc">/</span> <span class="fu">length</span>(group_A) <span class="sc">+</span></span>
-<span id="cb89-3"><a href="#cb89-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_B) <span class="sc">/</span> <span class="fu">length</span>(group_B) <span class="sc">+</span></span>
-<span id="cb89-4"><a href="#cb89-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_C) <span class="sc">/</span> <span class="fu">length</span>(group_C) <span class="sc">+</span></span>
-<span id="cb89-5"><a href="#cb89-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_D) <span class="sc">/</span> <span class="fu">length</span>(group_D)</span>
-<span id="cb89-6"><a href="#cb89-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb89-7"><a href="#cb89-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb89-8"><a href="#cb89-8" aria-hidden="true" tabindex="-1"></a>se_diff</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb143"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb143-1"><a href="#cb143-1" aria-hidden="true" tabindex="-1"></a>se_diff <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sqrt</span>(</span>
+<span id="cb143-2"><a href="#cb143-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_A) <span class="sc">/</span> <span class="fu">length</span>(group_A) <span class="sc">+</span></span>
+<span id="cb143-3"><a href="#cb143-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_B) <span class="sc">/</span> <span class="fu">length</span>(group_B) <span class="sc">+</span></span>
+<span id="cb143-4"><a href="#cb143-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_C) <span class="sc">/</span> <span class="fu">length</span>(group_C) <span class="sc">+</span></span>
+<span id="cb143-5"><a href="#cb143-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">var</span>(group_D) <span class="sc">/</span> <span class="fu">length</span>(group_D)</span>
+<span id="cb143-6"><a href="#cb143-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb143-7"><a href="#cb143-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb143-8"><a href="#cb143-8" aria-hidden="true" tabindex="-1"></a>se_diff</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.6118776</code></pre>
 </div>
@@ -3107,11 +3358,11 @@ mean of x mean of y
 <section id="theoretical-payout-effect" class="level3">
 <h3 class="anchored" data-anchor-id="theoretical-payout-effect">Theoretical Payout Effect</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>prob_bj <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">13</span>) <span class="sc">*</span> (<span class="dv">4</span><span class="sc">/</span><span class="dv">13</span>)</span>
-<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>theoretical_effect <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fl">1.5</span> <span class="sc">-</span> <span class="fl">1.2</span>) <span class="sc">*</span> prob_bj <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> prob_bj)</span>
-<span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb91-5"><a href="#cb91-5" aria-hidden="true" tabindex="-1"></a>theoretical_effect</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb145"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb145-1"><a href="#cb145-1" aria-hidden="true" tabindex="-1"></a>prob_bj <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">13</span>) <span class="sc">*</span> (<span class="dv">4</span><span class="sc">/</span><span class="dv">13</span>)</span>
+<span id="cb145-2"><a href="#cb145-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb145-3"><a href="#cb145-3" aria-hidden="true" tabindex="-1"></a>theoretical_effect <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fl">1.5</span> <span class="sc">-</span> <span class="fl">1.2</span>) <span class="sc">*</span> prob_bj <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> prob_bj)</span>
+<span id="cb145-4"><a href="#cb145-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb145-5"><a href="#cb145-5" aria-hidden="true" tabindex="-1"></a>theoretical_effect</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1.352894</code></pre>
 </div>
@@ -3119,67 +3370,124 @@ mean of x mean of y
 </section>
 <section id="results-and-interpretation-4" class="level3">
 <h3 class="anchored" data-anchor-id="results-and-interpretation-4">Results and Interpretation</h3>
-<p>Based on the Welch t-test results, both S17 (p = 0.0001639) and H17 (p = 3.686e-07) showed statistically significant differences in player return. Therefore, changing the blackjack payout from 3:2 to 6:5 significantly reduces expected player return under both dealer rules in our simulation.</p>
-<p>The estimated payout effects were 1.55 and 2.14 percentage points under S17 and H17, respectively. However, their difference of 0.59 percentage points was smaller than the Monte Carlo standard error of 0.61 percentage points, suggesting that the difference may be due to simulation variability. The theoretical payout effect was approximately 1.35 percentage points under both dealer rules.</p>
+<p>Based on the Welch t-test results, both S17 (p = 0.0001639) and H17 (p = 3.686e-07) showed statistically significant differences in player return. The estimated payout effects were 1.55 percentage points under S17 (95% one-sided CI: [0.842, +∞)) and 2.14 percentage points under H17 (95% one-sided CI: [1.431, +∞)). Since both lower confidence bounds are greater than zero, changing the blackjack payout from 3:2 to 6:5 significantly reduces expected player return under both dealer rules in our simulation.</p>
+<p>However, the difference between the two estimated payout effects was 0.59 percentage points, which was smaller than the Monte Carlo standard error of 0.61 percentage points, suggesting that the difference may be due to simulation variability. The theoretical payout effect was approximately 1.35 percentage points under both dealer rules.</p>
 <p>The simulated house edge may be higher than real-world estimates due to the simplified player strategy and the exclusion of options such as splitting and doubling down.</p>
 </section>
 </section>
 <section id="summary" class="level2">
 <h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H5. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test =</span> <span class="fu">c</span>(</span>
-<span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H1 Paired t-test&quot;</span>,</span>
-<span id="cb93-4"><a href="#cb93-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H1 Paired t-test&quot;</span>,</span>
-<span id="cb93-5"><a href="#cb93-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H2 ANOVA&quot;</span>,</span>
-<span id="cb93-6"><a href="#cb93-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H2 Kruskal-Wallis&quot;</span>,</span>
-<span id="cb93-7"><a href="#cb93-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Chi-square&quot;</span>,</span>
-<span id="cb93-8"><a href="#cb93-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Chi-square&quot;</span>,</span>
-<span id="cb93-9"><a href="#cb93-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Exact Binomial&quot;</span>,</span>
-<span id="cb93-10"><a href="#cb93-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Exact Binomial&quot;</span>,</span>
-<span id="cb93-11"><a href="#cb93-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H5 Welch t-test&quot;</span>,</span>
-<span id="cb93-12"><a href="#cb93-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H5 Welch t-test&quot;</span></span>
-<span id="cb93-13"><a href="#cb93-13" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb93-14"><a href="#cb93-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Context =</span> <span class="fu">c</span>(</span>
-<span id="cb93-15"><a href="#cb93-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
-<span id="cb93-16"><a href="#cb93-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;FY2000-2025&quot;</span>, <span class="st">&quot;FY2000-2025&quot;</span>,</span>
-<span id="cb93-17"><a href="#cb93-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
-<span id="cb93-18"><a href="#cb93-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
-<span id="cb93-19"><a href="#cb93-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;S17&quot;</span>, <span class="st">&quot;H17&quot;</span></span>
-<span id="cb93-20"><a href="#cb93-20" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb93-21"><a href="#cb93-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_value =</span> <span class="fu">c</span>(</span>
-<span id="cb93-22"><a href="#cb93-22" aria-hidden="true" tabindex="-1"></a>    t_gfc<span class="sc">$</span>p.value,</span>
-<span id="cb93-23"><a href="#cb93-23" aria-hidden="true" tabindex="-1"></a>    t_covid<span class="sc">$</span>p.value,</span>
-<span id="cb93-24"><a href="#cb93-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summary</span>(anova_hhi)[[<span class="dv">1</span>]][<span class="dv">1</span>, <span class="st">&quot;Pr(&gt;F)&quot;</span>],</span>
-<span id="cb93-25"><a href="#cb93-25" aria-hidden="true" tabindex="-1"></a>    kw_hhi<span class="sc">$</span>p.value,</span>
-<span id="cb93-26"><a href="#cb93-26" aria-hidden="true" tabindex="-1"></a>    chi_gfc<span class="sc">$</span>p.value,</span>
-<span id="cb93-27"><a href="#cb93-27" aria-hidden="true" tabindex="-1"></a>    chi_covid<span class="sc">$</span>p.value,</span>
-<span id="cb93-28"><a href="#cb93-28" aria-hidden="true" tabindex="-1"></a>    binom_gfc<span class="sc">$</span>p.value,</span>
-<span id="cb93-29"><a href="#cb93-29" aria-hidden="true" tabindex="-1"></a>    binom_covid<span class="sc">$</span>p.value,</span>
-<span id="cb93-30"><a href="#cb93-30" aria-hidden="true" tabindex="-1"></a>    t_test_result_AC<span class="sc">$</span>p.value,</span>
-<span id="cb93-31"><a href="#cb93-31" aria-hidden="true" tabindex="-1"></a>    t_test_result_BD<span class="sc">$</span>p.value</span>
-<span id="cb93-32"><a href="#cb93-32" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb93-33"><a href="#cb93-33" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb93-34"><a href="#cb93-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb93-35"><a href="#cb93-35" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>decision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
-<span id="cb93-36"><a href="#cb93-36" aria-hidden="true" tabindex="-1"></a>  results<span class="sc">$</span>p_value <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
-<span id="cb93-37"><a href="#cb93-37" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Reject H0&quot;</span>,</span>
-<span id="cb93-38"><a href="#cb93-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Fail to reject H0&quot;</span></span>
-<span id="cb93-39"><a href="#cb93-39" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb93-40"><a href="#cb93-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb93-41"><a href="#cb93-41" aria-hidden="true" tabindex="-1"></a>results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb147"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb147-2"><a href="#cb147-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test =</span> <span class="fu">c</span>(</span>
+<span id="cb147-3"><a href="#cb147-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H1 Paired t-test&quot;</span>,</span>
+<span id="cb147-4"><a href="#cb147-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H1 Paired t-test&quot;</span>,</span>
+<span id="cb147-5"><a href="#cb147-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H2 ANOVA&quot;</span>,</span>
+<span id="cb147-6"><a href="#cb147-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H2 Kruskal-Wallis&quot;</span>,</span>
+<span id="cb147-7"><a href="#cb147-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Chi-square&quot;</span>,</span>
+<span id="cb147-8"><a href="#cb147-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Chi-square&quot;</span>,</span>
+<span id="cb147-9"><a href="#cb147-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Exact Binomial&quot;</span>,</span>
+<span id="cb147-10"><a href="#cb147-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H3 Exact Binomial&quot;</span>,</span>
+<span id="cb147-11"><a href="#cb147-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H4 Bootstrap&quot;</span>,</span>
+<span id="cb147-12"><a href="#cb147-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H4 Bootstrap&quot;</span>,</span>
+<span id="cb147-13"><a href="#cb147-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H5 Welch t-test&quot;</span>,</span>
+<span id="cb147-14"><a href="#cb147-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;H5 Welch t-test&quot;</span></span>
+<span id="cb147-15"><a href="#cb147-15" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb147-16"><a href="#cb147-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-17"><a href="#cb147-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Context =</span> <span class="fu">c</span>(</span>
+<span id="cb147-18"><a href="#cb147-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
+<span id="cb147-19"><a href="#cb147-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;FY2000-2025&quot;</span>, <span class="st">&quot;FY2000-2025&quot;</span>,</span>
+<span id="cb147-20"><a href="#cb147-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
+<span id="cb147-21"><a href="#cb147-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;GFC&quot;</span>, <span class="st">&quot;COVID&quot;</span>,</span>
+<span id="cb147-22"><a href="#cb147-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;2010-2014 baseline&quot;</span>, <span class="st">&quot;2015-2019 baseline&quot;</span>,</span>
+<span id="cb147-23"><a href="#cb147-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;S17&quot;</span>, <span class="st">&quot;H17&quot;</span></span>
+<span id="cb147-24"><a href="#cb147-24" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb147-25"><a href="#cb147-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-26"><a href="#cb147-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">Effect_Size =</span> <span class="fu">c</span>(</span>
+<span id="cb147-27"><a href="#cb147-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;-270.86 dollars&quot;</span>,</span>
+<span id="cb147-28"><a href="#cb147-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;118.72 dollars&quot;</span>,</span>
+<span id="cb147-29"><a href="#cb147-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Eta squared = 0.2385&quot;</span>,</span>
+<span id="cb147-30"><a href="#cb147-30" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-31"><a href="#cb147-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;0%&quot;</span>,</span>
+<span id="cb147-32"><a href="#cb147-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;76.92%&quot;</span>,</span>
+<span id="cb147-33"><a href="#cb147-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;0%&quot;</span>,</span>
+<span id="cb147-34"><a href="#cb147-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;76.92%&quot;</span>,</span>
+<span id="cb147-35"><a href="#cb147-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;1.80 pp&quot;</span>,</span>
+<span id="cb147-36"><a href="#cb147-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;0.62 pp&quot;</span>,</span>
+<span id="cb147-37"><a href="#cb147-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;1.55 pp&quot;</span>,</span>
+<span id="cb147-38"><a href="#cb147-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;2.14 pp&quot;</span></span>
+<span id="cb147-39"><a href="#cb147-39" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb147-40"><a href="#cb147-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-41"><a href="#cb147-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">CI_95 =</span> <span class="fu">c</span>(</span>
+<span id="cb147-42"><a href="#cb147-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[-384.21, -157.51]&quot;</span>,</span>
+<span id="cb147-43"><a href="#cb147-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[15.06, 222.38]&quot;</span>,</span>
+<span id="cb147-44"><a href="#cb147-44" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-45"><a href="#cb147-45" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-46"><a href="#cb147-46" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-47"><a href="#cb147-47" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-48"><a href="#cb147-48" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[0%, 24.71%]&quot;</span>,</span>
+<span id="cb147-49"><a href="#cb147-49" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[46.19%, 94.96%]&quot;</span>,</span>
+<span id="cb147-50"><a href="#cb147-50" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[0.91, 2.76]&quot;</span>,</span>
+<span id="cb147-51"><a href="#cb147-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[0.25, 1.01]&quot;</span>,</span>
+<span id="cb147-52"><a href="#cb147-52" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[0.842, Inf)&quot;</span>,</span>
+<span id="cb147-53"><a href="#cb147-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;[1.431, Inf)&quot;</span></span>
+<span id="cb147-54"><a href="#cb147-54" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb147-55"><a href="#cb147-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-56"><a href="#cb147-56" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_value =</span> <span class="fu">c</span>(</span>
+<span id="cb147-57"><a href="#cb147-57" aria-hidden="true" tabindex="-1"></a>    t_gfc<span class="sc">$</span>p.value,</span>
+<span id="cb147-58"><a href="#cb147-58" aria-hidden="true" tabindex="-1"></a>    t_covid<span class="sc">$</span>p.value,</span>
+<span id="cb147-59"><a href="#cb147-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summary</span>(anova_hhi)[[<span class="dv">1</span>]][<span class="dv">1</span>, <span class="st">&quot;Pr(&gt;F)&quot;</span>],</span>
+<span id="cb147-60"><a href="#cb147-60" aria-hidden="true" tabindex="-1"></a>    kw_hhi<span class="sc">$</span>p.value,</span>
+<span id="cb147-61"><a href="#cb147-61" aria-hidden="true" tabindex="-1"></a>    chi_gfc<span class="sc">$</span>p.value,</span>
+<span id="cb147-62"><a href="#cb147-62" aria-hidden="true" tabindex="-1"></a>    chi_covid<span class="sc">$</span>p.value,</span>
+<span id="cb147-63"><a href="#cb147-63" aria-hidden="true" tabindex="-1"></a>    binom_gfc<span class="sc">$</span>p.value,</span>
+<span id="cb147-64"><a href="#cb147-64" aria-hidden="true" tabindex="-1"></a>    binom_covid<span class="sc">$</span>p.value,</span>
+<span id="cb147-65"><a href="#cb147-65" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-66"><a href="#cb147-66" aria-hidden="true" tabindex="-1"></a>    <span class="cn">NA</span>,</span>
+<span id="cb147-67"><a href="#cb147-67" aria-hidden="true" tabindex="-1"></a>    t_test_result_AC<span class="sc">$</span>p.value,</span>
+<span id="cb147-68"><a href="#cb147-68" aria-hidden="true" tabindex="-1"></a>    t_test_result_BD<span class="sc">$</span>p.value</span>
+<span id="cb147-69"><a href="#cb147-69" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb147-70"><a href="#cb147-70" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb147-71"><a href="#cb147-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-72"><a href="#cb147-72" aria-hidden="true" tabindex="-1"></a>results<span class="sc">$</span>decision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
+<span id="cb147-73"><a href="#cb147-73" aria-hidden="true" tabindex="-1"></a>  results<span class="sc">$</span>Test <span class="sc">==</span> <span class="st">&quot;H4 Bootstrap&quot;</span>,</span>
+<span id="cb147-74"><a href="#cb147-74" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;CI excludes zero&quot;</span>,</span>
+<span id="cb147-75"><a href="#cb147-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ifelse</span>(</span>
+<span id="cb147-76"><a href="#cb147-76" aria-hidden="true" tabindex="-1"></a>    results<span class="sc">$</span>p_value <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb147-77"><a href="#cb147-77" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Reject H0&quot;</span>,</span>
+<span id="cb147-78"><a href="#cb147-78" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Fail to reject H0&quot;</span></span>
+<span id="cb147-79"><a href="#cb147-79" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb147-80"><a href="#cb147-80" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb147-81"><a href="#cb147-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb147-82"><a href="#cb147-82" aria-hidden="true" tabindex="-1"></a>results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                Test     Context      p_value          decision
-1   H1 Paired t-test         GFC 2.195774e-04         Reject H0
-2   H1 Paired t-test       COVID 2.815412e-02         Reject H0
-3           H2 ANOVA FY2000-2025 2.560334e-01 Fail to reject H0
-4  H2 Kruskal-Wallis FY2000-2025 8.109874e-02 Fail to reject H0
-5      H3 Chi-square         GFC 3.114910e-04         Reject H0
-6      H3 Chi-square       COVID 5.220364e-02 Fail to reject H0
-7  H3 Exact Binomial         GFC 2.441406e-04         Reject H0
-8  H3 Exact Binomial       COVID 9.228516e-02 Fail to reject H0
-9    H5 Welch t-test         S17 1.638681e-04         Reject H0
-10   H5 Welch t-test         H17 3.686203e-07         Reject H0</code></pre>
+<pre><code>                Test            Context          Effect_Size              CI_95
+1   H1 Paired t-test                GFC      -270.86 dollars [-384.21, -157.51]
+2   H1 Paired t-test              COVID       118.72 dollars    [15.06, 222.38]
+3           H2 ANOVA        FY2000-2025 Eta squared = 0.2385               &lt;NA&gt;
+4  H2 Kruskal-Wallis        FY2000-2025                 &lt;NA&gt;               &lt;NA&gt;
+5      H3 Chi-square                GFC                   0%               &lt;NA&gt;
+6      H3 Chi-square              COVID               76.92%               &lt;NA&gt;
+7  H3 Exact Binomial                GFC                   0%       [0%, 24.71%]
+8  H3 Exact Binomial              COVID               76.92%   [46.19%, 94.96%]
+9       H4 Bootstrap 2010-2014 baseline              1.80 pp       [0.91, 2.76]
+10      H4 Bootstrap 2015-2019 baseline              0.62 pp       [0.25, 1.01]
+11   H5 Welch t-test                S17              1.55 pp       [0.842, Inf)
+12   H5 Welch t-test                H17              2.14 pp       [1.431, Inf)
+        p_value          decision
+1  2.195774e-04         Reject H0
+2  2.815412e-02         Reject H0
+3  2.560334e-01 Fail to reject H0
+4  8.109874e-02 Fail to reject H0
+5  3.114910e-04         Reject H0
+6  5.220364e-02 Fail to reject H0
+7  2.441406e-04         Reject H0
+8  9.228516e-02 Fail to reject H0
+9            NA  CI excludes zero
+10           NA  CI excludes zero
+11 1.638681e-04         Reject H0
+12 3.686203e-07         Reject H0</code></pre>
 </div>
 </div>
 </section>
