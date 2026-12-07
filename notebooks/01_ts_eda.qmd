@@ -27,89 +27,45 @@ library(tseries)
 library(forecast) # ggAcf / ggPacf / gglagplot: they accept NA (na.pass), unlike decompose/adf.test
 library(ggplot2)
 library(gridExtra)
-library(readxl)
-library(zoo)
 library(lubridate)
 library(dplyr)
 library(tidyr)
 
 root <- if (dir.exists("../data")) ".." else "."
+proc <- function(f) file.path(root, "data/processed", f)
+# Processed tables are built from data/raw by `uv run python -m blackjack_take.data.processed`;
+# see data/processed/README.md for every column.
 
-# Sheet -> area (copied from src/blackjack_take/config.py BJ_SHEETS)
-bj_sheets <- c(
-  "Statewide" = "Statewide", "Clark County Games" = "Clark County",
-  "Washoe County Games" = "Washoe County", "Elko County Games" = "Elko County",
-  "Douglas County Games" = "Douglas County", "Bal. of Clark County Games" = "Bal. of Clark County",
-  "Downtown Games" = "Downtown Las Vegas", "LV Strip Games" = "Las Vegas Strip",
-  "N. Las Vegas Games" = "North Las Vegas", "Laughlin Games" = "Laughlin",
-  "Boulder Hwy Games" = "Boulder Strip", "Mesquite Games" = "Mesquite",
-  "Washoe Bal of Cty Games" = "Bal. of Washoe County", "Reno Games" = "Reno",
-  "Sparks Games" = "Sparks", "No Shore Lake Tahoe Games" = "North Shore Lake Tahoe",
-  "Elko Bal of County Games" = "Bal. of Elko County", "Wendover Games" = "Wendover",
-  "South Shore Lake Tahoe Games" = "South Shore Lake Tahoe", "Churchill Games" = "Churchill",
-  "Nye Games" = "Nye", "Carson City Games" = "Carson City"
-)
-parent_areas <- c("Statewide", "Clark County", "Washoe County", "Elko County", "Douglas County")
-leaf_areas <- setdiff(bj_sheets, parent_areas)
+# Blackjack, one row per area x month on the full 1995-01.. grid. count/drop/win are as reported;
+# rate columns are already NA for closed months and the COVID window (Mar-Jun 2020: closure plus
+# partial months; never zero take, never interpolated, never rescaled by open days).
+bj_raw <- read.csv(proc("blackjack_monthly.csv")) |>
+  mutate(month = as.Date(month), count = as.numeric(count), is_leaf = as.logical(is_leaf),
+         closed = as.logical(closed), covid = as.logical(covid_na))
+leaf_areas <- unique(bj_raw$area[bj_raw$is_leaf])
+grid <- sort(unique(bj_raw$month))
 
-bj_xlsx <- file.path(root, "data/raw/Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx")
-
-# CPI (Oct 2025 never published -> interpolated), deflated to 2025-12 prices
-cpi <- read.csv(file.path(root, "data/raw/CPIAUCSL.csv")) |>
-  mutate(month = as.Date(observation_date), cpi = suppressWarnings(as.numeric(CPIAUCSL))) |>
-  select(month, cpi) |>
-  mutate(cpi = na.approx(cpi, na.rm = FALSE))
+# FRED: national CPI (SA), CPI West (NSA, deflator check only), NV unemployment.
+# Oct 2025 was never published (shutdown) and is interpolated in the processed file.
+fred <- read.csv(proc("fred_monthly.csv")) |> mutate(month = as.Date(month))
+cpi  <- select(fred, month, cpi)
 cpi_base <- cpi$cpi[cpi$month == as.Date("2025-12-01")]
-# CPI-U West region (FRED CUUR0400SA0, NSA; Oct 2025 interpolated): deflator sensitivity check only
-cpiw <- read.csv(file.path(root, "data/raw/CUUR0400SA0.csv")) |>
-  mutate(month = as.Date(observation_date), cpiw = suppressWarnings(as.numeric(CUUR0400SA0))) |>
-  filter(month >= as.Date("1995-01-01")) |> select(month, cpiw) |>
-  mutate(cpiw = na.approx(cpiw, na.rm = FALSE))
-cpiw_base <- cpiw$cpiw[cpiw$month == as.Date("2025-12-01")]
+nvur <- select(fred, month, nvur = nv_unemployment)
 
-read_bj <- function(sheet, area) {
-  read_excel(bj_xlsx, sheet = sheet, skip = 1) |>
-    transmute(month = as.Date(paste0("01/", Period), format = "%d/%m/%Y"),
-              count = as.numeric(Count), drop = as.numeric(Drop), win = as.numeric(Win)) |>
-    filter(!is.na(month)) |>
-    mutate(area = area)
-}
-bj_raw <- bind_rows(Map(read_bj, names(bj_sheets), bj_sheets))
-grid <- seq(as.Date("1995-01-01"), max(bj_raw$month), by = "month")
-
-# COVID window: casinos closed 17 Mar 2020 and reopened 4 Jun 2020. Apr-May have Count = 0 and
-# Mar/Jun are partial months, so all four are set to NA (never zero take, never interpolated,
-# never rescaled by open days). The grid stays monthly, so every ts keeps frequency 12.
-covid <- seq(as.Date("2020-03-01"), as.Date("2020-06-01"), by = "month")
-
-# Full monthly grid per area; Count == 0 or COVID month -> NA
-bj <- expand_grid(area = unname(bj_sheets), month = grid) |>
-  left_join(bj_raw, by = c("area", "month")) |>
-  mutate(closed = coalesce(count, 0) == 0,
-         covid  = month %in% covid,
-         across(c(count, drop, win), ~ if_else(closed | covid, NA_real_, .x)),
-         wpgd = win / count / days_in_month(month),
-         hold = win / drop) |>
-  left_join(cpi, by = "month") |>
-  left_join(cpiw, by = "month") |>
-  mutate(real_wpgd = wpgd / (cpi / cpi_base),
-         real_wpgd_west = wpgd / (cpiw / cpiw_base))
-
-nvur <- read.csv(file.path(root, "data/raw/NVUR.csv")) |>
-  mutate(month = as.Date(observation_date), nvur = suppressWarnings(as.numeric(NVUR))) |>
-  select(month, nvur) |>
-  mutate(nvur = na.approx(nvur, na.rm = FALSE))   # Oct 2025 interpolated (shutdown)
+# Analysis frame: counts and dollars also masked in NA months, so every series has the same 4-month gap.
+# The grid stays monthly, so every ts keeps frequency 12.
+bj <- bj_raw |>
+  mutate(across(c(count, drop, win), ~ if_else(closed | covid, NA_real_, .x))) |>
+  rename(wpgd = win_per_game_per_day, real_wpgd = real_win_per_game_per_day,
+         real_wpgd_west = real_win_per_game_per_day_west) |>
+  left_join(cpi, by = "month")
 
 lvcva <- read.csv(file.path(root, "data/external/lvcva_historic_1970_2025.csv"))
 
-sqft_xlsx <- file.path(root, "data/raw/Listing of Financial Statements Square Footage fy95 to fy25 - NWang 11.20.26.xlsx")
-pit_sqft <- bind_rows(lapply(excel_sheets(sqft_xlsx), function(s) {
-  d <- read_excel(sqft_xlsx, sheet = s, skip = 5)
-  tot <- d[grepl("^Totals", d$Location), ]
-  # FY t runs Jul (t-1) to Jun t but is labelled calendar year t below: a half-year mismatch,
-  # so an annual "lag 0" with square footage partly reflects the previous calendar year.
-  data.frame(year = as.integer(s), pit = as.numeric(tot$`Pit Games`[1]))
-}))
+# Statewide pit sq ft by fiscal year (NGCB TL101). FY t runs Jul (t-1) to Jun t but is labelled
+# calendar year t below: a half-year mismatch, so an annual "lag 0" with square footage partly
+# reflects the previous calendar year.
+pit_sqft <- read.csv(proc("sqft_statewide_fy.csv")) |> transmute(year = fy, pit)
 
 # Sanity checks: Clark = its 7 sub-areas in every open month; real take about 1,700 in 2008 (CLAUDE.md)
 clark_kids <- c("Bal. of Clark County", "Downtown Las Vegas", "Las Vegas Strip", "North Las Vegas",

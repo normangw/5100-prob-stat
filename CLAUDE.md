@@ -50,12 +50,14 @@ uv run jupyter lab                        # notebooks/
 
 ## Architecture
 
-Pipeline: `data/raw` (immutable) -> `src/blackjack_take/data` (load/clean, HHI) -> `data/interim|processed` (gitignored) -> `stats` and `ts` -> `reports/{figures,tables}`. Notebooks in `notebooks/` call the package; logic lives in `src/`, not notebooks.
+Pipeline: `data/raw` (immutable) -> `src/blackjack_take/data` (load/clean, HHI) -> `data/processed` -> `stats` and `ts` -> `reports/{figures,tables}`. Notebooks in `notebooks/` call the package; logic lives in `src/`, not notebooks.
 
 - `config.py` is the single place for sheet-to-area map, shock/period windows, alpha, seed, permutation count. Blackjack-only workbook, CPI and area mappings (`BJ_SHEETS`, `LEAF_AREAS`) live here.
 - `stats/assumptions.py` returns `AssumptionReport` objects; `stats/hypothesis.py` (H1-H3) and `ts/diagnostics.py` run them before computing and return them alongside results. Keep that coupling.
 
 ## Data (data/raw)
+
+**Read the processed tables, not the workbooks.** `data/processed/` holds committed, machine-readable CSVs built by `uv run python -m blackjack_take.data.processed` (columns in `data/processed/README.md`): `blackjack_monthly.csv` (area x month, reported count/drop/win plus rate columns already NA for closed and Mar-Jun 2020 months), `fred_monthly.csv` (CPI, CPI West, NVUR), `sqft_property_fy.csv`, `sqft_statewide_fy.csv`. Rebuild and commit them whenever a raw file changes. Other notebook outputs written there (e.g. `hhi_*.csv`) stay gitignored. LVCVA, ownership and the property panel stay in `data/external`.
 
 Primary: `Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx` (NGCB TL040, **blackjack only**, "001 - Twenty One"). One sheet per area (Statewide + 21), header on row 2: `Period` (`MM/YYYY`), `Count` (games), `Drop`, `Win`; monthly 01/1995-09/2026. Load with `data.load.load_blackjack()`.
 
