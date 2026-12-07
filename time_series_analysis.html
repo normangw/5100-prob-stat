@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>time_series_analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="time_series_analysis_files/libs/clipboard/clipboard.min.js"></script>
+<script src="time_series_analysis_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="time_series_analysis_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="time_series_analysis_files/libs/quarto-html/popper.min.js"></script>
+<script src="time_series_analysis_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="time_series_analysis_files/libs/quarto-html/anchor.min.js"></script>
+<link href="time_series_analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="time_series_analysis_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="time_series_analysis_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="time_series_analysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="time_series_analysis_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="time_series_analysis_files/libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+
+<script src="time_series_analysis_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<script src="time_series_analysis_files/libs/plotly-binding-4.12.1/plotly.js"></script>
+
+<script src="time_series_analysis_files/libs/typedarray-0.1/typedarray.min.js"></script>
+
+<script src="time_series_analysis_files/libs/jquery-3.5.1/jquery.min.js"></script>
+
+<link href="time_series_analysis_files/libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+
+<script src="time_series_analysis_files/libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
+<link href="time_series_analysis_files/libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+
+<script src="time_series_analysis_files/libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+<script src="time_series_analysis_files/libs/kePrint-0.0.1/kePrint.js"></script>
+
+<link href="time_series_analysis_files/libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="part-0-data-loading-and-packages" class="level1">
+<h1>Part 0: Data Loading and Packages</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(astsa)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(forecast)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tseries)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(zoo)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kableExtra)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>root    <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">dir.exists</span>(<span class="st">"../data"</span>)) <span class="st">".."</span> <span class="cf">else</span> <span class="st">"."</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>bj_xlsx <span class="ot">&lt;-</span> <span class="fu">file.path</span>(root, <span class="st">"data/raw/Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># CPI (Oct 2025 interpolated), deflated to Dec-2025 dollars</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">file.path</span>(root, <span class="st">"data/raw/CPIAUCSL.csv"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">as.Date</span>(observation_date), <span class="at">cpi =</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(CPIAUCSL))) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(month, cpi) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">cpi =</span> <span class="fu">na.approx</span>(cpi, <span class="at">na.rm =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>cpi_base <span class="ot">&lt;-</span> cpi<span class="sc">$</span>cpi[cpi<span class="sc">$</span>month <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">"2025-12-01"</span>)]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Statewide blackjack (same cleaning as 01_ts_eda)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>sw_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(bj_xlsx, <span class="at">sheet =</span> <span class="st">"Statewide"</span>, <span class="at">skip =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">month =</span> <span class="fu">as.Date</span>(<span class="fu">paste0</span>(<span class="st">"01/"</span>, Period), <span class="at">format =</span> <span class="st">"%d/%m/%Y"</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">count =</span> <span class="fu">as.numeric</span>(Count), <span class="at">drop =</span> <span class="fu">as.numeric</span>(Drop), <span class="at">win =</span> <span class="fu">as.numeric</span>(Win)) <span class="sc">|&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(month))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">as.Date</span>(<span class="st">"1995-01-01"</span>), <span class="fu">max</span>(sw_raw<span class="sc">$</span>month), <span class="at">by =</span> <span class="st">"month"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>open_days <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">case_when</span>(m <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">"2020-03-01"</span>) <span class="sc">~</span> <span class="dv">17</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                                   m <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">"2020-06-01"</span>) <span class="sc">~</span> <span class="dv">27</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                                   <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">as.numeric</span>(<span class="fu">days_in_month</span>(m)))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>bj <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">month =</span> grid) <span class="sc">|&gt;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sw_raw, <span class="at">by =</span> <span class="st">"month"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">closed =</span> <span class="fu">coalesce</span>(count, <span class="dv">0</span>) <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>         <span class="fu">across</span>(<span class="fu">c</span>(count, drop, win), <span class="sc">~</span> <span class="fu">if_else</span>(closed, <span class="cn">NA_real_</span>, .x)),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">wpgd =</span> win <span class="sc">/</span> count <span class="sc">/</span> <span class="fu">open_days</span>(month)) <span class="sc">|&gt;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(cpi, <span class="at">by =</span> <span class="st">"month"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">real_wpgd =</span> wpgd <span class="sc">/</span> (cpi <span class="sc">/</span> cpi_base))</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Unemployment (Oct 2025 interpolated)</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>nvur <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">file.path</span>(root, <span class="st">"data/raw/NVUR.csv"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">as.Date</span>(observation_date), <span class="at">nvur =</span> <span class="fu">suppressWarnings</span>(<span class="fu">as.numeric</span>(NVUR))) <span class="sc">|&gt;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(month, nvur) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">nvur =</span> <span class="fu">na.approx</span>(nvur, <span class="at">na.rm =</span> <span class="cn">FALSE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(month <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1995-01-01"</span>), month <span class="sc">&lt;=</span> <span class="fu">max</span>(grid))</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>to_ts <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">ts</span>(<span class="fu">na.approx</span>(v, <span class="at">na.rm =</span> <span class="cn">FALSE</span>), <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1995</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>real <span class="ot">&lt;-</span> <span class="fu">to_ts</span>(bj<span class="sc">$</span>real_wpgd)     <span class="co"># Y1: real win / game / day</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>nvts <span class="ot">&lt;-</span> <span class="fu">to_ts</span>(nvur<span class="sc">$</span>nvur)        <span class="co"># Y2: Nevada unemployment rate (%)</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Helpers</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>ts_dates <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">tsp</span>(x)[<span class="dv">1</span>]; y <span class="ot">&lt;-</span> <span class="fu">floor</span>(s <span class="sc">+</span> <span class="fl">1e-6</span>); m <span class="ot">&lt;-</span> <span class="fu">round</span>((s <span class="sc">-</span> y) <span class="sc">*</span> <span class="dv">12</span>) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">seq</span>(<span class="fu">as.Date</span>(<span class="fu">sprintf</span>(<span class="st">"%d-%02d-01"</span>, y, m)), <span class="at">by =</span> <span class="st">"month"</span>, <span class="at">length.out =</span> <span class="fu">length</span>(x))</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>pal <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">take =</span> <span class="st">"#257de0"</span>, <span class="at">nv =</span> <span class="st">"#f47230"</span>)</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="co"># windows: identify/fit on 1995-2017, hold out 2018-2019, refit on everything at the end</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>real_tr <span class="ot">&lt;-</span> <span class="fu">window</span>(real, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2017</span>, <span class="dv">12</span>)); real_te <span class="ot">&lt;-</span> <span class="fu">window</span>(real, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>nv_tr   <span class="ot">&lt;-</span> <span class="fu">window</span>(nvts, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2017</span>, <span class="dv">12</span>)); nv_te   <span class="ot">&lt;-</span> <span class="fu">window</span>(nvts, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> <span class="fu">length</span>(real_te)   <span class="co"># 24</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>real_tr <span class="ot">&lt;-</span> <span class="fu">window</span>(real, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2017</span>, <span class="dv">12</span>))</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>real_te <span class="ot">&lt;-</span> <span class="fu">window</span>(real, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>nv_tr   <span class="ot">&lt;-</span> <span class="fu">window</span>(nvts, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2017</span>, <span class="dv">12</span>))</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>nv_te   <span class="ot">&lt;-</span> <span class="fu">window</span>(nvts, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="part-1-visual-figures" class="level1">
+<h1>Part 1: Visual Figures</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d_take <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">date =</span> <span class="fu">ts_dates</span>(real), <span class="at">value =</span> <span class="fu">as.numeric</span>(real))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>d_nv   <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">date =</span> <span class="fu">ts_dates</span>(nvts), <span class="at">value =</span> <span class="fu">as.numeric</span>(nvts))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">plot_ly</span>(d_take, <span class="at">x =</span> <span class="sc">~</span>date, <span class="at">y =</span> <span class="sc">~</span>value, <span class="at">type =</span> <span class="st">"scatter"</span>, <span class="at">mode =</span> <span class="st">"lines"</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">line =</span> <span class="fu">list</span>(<span class="at">color =</span> pal[[<span class="st">"take"</span>]], <span class="at">width =</span> <span class="fl">1.6</span>), <span class="at">name =</span> <span class="st">"Real take"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>              <span class="at">hovertemplate =</span> <span class="st">"%{x|%b %Y}&lt;br&gt;$%{y:,.0f}&lt;extra&gt;&lt;/extra&gt;"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">plot_ly</span>(d_nv, <span class="at">x =</span> <span class="sc">~</span>date, <span class="at">y =</span> <span class="sc">~</span>value, <span class="at">type =</span> <span class="st">"scatter"</span>, <span class="at">mode =</span> <span class="st">"lines"</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">line =</span> <span class="fu">list</span>(<span class="at">color =</span> pal[[<span class="st">"nv"</span>]], <span class="at">width =</span> <span class="fl">1.6</span>), <span class="at">name =</span> <span class="st">"Unemployment"</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">hovertemplate =</span> <span class="st">"%{x|%b %Y}&lt;br&gt;%{y:.1f}%&lt;extra&gt;&lt;/extra&gt;"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>band <span class="ot">&lt;-</span> <span class="cf">function</span>(x0, x1, col) <span class="fu">list</span>(<span class="at">type =</span> <span class="st">"rect"</span>, <span class="at">xref =</span> <span class="st">"x"</span>, <span class="at">yref =</span> <span class="st">"paper"</span>, <span class="at">x0 =</span> x0, <span class="at">x1 =</span> x1,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">y0 =</span> <span class="dv">0</span>, <span class="at">y1 =</span> <span class="dv">1</span>, <span class="at">fillcolor =</span> col, <span class="at">line =</span> <span class="fu">list</span>(<span class="at">width =</span> <span class="dv">0</span>), <span class="at">layer =</span> <span class="st">"below"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>shapes <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">band</span>(<span class="st">"2007-12-01"</span>, <span class="st">"2009-06-30"</span>, <span class="st">"rgba(244,114,48,0.18)"</span>),   <span class="co"># Great Recession</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">band</span>(<span class="st">"2020-03-01"</span>, <span class="st">"2021-06-30"</span>, <span class="st">"rgba(150,150,150,0.20)"</span>),  <span class="co"># COVID shock window</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">band</span>(<span class="st">"2020-03-17"</span>, <span class="st">"2020-06-04"</span>, <span class="st">"rgba(220,50,50,0.35)"</span>),    <span class="co"># casino closure</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">type =</span> <span class="st">"line"</span>, <span class="at">xref =</span> <span class="st">"x"</span>, <span class="at">yref =</span> <span class="st">"paper"</span>, <span class="at">x0 =</span> <span class="st">"2021-07-01"</span>, <span class="at">x1 =</span> <span class="st">"2021-07-01"</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">y0 =</span> <span class="dv">0</span>, <span class="at">y1 =</span> <span class="dv">1</span>, <span class="at">line =</span> <span class="fu">list</span>(<span class="at">dash =</span> <span class="st">"dash"</span>, <span class="at">color =</span> <span class="st">"grey40"</span>, <span class="at">width =</span> <span class="dv">1</span>)))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>note <span class="ot">&lt;-</span> <span class="cf">function</span>(x, txt, <span class="at">anchor =</span> <span class="st">"center"</span>) <span class="fu">list</span>(<span class="at">x =</span> x, <span class="at">y =</span> <span class="fl">1.03</span>, <span class="at">xref =</span> <span class="st">"x"</span>, <span class="at">yref =</span> <span class="st">"paper"</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">text =</span> txt, <span class="at">showarrow =</span> <span class="cn">FALSE</span>, <span class="at">xanchor =</span> anchor,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">font =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">11</span>))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>ann <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">note</span>(<span class="st">"2008-09-01"</span>, <span class="st">"Great Recession"</span>),</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>            <span class="fu">note</span>(<span class="st">"2020-09-01"</span>, <span class="st">"COVID closure + shock"</span>, <span class="st">"right"</span>),</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            <span class="fu">note</span>(<span class="st">"2021-07-01"</span>, <span class="st">"Post-reopening level shift"</span>, <span class="st">"left"</span>))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">subplot</span>(<span class="fu">layout</span>(p1, <span class="at">shapes =</span> shapes), <span class="fu">layout</span>(p2, <span class="at">shapes =</span> shapes),</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        <span class="at">nrows =</span> <span class="dv">2</span>, <span class="at">shareX =</span> <span class="cn">TRUE</span>, <span class="at">titleY =</span> <span class="cn">TRUE</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="fl">0.55</span>, <span class="fl">0.45</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layout</span>(<span class="at">title =</span> <span class="fu">list</span>(<span class="at">text =</span> <span class="st">"Nevada blackjack take and unemployment, 1995-2026"</span>, <span class="at">x =</span> <span class="fl">0.02</span>),</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>         <span class="at">annotations =</span> ann, <span class="at">showlegend =</span> <span class="cn">FALSE</span>, <span class="at">hovermode =</span> <span class="st">"x unified"</span>, <span class="at">margin =</span> <span class="fu">list</span>(<span class="at">t =</span> <span class="dv">90</span>),</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">yaxis =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"$ per game per day (Dec-2025)"</span>), <span class="at">yaxis2 =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Unemployment (%)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-c82f0955d0e1c18cfb5f" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-c82f0955d0e1c18cfb5f">{"x":{"data":[{"x":["1995-01-01","1995-02-01","1995-03-01","1995-04-01","1995-05-01","1995-06-01","1995-07-01","1995-08-01","1995-09-01","1995-10-01","1995-11-01","1995-12-01","1996-01-01","1996-02-01","1996-03-01","1996-04-01","1996-05-01","1996-06-01","1996-07-01","1996-08-01","1996-09-01","1996-10-01","1996-11-01","1996-12-01","1997-01-01","1997-02-01","1997-03-01","1997-04-01","1997-05-01","1997-06-01","1997-07-01","1997-08-01","1997-09-01","1997-10-01","1997-11-01","1997-12-01","1998-01-01","1998-02-01","1998-03-01","1998-04-01","1998-05-01","1998-06-01","1998-07-01","1998-08-01","1998-09-01","1998-10-01","1998-11-01","1998-12-01","1999-01-01","1999-02-01","1999-03-01","1999-04-01","1999-05-01","1999-06-01","1999-07-01","1999-08-01","1999-09-01","1999-10-01","1999-11-01","1999-12-01","2000-01-01","2000-02-01","2000-03-01","2000-04-01","2000-05-01","2000-06-01","2000-07-01","2000-08-01","2000-09-01","2000-10-01","2000-11-01","2000-12-01","2001-01-01","2001-02-01","2001-03-01","2001-04-01","2001-05-01","2001-06-01","2001-07-01","2001-08-01","2001-09-01","2001-10-01","2001-11-01","2001-12-01","2002-01-01","2002-02-01","2002-03-01","2002-04-01","2002-05-01","2002-06-01","2002-07-01","2002-08-01","2002-09-01","2002-10-01","2002-11-01","2002-12-01","2003-01-01","2003-02-01","2003-03-01","2003-04-01","2003-05-01","2003-06-01","2003-07-01","2003-08-01","2003-09-01","2003-10-01","2003-11-01","2003-12-01","2004-01-01","2004-02-01","2004-03-01","2004-04-01","2004-05-01","2004-06-01","2004-07-01","2004-08-01","2004-09-01","2004-10-01","2004-11-01","2004-12-01","2005-01-01","2005-02-01","2005-03-01","2005-04-01","2005-05-01","2005-06-01","2005-07-01","2005-08-01","2005-09-01","2005-10-01","2005-11-01","2005-12-01","2006-01-01","2006-02-01","2006-03-01","2006-04-01","2006-05-01","2006-06-01","2006-07-01","2006-08-01","2006-09-01","2006-10-01","2006-11-01","2006-12-01","2007-01-01","2007-02-01","2007-03-01","2007-04-01","2007-05-01","2007-06-01","2007-07-01","2007-08-01","2007-09-01","2007-10-01","2007-11-01","2007-12-01","2008-01-01","2008-02-01","2008-03-01","2008-04-01","2008-05-01","2008-06-01","2008-07-01","2008-08-01","2008-09-01","2008-10-01","2008-11-01","2008-12-01","2009-01-01","2009-02-01","2009-03-01","2009-04-01","2009-05-01","2009-06-01","2009-07-01","2009-08-01","2009-09-01","2009-10-01","2009-11-01","2009-12-01","2010-01-01","2010-02-01","2010-03-01","2010-04-01","2010-05-01","2010-06-01","2010-07-01","2010-08-01","2010-09-01","2010-10-01","2010-11-01","2010-12-01","2011-01-01","2011-02-01","2011-03-01","2011-04-01","2011-05-01","2011-06-01","2011-07-01","2011-08-01","2011-09-01","2011-10-01","2011-11-01","2011-12-01","2012-01-01","2012-02-01","2012-03-01","2012-04-01","2012-05-01","2012-06-01","2012-07-01","2012-08-01","2012-09-01","2012-10-01","2012-11-01","2012-12-01","2013-01-01","2013-02-01","2013-03-01","2013-04-01","2013-05-01","2013-06-01","2013-07-01","2013-08-01","2013-09-01","2013-10-01","2013-11-01","2013-12-01","2014-01-01","2014-02-01","2014-03-01","2014-04-01","2014-05-01","2014-06-01","2014-07-01","2014-08-01","2014-09-01","2014-10-01","2014-11-01","2014-12-01","2015-01-01","2015-02-01","2015-03-01","2015-04-01","2015-05-01","2015-06-01","2015-07-01","2015-08-01","2015-09-01","2015-10-01","2015-11-01","2015-12-01","2016-01-01","2016-02-01","2016-03-01","2016-04-01","2016-05-01","2016-06-01","2016-07-01","2016-08-01","2016-09-01","2016-10-01","2016-11-01","2016-12-01","2017-01-01","2017-02-01","2017-03-01","2017-04-01","2017-05-01","2017-06-01","2017-07-01","2017-08-01","2017-09-01","2017-10-01","2017-11-01","2017-12-01","2018-01-01","2018-02-01","2018-03-01","2018-04-01","2018-05-01","2018-06-01","2018-07-01","2018-08-01","2018-09-01","2018-10-01","2018-11-01","2018-12-01","2019-01-01","2019-02-01","2019-03-01","2019-04-01","2019-05-01","2019-06-01","2019-07-01","2019-08-01","2019-09-01","2019-10-01","2019-11-01","2019-12-01","2020-01-01","2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01","2026-06-01","2026-07-01","2026-08-01","2026-09-01"],"y":[1759.3633890074923,1685.0456868376996,1663.4443770030682,1682.0779710996035,1590.3346910562484,1515.2948067688485,1755.0616034845277,1718.3819176904415,1747.2319854137299,1520.6245667786268,1798.1158153551225,1887.7817140055849,1716.7006101151705,1634.7127592512784,1774.509133863656,1476.0190978734829,1642.4767272108174,1609.4803587082495,1521.3292671184172,1708.0496983406392,1664.4793478328852,1463.1908923691983,1713.1792832391759,1581.9664347781591,1847.6877017712329,1789.8037753349133,1591.6552016493622,1536.6822452335523,1700.064951159668,1615.0765515052501,1530.9037716529417,1772.235737944183,1437.5805333775575,1484.7156549320086,1642.0169858188005,1583.0050117531089,1883.5202477279377,1520.4935024853344,1469.9055089044255,1581.7855286400159,1566.4058870172692,1404.2003754263797,1688.1230907958643,1803.2856917060335,1626.8662626843873,1614.3017831079342,1737.2091656879097,1388.1511775677168,2233.9386385164912,1561.978433600965,1642.5815594943419,1597.2530252692441,1770.039703618027,1492.9728509328015,1725.0058096601488,1602.6721976325359,1718.1451673118663,1706.0955054059907,1831.4737269274676,1724.57940174757,1930.7533214775633,1729.1720766873627,1736.9652411666175,1638.1617143350265,1542.7142129747858,1538.180463551962,1716.568623666549,1717.57394333604,1702.6405455342453,1555.5161456392611,1733.0563272180264,1726.9287139137996,1953.1372182291741,1613.2834369925351,1894.5665402394102,1436.4394781067065,1674.6434489900441,1667.7594817989211,1622.7928147568466,1765.609164774359,1627.5474097417452,1260.1572378405956,1547.2350176579498,1722.2650753361511,1341.1843899666485,1789.2163779843693,1883.6130176847282,1632.3268372723726,1782.8783422341496,1602.1531812876492,1557.7840722931937,1738.8359482538237,1421.3780203923468,1382.2920950463654,1751.1666112855448,1293.2622091418002,1659.4251157169099,1645.0774322765519,1633.7866703793472,1404.8279394839276,1676.061946251607,1577.2225968342739,1613.6964612830466,1911.247912703157,1493.9518066842186,1649.9810517349042,1528.7624597295192,1596.1736303574742,2078.417713507497,1972.169957237435,1807.8893271779932,1789.3120505059778,2015.2751280661723,1578.7930930565465,1428.637705641552,1687.0115849569856,1504.3236324183333,1606.0096608426979,1677.2828865890192,1563.5221162702217,1532.6820476848325,2070.1097061271234,1865.7729123784434,1524.4117096027489,1848.6549073906849,1731.6819864682031,1883.6549481364373,1577.2073178516514,2046.5501284218028,1499.7331480748283,1651.521926074375,1634.1837512128109,2003.1462920275044,2104.2050219703201,1984.7375735237183,1878.1746508790752,2032.8903856812547,1389.7428041505993,1924.619115484714,1686.4511558442362,1894.5602342711297,1782.9340632646126,1999.2440844296812,2150.604335493485,1914.3530578530233,2316.3340608136377,2099.3601942551713,1841.4005829256312,2158.4358107822613,1944.2779950143636,2185.8248755356367,1797.5823391483291,1863.8583135235626,1843.8453177579768,1710.1638255017579,1690.9710276428029,1715.1681866002182,2022.0477957272662,1750.5161944359636,2040.7759120186806,1569.4946870506603,1685.9866577182711,1871.4939108412516,1562.4245580489767,1660.8272586800811,1730.5677082218942,1423.748459162852,1441.6873364800294,1555.3021502636625,1757.662519915501,1559.2452231876523,1548.4698581878006,1444.8952710418291,1424.6999127855422,1437.4321969670843,1266.6520986121286,1375.6190334706419,1169.1418548606607,1504.0238507767094,1175.1965910193603,1384.4282136986171,1610.3888563351675,1536.483247946725,1592.4020116729962,1418.6609579025178,1193.4584192899119,1608.3254850368708,1140.4764202839792,1300.415696522316,1530.0454826763662,1285.2704536744739,1100.9474342321021,1567.4803808623005,1637.7607926995142,1773.1690524418725,1429.4051103426266,1677.5959726760871,1391.4990603837409,1599.3078502771405,1173.9663649216652,1427.9681982705122,1428.7004151919375,1237.3222511496479,1417.0823843859062,1438.4615362618529,1840.6869186371257,1458.6788993211792,1330.0261825038783,1210.175749655401,1360.4972176366925,1624.087050948554,1216.2464327946154,1324.2217046022847,1508.1785667394449,1008.8691913935384,1590.1116635496016,1623.7419342632154,1968.4684306452748,1675.3385665020226,1321.8179012751291,1387.4569429620842,1368.7201155567768,1539.8339366093035,1541.5901496439301,1783.0633023854241,1422.0150264619297,1652.9048951758011,1355.9671196397437,1622.5070230958704,1347.0269467657661,1748.2240091047411,1347.7738886506763,1559.0463115353498,1309.3435597944665,1684.963657699835,1636.2882080151151,1314.7569343613568,1251.6959153338437,1386.694152214543,1464.2491163793954,1584.5313226980359,1624.5815065682855,1586.5826633088927,1359.4109129570547,1962.4548145034996,1357.866592668395,1320.8259313756885,1409.7513436666786,1522.29732113215,1425.7437329105919,1456.7000340062918,1631.6587101799705,1535.6314630255749,1706.1451598788146,1656.4461519083295,1338.9329488256446,1748.4965202973972,1403.5700850515886,1859.8219003481615,1319.2149874531967,1810.3642483726057,1662.6347373944402,1643.8414596002281,1488.9237435729888,1838.6831586469789,1946.9156144496346,1856.2801170526488,1480.2059184212847,1821.8714002970346,1452.8877728602704,1669.415495055787,1800.4079640794405,1917.9440583427413,1516.368997156598,1473.3275614508125,1676.1286735201274,1652.8707253205732,1669.7557432059145,1598.070602724335,1641.6458431899757,1714.457724673895,1727.0738478568803,1561.8048326467415,1343.3659561669383,1589.0945761064327,2139.7613138265747,1562.7247627857714,1536.2020402752757,1565.7729857018842,1866.412949405169,1870.1146100932365,1467.3700797042404,1536.6269640364485,1597.5507867217461,1501.4575778743051,1666.444424574428,1455.0533025801199,1588.3053140703582,1537.3153726831608,1834.4817162168913,1676.4777042114281,1928.3144883272914,1435.5981355719064,1479.5033381924582,1523.4085408130099,1567.3137434335617,1242.5582365663777,1316.7722166688848,1479.8341693973862,1279.8420634130321,1293.0184793492708,1019.7061849052532,1172.4134840566383,1623.7540989474946,1496.2056318984271,1485.3645120419274,1963.5121735958051,1994.9221650666216,2333.1390803826207,1981.0431538354233,1889.0354822737133,2177.4795202396017,2452.5475197267683,2044.5920068274127,1992.8948541641819,2230.8554929822972,2083.8907038633661,1788.7447246694587,1884.9859178151148,1717.8804354378126,2257.1561411356106,1869.0009154124643,1577.3645747031194,2300.8982326398991,1766.371338461066,2328.9939659644747,2156.7176873774984,2231.696529061775,2306.2220612460451,1704.749072647458,1806.3140837137917,1848.4259114284832,1880.4465407731059,1717.913092706101,1728.2688109517699,1972.6416372778506,2157.2769759538633,1861.3299667257854,1617.9390274878424,2317.835361241694,1774.1906339054444,1849.8787486313747,1925.3837760627287,1842.1312767411366,1950.7721381834085,1782.983551448179,1700.5894855925771,1963.5666685745416,2186.4761264088888,1768.669682628449,1449.6043877045977,1943.9656513158168,1657.8412827488205,1264.3741654472108,1932.7005546713376,1453.0247544746496,1512.5080460861059,1769.921448846281,1735.9333585311872,1988.8058808719011,2164.2019457722809,1633.9642921287621,1668.5819248162998,2092.2388256400559,1814.0242067950289,1314.0538919472865,2076.6348948672698,1514.5329834609508,1917.4542221985666,1335.0761872813337,1594.742325890692],"mode":"lines","line":{"color":"#257de0","width":1.6000000000000001},"hovertemplate":["%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>"],"name":"Real take","type":"scatter","marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["1995-01-01","1995-02-01","1995-03-01","1995-04-01","1995-05-01","1995-06-01","1995-07-01","1995-08-01","1995-09-01","1995-10-01","1995-11-01","1995-12-01","1996-01-01","1996-02-01","1996-03-01","1996-04-01","1996-05-01","1996-06-01","1996-07-01","1996-08-01","1996-09-01","1996-10-01","1996-11-01","1996-12-01","1997-01-01","1997-02-01","1997-03-01","1997-04-01","1997-05-01","1997-06-01","1997-07-01","1997-08-01","1997-09-01","1997-10-01","1997-11-01","1997-12-01","1998-01-01","1998-02-01","1998-03-01","1998-04-01","1998-05-01","1998-06-01","1998-07-01","1998-08-01","1998-09-01","1998-10-01","1998-11-01","1998-12-01","1999-01-01","1999-02-01","1999-03-01","1999-04-01","1999-05-01","1999-06-01","1999-07-01","1999-08-01","1999-09-01","1999-10-01","1999-11-01","1999-12-01","2000-01-01","2000-02-01","2000-03-01","2000-04-01","2000-05-01","2000-06-01","2000-07-01","2000-08-01","2000-09-01","2000-10-01","2000-11-01","2000-12-01","2001-01-01","2001-02-01","2001-03-01","2001-04-01","2001-05-01","2001-06-01","2001-07-01","2001-08-01","2001-09-01","2001-10-01","2001-11-01","2001-12-01","2002-01-01","2002-02-01","2002-03-01","2002-04-01","2002-05-01","2002-06-01","2002-07-01","2002-08-01","2002-09-01","2002-10-01","2002-11-01","2002-12-01","2003-01-01","2003-02-01","2003-03-01","2003-04-01","2003-05-01","2003-06-01","2003-07-01","2003-08-01","2003-09-01","2003-10-01","2003-11-01","2003-12-01","2004-01-01","2004-02-01","2004-03-01","2004-04-01","2004-05-01","2004-06-01","2004-07-01","2004-08-01","2004-09-01","2004-10-01","2004-11-01","2004-12-01","2005-01-01","2005-02-01","2005-03-01","2005-04-01","2005-05-01","2005-06-01","2005-07-01","2005-08-01","2005-09-01","2005-10-01","2005-11-01","2005-12-01","2006-01-01","2006-02-01","2006-03-01","2006-04-01","2006-05-01","2006-06-01","2006-07-01","2006-08-01","2006-09-01","2006-10-01","2006-11-01","2006-12-01","2007-01-01","2007-02-01","2007-03-01","2007-04-01","2007-05-01","2007-06-01","2007-07-01","2007-08-01","2007-09-01","2007-10-01","2007-11-01","2007-12-01","2008-01-01","2008-02-01","2008-03-01","2008-04-01","2008-05-01","2008-06-01","2008-07-01","2008-08-01","2008-09-01","2008-10-01","2008-11-01","2008-12-01","2009-01-01","2009-02-01","2009-03-01","2009-04-01","2009-05-01","2009-06-01","2009-07-01","2009-08-01","2009-09-01","2009-10-01","2009-11-01","2009-12-01","2010-01-01","2010-02-01","2010-03-01","2010-04-01","2010-05-01","2010-06-01","2010-07-01","2010-08-01","2010-09-01","2010-10-01","2010-11-01","2010-12-01","2011-01-01","2011-02-01","2011-03-01","2011-04-01","2011-05-01","2011-06-01","2011-07-01","2011-08-01","2011-09-01","2011-10-01","2011-11-01","2011-12-01","2012-01-01","2012-02-01","2012-03-01","2012-04-01","2012-05-01","2012-06-01","2012-07-01","2012-08-01","2012-09-01","2012-10-01","2012-11-01","2012-12-01","2013-01-01","2013-02-01","2013-03-01","2013-04-01","2013-05-01","2013-06-01","2013-07-01","2013-08-01","2013-09-01","2013-10-01","2013-11-01","2013-12-01","2014-01-01","2014-02-01","2014-03-01","2014-04-01","2014-05-01","2014-06-01","2014-07-01","2014-08-01","2014-09-01","2014-10-01","2014-11-01","2014-12-01","2015-01-01","2015-02-01","2015-03-01","2015-04-01","2015-05-01","2015-06-01","2015-07-01","2015-08-01","2015-09-01","2015-10-01","2015-11-01","2015-12-01","2016-01-01","2016-02-01","2016-03-01","2016-04-01","2016-05-01","2016-06-01","2016-07-01","2016-08-01","2016-09-01","2016-10-01","2016-11-01","2016-12-01","2017-01-01","2017-02-01","2017-03-01","2017-04-01","2017-05-01","2017-06-01","2017-07-01","2017-08-01","2017-09-01","2017-10-01","2017-11-01","2017-12-01","2018-01-01","2018-02-01","2018-03-01","2018-04-01","2018-05-01","2018-06-01","2018-07-01","2018-08-01","2018-09-01","2018-10-01","2018-11-01","2018-12-01","2019-01-01","2019-02-01","2019-03-01","2019-04-01","2019-05-01","2019-06-01","2019-07-01","2019-08-01","2019-09-01","2019-10-01","2019-11-01","2019-12-01","2020-01-01","2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01","2026-06-01","2026-07-01","2026-08-01","2026-09-01"],"y":[5.9000000000000004,5.7999999999999998,5.7000000000000002,5.7000000000000002,5.5999999999999996,5.5999999999999996,5.5,5.5,5.4000000000000004,5.4000000000000004,5.4000000000000004,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.2000000000000002,5.0999999999999996,5.0999999999999996,5.0999999999999996,5,5,5,4.9000000000000004,4.7999999999999998,4.7999999999999998,4.7000000000000002,4.5999999999999996,4.5,4.4000000000000004,4.4000000000000004,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2000000000000002,4.2000000000000002,4.0999999999999996,4.0999999999999996,4,4,3.8999999999999999,3.8999999999999999,4,4,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4,4,3.8999999999999999,3.8999999999999999,3.8999999999999999,4,4,4.0999999999999996,4.2000000000000002,4.2000000000000002,4.2999999999999998,4.2999999999999998,4.4000000000000004,4.5,4.5999999999999996,4.7000000000000002,4.7999999999999998,4.7999999999999998,4.9000000000000004,5,5.0999999999999996,5.2000000000000002,5.4000000000000004,5.5,5.5999999999999996,5.7000000000000002,5.7000000000000002,5.7999999999999998,5.7999999999999998,5.7000000000000002,5.7000000000000002,5.7000000000000002,5.5999999999999996,5.5,5.5,5.5,5.5,5.5,5.4000000000000004,5.4000000000000004,5.4000000000000004,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.0999999999999996,5,4.9000000000000004,4.7999999999999998,4.7000000000000002,4.7000000000000002,4.5999999999999996,4.5999999999999996,4.5,4.4000000000000004,4.4000000000000004,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2000000000000002,4.2999999999999998,4.2999999999999998,4.4000000000000004,4.5,4.5999999999999996,4.7000000000000002,4.7999999999999998,4.9000000000000004,5,5.0999999999999996,5.2000000000000002,5.4000000000000004,5.5,5.5999999999999996,5.7999999999999998,6.0999999999999996,6.2999999999999998,6.5999999999999996,6.9000000000000004,7.2000000000000002,7.5999999999999996,8,8.4000000000000004,8.8000000000000007,9.1999999999999993,9.5999999999999996,10,10.300000000000001,10.699999999999999,11,11.300000000000001,11.6,11.9,12.199999999999999,12.4,12.699999999999999,12.9,13,13.199999999999999,13.199999999999999,13.300000000000001,13.199999999999999,13.300000000000001,13.300000000000001,13.4,13.4,13.4,13.4,13.300000000000001,13.199999999999999,13.199999999999999,13.1,13.1,13.1,13.1,13,12.9,12.800000000000001,12.6,12.4,12.199999999999999,12.1,12,11.9,11.800000000000001,11.699999999999999,11.5,11.300000000000001,11.199999999999999,11,10.9,10.800000000000001,10.699999999999999,10.6,10.5,10.300000000000001,10.199999999999999,10,9.9000000000000004,9.8000000000000007,9.5999999999999996,9.5,9.3000000000000007,9.1999999999999993,9,8.8000000000000007,8.5999999999999996,8.5,8.4000000000000004,8.1999999999999993,8.0999999999999996,8,7.9000000000000004,7.7999999999999998,7.5999999999999996,7.5,7.4000000000000004,7.2999999999999998,7.2999999999999998,7.0999999999999996,7,6.9000000000000004,6.7999999999999998,6.7000000000000002,6.5999999999999996,6.5,6.4000000000000004,6.4000000000000004,6.2999999999999998,6.2000000000000002,6.0999999999999996,6,5.9000000000000004,5.9000000000000004,5.7999999999999998,5.7000000000000002,5.5999999999999996,5.5999999999999996,5.5,5.4000000000000004,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.0999999999999996,5,5,4.9000000000000004,4.9000000000000004,4.9000000000000004,4.9000000000000004,4.7999999999999998,4.7999999999999998,4.7000000000000002,4.7000000000000002,4.5999999999999996,4.5,4.4000000000000004,4.2999999999999998,4.2999999999999998,4.2000000000000002,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2999999999999998,4.2000000000000002,4.0999999999999996,4.0999999999999996,4,4,4,4,4.0999999999999996,4.0999999999999996,4.0999999999999996,4.2000000000000002,4.4000000000000004,7.2000000000000002,30.5,24.699999999999999,18.899999999999999,16.699999999999999,13.9,12.699999999999999,11.1,10.199999999999999,9.5999999999999996,8.9000000000000004,8.5,8,7.7000000000000002,7.2000000000000002,6.9000000000000004,6.5999999999999996,6.2000000000000002,5.7999999999999998,5.5999999999999996,5.4000000000000004,5.2999999999999998,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.2000000000000002,5.0999999999999996,5,5,5,5.0999999999999996,5.0999999999999996,5.0999999999999996,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2999999999999998,5.4000000000000004,5.4000000000000004,5.4000000000000004,5.5,5.5,5.5,5.5,5.4000000000000004,5.4000000000000004,5.4000000000000004,5.4000000000000004,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2000000000000002,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2999999999999998,5.2000000000000002,5.0999999999999996,5,4.7999999999999998,4.7000000000000002],"mode":"lines","line":{"color":"#f47230","width":1.6000000000000001},"hovertemplate":["%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>"],"name":"Unemployment","type":"scatter","marker":{"color":"rgba(255,127,14,1)","line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y2","frame":null}],"layout":{"xaxis":{"domain":[0,1],"automargin":true,"title":"date","anchor":"y2"},"yaxis2":{"domain":[0,0.42999999999999994],"automargin":true,"title":"Unemployment (%)","anchor":"x"},"yaxis":{"domain":[0.46999999999999997,1],"automargin":true,"title":"$ per game per day (Dec-2025)","anchor":"x"},"annotations":[{"x":"2008-09-01","y":1.03,"xref":"x","yref":"paper","text":"Great Recession","showarrow":false,"xanchor":"center","font":{"size":11}},{"x":"2020-09-01","y":1.03,"xref":"x","yref":"paper","text":"COVID closure + shock","showarrow":false,"xanchor":"right","font":{"size":11}},{"x":"2021-07-01","y":1.03,"xref":"x","yref":"paper","text":"Post-reopening level shift","showarrow":false,"xanchor":"left","font":{"size":11}}],"shapes":[{"type":"rect","xref":"x","yref":"paper","x0":"2007-12-01","x1":"2009-06-30","y0":0.46999999999999997,"y1":1,"fillcolor":"rgba(244,114,48,0.18)","line":{"width":0},"layer":"below"},{"type":"rect","xref":"x","yref":"paper","x0":"2020-03-01","x1":"2021-06-30","y0":0.46999999999999997,"y1":1,"fillcolor":"rgba(150,150,150,0.20)","line":{"width":0},"layer":"below"},{"type":"rect","xref":"x","yref":"paper","x0":"2020-03-17","x1":"2020-06-04","y0":0.46999999999999997,"y1":1,"fillcolor":"rgba(220,50,50,0.35)","line":{"width":0},"layer":"below"},{"type":"line","xref":"x","yref":"paper","x0":"2021-07-01","x1":"2021-07-01","y0":0.46999999999999997,"y1":1,"line":{"dash":"dash","color":"grey40","width":1}},{"type":"rect","xref":"x","yref":"paper","x0":"2007-12-01","x1":"2009-06-30","y0":0,"y1":0.42999999999999994,"fillcolor":"rgba(244,114,48,0.18)","line":{"width":0},"layer":"below"},{"type":"rect","xref":"x","yref":"paper","x0":"2020-03-01","x1":"2021-06-30","y0":0,"y1":0.42999999999999994,"fillcolor":"rgba(150,150,150,0.20)","line":{"width":0},"layer":"below"},{"type":"rect","xref":"x","yref":"paper","x0":"2020-03-17","x1":"2020-06-04","y0":0,"y1":0.42999999999999994,"fillcolor":"rgba(220,50,50,0.35)","line":{"width":0},"layer":"below"},{"type":"line","xref":"x","yref":"paper","x0":"2021-07-01","x1":"2021-07-01","y0":0,"y1":0.42999999999999994,"line":{"dash":"dash","color":"grey40","width":1}}],"images":[],"margin":{"b":40,"l":60,"t":90,"r":10},"hovermode":"x unified","showlegend":false,"title":{"text":"Nevada blackjack take and unemployment, 1995-2026","x":0.02}},"attrs":{"5746fbc5988":{"x":{},"y":{},"mode":"lines","line":{"color":"#257de0","width":1.6000000000000001},"hovertemplate":"%{x|%b %Y}<br>$%{y:,.0f}<extra><\/extra>","name":"Real take","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter"},"574757eaba":{"x":{},"y":{},"mode":"lines","line":{"color":"#f47230","width":1.6000000000000001},"hovertemplate":"%{x|%b %Y}<br>%{y:.1f}%<extra><\/extra>","name":"Unemployment","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter"}},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"subplot":true,"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dec_r <span class="ot">&lt;-</span> <span class="fu">decompose</span>(real, <span class="at">type =</span> <span class="st">"additive"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">Month =</span> <span class="fu">factor</span>(month.abb, month.abb), <span class="at">Effect =</span> <span class="fu">as.numeric</span>(dec_r<span class="sc">$</span>figure)),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(Month, Effect)) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> pal[[<span class="st">"take"</span>]]) <span class="sc">+</span> <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Seasonal effect on real win per game per day"</span>, <span class="at">y =</span> <span class="st">"$ vs trend"</span>, <span class="at">x =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="part-3-classical-decomposition" class="level1">
+<h1>Part 3: Classical Decomposition</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Real Take decomp</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">decompose</span>(real, <span class="st">"additive"</span>)) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Classical decomposition: real take"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Unemployment decomp</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">decompose</span>(nvts, <span class="st">"additive"</span>)) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Classical decomposition: Nevada unemployment"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-5-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">decompose</span>(real, <span class="st">"additive"</span>)<span class="sc">$</span>figure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1]   42  178   79 -101   54 -101   34  -51  -40  -37   -2  -55</code></pre>
+</div>
+</div>
+</section>
+<section id="part-4-lag-plots-and-acf" class="level1">
+<h1>Part 4: Lag Plots and ACF</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gglagplot</span>(real_tr, <span class="at">lags =</span> <span class="dv">12</span>, <span class="at">do.lines =</span> <span class="cn">FALSE</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Lag plot: real take"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggAcf</span>(real_tr, <span class="dv">48</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"ACF: real take"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gglagplot</span>(nv_tr, <span class="at">lags =</span> <span class="dv">12</span>, <span class="at">do.lines =</span> <span class="cn">FALSE</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Lag plot: Nevada unemployment"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-6-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggAcf</span>(nv_tr, <span class="dv">48</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"ACF: Nevada unemployment"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-6-4.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="part-5-augmented-dickey-fuller-test" class="level1">
+<h1>Part 5: Augmented Dickey-Fuller Test</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take (level)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>tseries<span class="sc">::</span><span class="fu">adf.test</span>(real_tr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Augmented Dickey-Fuller Test
+
+data:  real_tr
+Dickey-Fuller = -3.0979, Lag order = 6, p-value = 0.1135
+alternative hypothesis: stationary</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take (seasonal diff)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>tseries<span class="sc">::</span><span class="fu">adf.test</span>(<span class="fu">diff</span>(real_tr, <span class="dv">12</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Augmented Dickey-Fuller Test
+
+data:  diff(real_tr, 12)
+Dickey-Fuller = -3.7943, Lag order = 6, p-value = 0.01976
+alternative hypothesis: stationary</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># unemployment (level)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>tseries<span class="sc">::</span><span class="fu">adf.test</span>(nv_tr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Augmented Dickey-Fuller Test
+
+data:  nv_tr
+Dickey-Fuller = -2.944, Lag order = 6, p-value = 0.1784
+alternative hypothesis: stationary</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># unemployment (1st diff of log)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>tseries<span class="sc">::</span><span class="fu">adf.test</span>(<span class="fu">diff</span>(<span class="fu">log</span>(nv_tr)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Augmented Dickey-Fuller Test
+
+data:  diff(log(nv_tr))
+Dickey-Fuller = -2.325, Lag order = 6, p-value = 0.4391
+alternative hypothesis: stationary</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># unemployment (2nd diff of log)</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>tseries<span class="sc">::</span><span class="fu">adf.test</span>(<span class="fu">diff</span>(<span class="fu">log</span>(nv_tr), <span class="at">differences =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in tseries::adf.test(diff(log(nv_tr), differences = 2)): p-value
+smaller than printed p-value</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Augmented Dickey-Fuller Test
+
+data:  diff(log(nv_tr), differences = 2)
+Dickey-Fuller = -7.5136, Lag order = 6, p-value = 0.01
+alternative hypothesis: stationary</code></pre>
+</div>
+</div>
+</section>
+<section id="part-6-log-transformation" class="level1">
+<h1>Part 6: Log Transformation</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take log transform</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>a1 <span class="ot">&lt;-</span> <span class="fu">autoplot</span>(<span class="fu">diff</span>(real_tr, <span class="dv">12</span>)) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Take: seasonal difference, original scale"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>a2 <span class="ot">&lt;-</span> <span class="fu">autoplot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(real_tr), <span class="dv">12</span>)) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Take: seasonal difference, log scale"</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wrap_plots</span>(a1, a2, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># unemployment log transform</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>b1 <span class="ot">&lt;-</span> <span class="fu">autoplot</span>(<span class="fu">diff</span>(nv_tr)) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Unemployment: first difference, original scale"</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>b2 <span class="ot">&lt;-</span> <span class="fu">autoplot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(nv_tr))) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"Unemployment: first difference, log scale"</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wrap_plots</span>(b1, b2, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="part-7-acfpacf-plots" class="level1">
+<h1>Part 7: ACF/PACF Plots</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>dtake <span class="ot">&lt;-</span> <span class="fu">diff</span>(real_tr, <span class="dv">12</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>dnv   <span class="ot">&lt;-</span> <span class="fu">diff</span>(<span class="fu">log</span>(nv_tr))</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co"># differenced take</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="fu">wrap_plots</span>(<span class="fu">ggAcf</span>(dtake, <span class="dv">48</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"ACF: seasonally differenced take"</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>           <span class="fu">ggPacf</span>(dtake, <span class="dv">48</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"PACF: seasonally differenced take"</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># differenced log employment</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wrap_plots</span>(<span class="fu">ggAcf</span>(dnv, <span class="dv">36</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"ACF: differenced log unemployment"</span>),</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">ggPacf</span>(dnv, <span class="dv">36</span>) <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">"PACF: differenced log unemployment"</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-9-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="candidate-seasonal-models-for-take" class="level3">
+<h3 class="anchored" data-anchor-id="candidate-seasonal-models-for-take">Candidate Seasonal Models for Take</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>results_take <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (p <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>) {</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (q <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) {</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (P <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) {</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (Q <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>) {</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>        model <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">Arima</span>(real_tr, <span class="at">order =</span> <span class="fu">c</span>(p, <span class="dv">0</span>, q),</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>                                <span class="at">seasonal =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(P, <span class="dv">1</span>, Q), <span class="at">period =</span> <span class="dv">12</span>)),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>                          <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(model)) {</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>          results_take <span class="ot">&lt;-</span> <span class="fu">rbind</span>(results_take,</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>                                <span class="fu">data.frame</span>(p, <span class="at">d =</span> <span class="dv">0</span>, q, P, <span class="at">D =</span> <span class="dv">1</span>, Q, <span class="at">AIC =</span> model<span class="sc">$</span>aic, <span class="at">BIC =</span> model<span class="sc">$</span>bic, <span class="at">AICc =</span> model<span class="sc">$</span>aicc))</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>results_take <span class="ot">&lt;-</span> results_take[<span class="fu">order</span>(results_take<span class="sc">$</span>BIC), ]</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(results_take, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">align =</span> <span class="st">"c"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"SARIMA candidates for real take (sorted by BIC)"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="st">"center"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">1</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>, <span class="at">background =</span> <span class="st">"#FFFF99"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>SARIMA candidates for real take (sorted by BIC)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;" data-quarto-table-cell-role="th">p</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">d</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">q</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">P</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">D</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">Q</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">AIC</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">BIC</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">AICc</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">2</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">0</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">0</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">3476.82</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">3494.70</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">3477.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3481.80</td>
+<td style="text-align: center;">3496.10</td>
+<td style="text-align: center;">3481.95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3478.19</td>
+<td style="text-align: center;">3499.64</td>
+<td style="text-align: center;">3478.51</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3478.57</td>
+<td style="text-align: center;">3500.03</td>
+<td style="text-align: center;">3478.90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3482.36</td>
+<td style="text-align: center;">3500.24</td>
+<td style="text-align: center;">3482.59</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3480.00</td>
+<td style="text-align: center;">3505.03</td>
+<td style="text-align: center;">3480.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3489.07</td>
+<td style="text-align: center;">3506.95</td>
+<td style="text-align: center;">3489.31</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3490.42</td>
+<td style="text-align: center;">3511.88</td>
+<td style="text-align: center;">3490.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3509.43</td>
+<td style="text-align: center;">3523.73</td>
+<td style="text-align: center;">3509.59</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3508.07</td>
+<td style="text-align: center;">3525.95</td>
+<td style="text-align: center;">3508.30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3522.87</td>
+<td style="text-align: center;">3540.75</td>
+<td style="text-align: center;">3523.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3529.51</td>
+<td style="text-align: center;">3543.82</td>
+<td style="text-align: center;">3529.67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3524.85</td>
+<td style="text-align: center;">3546.30</td>
+<td style="text-align: center;">3525.17</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3534.49</td>
+<td style="text-align: center;">3548.80</td>
+<td style="text-align: center;">3534.65</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3531.15</td>
+<td style="text-align: center;">3549.03</td>
+<td style="text-align: center;">3531.38</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3540.25</td>
+<td style="text-align: center;">3554.55</td>
+<td style="text-align: center;">3540.40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3545.27</td>
+<td style="text-align: center;">3556.00</td>
+<td style="text-align: center;">3545.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3542.33</td>
+<td style="text-align: center;">3556.63</td>
+<td style="text-align: center;">3542.49</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3547.16</td>
+<td style="text-align: center;">3557.89</td>
+<td style="text-align: center;">3547.26</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3556.85</td>
+<td style="text-align: center;">3567.58</td>
+<td style="text-align: center;">3556.94</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3568.78</td>
+<td style="text-align: center;">3575.93</td>
+<td style="text-align: center;">3568.83</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3570.42</td>
+<td style="text-align: center;">3581.15</td>
+<td style="text-align: center;">3570.51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3575.10</td>
+<td style="text-align: center;">3585.83</td>
+<td style="text-align: center;">3575.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3580.47</td>
+<td style="text-align: center;">3587.62</td>
+<td style="text-align: center;">3580.51</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3585.70</td>
+<td style="text-align: center;">3596.43</td>
+<td style="text-align: center;">3585.79</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3584.07</td>
+<td style="text-align: center;">3598.37</td>
+<td style="text-align: center;">3584.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3588.09</td>
+<td style="text-align: center;">3602.39</td>
+<td style="text-align: center;">3588.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3592.60</td>
+<td style="text-align: center;">3603.33</td>
+<td style="text-align: center;">3592.69</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3585.99</td>
+<td style="text-align: center;">3603.87</td>
+<td style="text-align: center;">3586.22</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3604.90</td>
+<td style="text-align: center;">3608.48</td>
+<td style="text-align: center;">3604.92</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3602.62</td>
+<td style="text-align: center;">3609.77</td>
+<td style="text-align: center;">3602.66</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3603.86</td>
+<td style="text-align: center;">3611.01</td>
+<td style="text-align: center;">3603.90</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="candidate-models-for-unemployment" class="level3">
+<h3 class="anchored" data-anchor-id="candidate-models-for-unemployment">Candidate Models for Unemployment</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>results_nv <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (d <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) {</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (p <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>) {</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (q <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>) {</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>      model <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">Arima</span>(<span class="fu">log</span>(nv_tr), <span class="at">order =</span> <span class="fu">c</span>(p, d, q)), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(model)) {</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        results_nv <span class="ot">&lt;-</span> <span class="fu">rbind</span>(results_nv,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">data.frame</span>(p, d, q, <span class="at">AIC =</span> model<span class="sc">$</span>aic, <span class="at">BIC =</span> model<span class="sc">$</span>bic, <span class="at">AICc =</span> model<span class="sc">$</span>aicc))</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>results_nv <span class="ot">&lt;-</span> results_nv[<span class="fu">order</span>(results_nv<span class="sc">$</span>d, results_nv<span class="sc">$</span>BIC), ]</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(results_nv, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">align =</span> <span class="st">"c"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"ARIMA candidates for log unemployment (compare only within the same d)"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="st">"center"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="fu">which</span>(<span class="sc">!</span><span class="fu">duplicated</span>(results_nv<span class="sc">$</span>d)), <span class="at">bold =</span> <span class="cn">TRUE</span>, <span class="at">background =</span> <span class="st">"#FFFF99"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>ARIMA candidates for log unemployment (compare only within the same d)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;" data-quarto-table-cell-role="th">p</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">d</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">q</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">AIC</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">BIC</th>
+<th style="text-align: center;" data-quarto-table-cell-role="th">AICc</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">2</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1755.93</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1741.46</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1755.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1755.49</td>
+<td style="text-align: center;">-1741.03</td>
+<td style="text-align: center;">-1755.34</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1754.70</td>
+<td style="text-align: center;">-1740.24</td>
+<td style="text-align: center;">-1754.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1754.51</td>
+<td style="text-align: center;">-1736.43</td>
+<td style="text-align: center;">-1754.29</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1754.42</td>
+<td style="text-align: center;">-1736.34</td>
+<td style="text-align: center;">-1754.20</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1754.34</td>
+<td style="text-align: center;">-1736.26</td>
+<td style="text-align: center;">-1754.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1752.68</td>
+<td style="text-align: center;">-1730.98</td>
+<td style="text-align: center;">-1752.37</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1752.29</td>
+<td style="text-align: center;">-1730.59</td>
+<td style="text-align: center;">-1751.97</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1752.23</td>
+<td style="text-align: center;">-1726.92</td>
+<td style="text-align: center;">-1751.82</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1737.45</td>
+<td style="text-align: center;">-1726.60</td>
+<td style="text-align: center;">-1737.36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1736.76</td>
+<td style="text-align: center;">-1725.91</td>
+<td style="text-align: center;">-1736.67</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1638.62</td>
+<td style="text-align: center;">-1631.39</td>
+<td style="text-align: center;">-1638.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1639.22</td>
+<td style="text-align: center;">-1624.75</td>
+<td style="text-align: center;">-1639.07</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1604.04</td>
+<td style="text-align: center;">-1593.19</td>
+<td style="text-align: center;">-1603.95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1528.13</td>
+<td style="text-align: center;">-1520.90</td>
+<td style="text-align: center;">-1528.09</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1439.45</td>
+<td style="text-align: center;">-1435.83</td>
+<td style="text-align: center;">-1439.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">2</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">1</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1746.26</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1735.42</td>
+<td style="text-align: center; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">-1746.17</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1746.08</td>
+<td style="text-align: center;">-1735.24</td>
+<td style="text-align: center;">-1745.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1745.67</td>
+<td style="text-align: center;">-1734.84</td>
+<td style="text-align: center;">-1745.59</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1745.50</td>
+<td style="text-align: center;">-1731.05</td>
+<td style="text-align: center;">-1745.35</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1745.41</td>
+<td style="text-align: center;">-1730.96</td>
+<td style="text-align: center;">-1745.26</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1745.27</td>
+<td style="text-align: center;">-1730.82</td>
+<td style="text-align: center;">-1745.13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1745.16</td>
+<td style="text-align: center;">-1730.70</td>
+<td style="text-align: center;">-1745.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1744.67</td>
+<td style="text-align: center;">-1726.61</td>
+<td style="text-align: center;">-1744.45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1743.73</td>
+<td style="text-align: center;">-1725.66</td>
+<td style="text-align: center;">-1743.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1743.41</td>
+<td style="text-align: center;">-1725.35</td>
+<td style="text-align: center;">-1743.19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">-1729.98</td>
+<td style="text-align: center;">-1722.75</td>
+<td style="text-align: center;">-1729.93</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">-1743.10</td>
+<td style="text-align: center;">-1721.42</td>
+<td style="text-align: center;">-1742.79</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1743.01</td>
+<td style="text-align: center;">-1721.33</td>
+<td style="text-align: center;">-1742.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1722.35</td>
+<td style="text-align: center;">-1715.13</td>
+<td style="text-align: center;">-1722.31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-1739.78</td>
+<td style="text-align: center;">-1714.49</td>
+<td style="text-align: center;">-1739.36</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-1593.71</td>
+<td style="text-align: center;">-1590.10</td>
+<td style="text-align: center;">-1593.70</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="save-best-models" class="level3">
+<h3 class="anchored" data-anchor-id="save-best-models">Save best models</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2 best take models</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> results_take[<span class="dv">1</span>, ] </span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> results_take[<span class="dv">2</span>, ]</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co"># best unemployment model with d = 1</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>m1_nv <span class="ot">&lt;-</span> results_nv[results_nv<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">1</span>, ][<span class="dv">1</span>, ]</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>m2_nv <span class="ot">&lt;-</span> results_nv[results_nv<span class="sc">$</span>d <span class="sc">==</span> <span class="dv">2</span>, ][<span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="part-8-arimasarima" class="level1">
+<h1>Part 8: ARIMA/SARIMA</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take auto.arima</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>auto_take <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(real_tr)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>auto_take</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: real_tr 
+ARIMA(0,1,1)(0,0,2)[12] 
+
+Coefficients:
+          ma1    sma1    sma2
+      -0.8360  0.2771  0.2101
+s.e.   0.0338  0.0603  0.0573
+
+sigma^2 = 30892:  log likelihood = -1811.64
+AIC=3631.28   AICc=3631.43   BIC=3645.75</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># log unemployment auto.arima</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>auto_nv <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(<span class="fu">log</span>(nv_tr))</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>auto_nv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: log(nv_tr) 
+ARIMA(2,2,2) 
+
+Coefficients:
+          ar1      ar2     ma1      ma2
+      -1.3401  -0.3937  0.5245  -0.4015
+s.e.   0.1038   0.0805  0.1045   0.0875
+
+sigma^2 = 9.843e-05:  log likelihood = 876.86
+AIC=-1743.73   AICc=-1743.5   BIC=-1725.66</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take model 1 manually</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>model_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(<span class="fu">sarima</span>(real_tr, m1<span class="sc">$</span>p, m1<span class="sc">$</span>d, m1<span class="sc">$</span>q, m1<span class="sc">$</span>P, m1<span class="sc">$</span>D, m1<span class="sc">$</span>Q, <span class="dv">12</span>, <span class="at">no.constant =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>start_line <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"Coefficients"</span>, model_output)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(model_output[start_line<span class="sc">:</span><span class="fu">length</span>(model_output)], <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients: 
+     Estimate     SE  t.value p.value
+ar1    0.7657 0.0806   9.4997  0.0000
+ar2    0.1916 0.0711   2.6937  0.0075
+ma1   -0.7212 0.0602 -11.9857  0.0000
+sma1  -0.8141 0.0510 -15.9729  0.0000
+
+sigma^2 estimated as 28183 on 260 degrees of freedom 
+ 
+AIC = 13.16979  AICc = 13.17037  BIC = 13.23751 
+ </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take model 2 manually</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>model_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(<span class="fu">sarima</span>(real_tr, m2<span class="sc">$</span>p, m2<span class="sc">$</span>d, m2<span class="sc">$</span>q, m2<span class="sc">$</span>P, m2<span class="sc">$</span>D, m2<span class="sc">$</span>Q, <span class="dv">12</span>, <span class="at">no.constant =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>start_line <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"Coefficients"</span>, model_output)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(model_output[start_line<span class="sc">:</span><span class="fu">length</span>(model_output)], <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients: 
+     Estimate     SE  t.value p.value
+ar1    0.9705 0.0183  53.0063       0
+ma1   -0.7966 0.0373 -21.3464       0
+sma1  -0.8153 0.0513 -15.8968       0
+
+sigma^2 estimated as 28952.15 on 261 degrees of freedom 
+ 
+AIC = 13.18863  AICc = 13.18898  BIC = 13.24281 
+ </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Unemployment d = 1 model</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>model_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(<span class="fu">sarima</span>(<span class="fu">log</span>(nv_tr), m1_nv<span class="sc">$</span>p, m1_nv<span class="sc">$</span>d, m1_nv<span class="sc">$</span>q, <span class="at">no.constant =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>start_line <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"Coefficients"</span>, model_output)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(model_output[start_line<span class="sc">:</span><span class="fu">length</span>(model_output)], <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients: 
+    Estimate     SE  t.value p.value
+ar1   0.9516 0.0209  45.4652       0
+ma1  -0.7834 0.0585 -13.3862       0
+ma2   0.2888 0.0608   4.7496       0
+
+sigma^2 estimated as 9.532256e-05 on 272 degrees of freedom 
+ 
+AIC = -6.385196  AICc = -6.384874  BIC = -6.332589 
+ </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Unemployment d = 2 model</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>model_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(<span class="fu">sarima</span>(<span class="fu">log</span>(nv_tr), m2_nv<span class="sc">$</span>p, m2_nv<span class="sc">$</span>d, m2_nv<span class="sc">$</span>q, <span class="at">no.constant =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-4.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>start_line <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"Coefficients"</span>, model_output)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(model_output[start_line<span class="sc">:</span><span class="fu">length</span>(model_output)], <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients: 
+    Estimate     SE t.value p.value
+ar1  -0.3721 0.0785 -4.7371       0
+ma1  -0.4442 0.0743 -5.9776       0
+
+sigma^2 estimated as 9.752114e-05 on 272 degrees of freedom 
+ 
+AIC = -6.373204  AICc = -6.373042  BIC = -6.333644 
+ </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fitting</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>fit_take1 <span class="ot">&lt;-</span> <span class="fu">Arima</span>(real_tr, <span class="at">order =</span> <span class="fu">c</span>(m1<span class="sc">$</span>p, m1<span class="sc">$</span>d, m1<span class="sc">$</span>q), <span class="at">seasonal =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(m1<span class="sc">$</span>P, m1<span class="sc">$</span>D, m1<span class="sc">$</span>Q), <span class="at">period =</span> <span class="dv">12</span>))</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>fit_take2 <span class="ot">&lt;-</span> <span class="fu">Arima</span>(real_tr, <span class="at">order =</span> <span class="fu">c</span>(m2<span class="sc">$</span>p, m2<span class="sc">$</span>d, m2<span class="sc">$</span>q), <span class="at">seasonal =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(m2<span class="sc">$</span>P, m2<span class="sc">$</span>D, m2<span class="sc">$</span>Q), <span class="at">period =</span> <span class="dv">12</span>))</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>fit_nv1   <span class="ot">&lt;-</span> <span class="fu">Arima</span>(nv_tr, <span class="at">order =</span> <span class="fu">c</span>(m1_nv<span class="sc">$</span>p, m1_nv<span class="sc">$</span>d, m1_nv<span class="sc">$</span>q), <span class="at">lambda =</span> <span class="dv">0</span>)</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>fit_nv2   <span class="ot">&lt;-</span> <span class="fu">Arima</span>(nv_tr, <span class="at">order =</span> <span class="fu">c</span>(m2_nv<span class="sc">$</span>p, m2_nv<span class="sc">$</span>d, m2_nv<span class="sc">$</span>q), <span class="at">lambda =</span> <span class="dv">0</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="co"># resids</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="fu">checkresiduals</span>(fit_take1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-5.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Ljung-Box test
+
+data:  Residuals from ARIMA(2,0,1)(0,1,1)[12]
+Q* = 26.74, df = 20, p-value = 0.1427
+
+Model df: 4.   Total lags used: 24</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">checkresiduals</span>(auto_take)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-6.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Ljung-Box test
+
+data:  Residuals from ARIMA(0,1,1)(0,0,2)[12]
+Q* = 24.182, df = 21, p-value = 0.2843
+
+Model df: 3.   Total lags used: 24</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">checkresiduals</span>(fit_nv1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-7.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Ljung-Box test
+
+data:  Residuals from ARIMA(1,1,2)
+Q* = 33.903, df = 21, p-value = 0.03712
+
+Model df: 3.   Total lags used: 24</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">checkresiduals</span>(auto_nv)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-13-8.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Ljung-Box test
+
+data:  Residuals from ARIMA(2,2,2)
+Q* = 35.778, df = 20, p-value = 0.01633
+
+Model df: 4.   Total lags used: 24</code></pre>
+</div>
+</div>
+</section>
+<section id="part-9-benchmark-comparison" class="level1">
+<h1>Part 9: Benchmark Comparison</h1>
+<section id="take-benchmark-plot-comparison" class="level3">
+<h3 class="anchored" data-anchor-id="take-benchmark-plot-comparison">Take Benchmark Plot Comparison</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># take</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">length</span>(real_te)</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>fc_take <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Mean =</span> <span class="fu">meanf</span>(real_tr, <span class="at">h =</span> h), <span class="at">Naive =</span> <span class="fu">naive</span>(real_tr, <span class="at">h =</span> h), <span class="st">`</span><span class="at">Seasonal naive</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">snaive</span>(real_tr, <span class="at">h =</span> h), <span class="at">Drift =</span> <span class="fu">rwf</span>(real_tr, <span class="at">drift =</span> <span class="cn">TRUE</span>, <span class="at">h =</span> h), <span class="st">`</span><span class="at">ARIMA model 1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">forecast</span>(fit_take1, <span class="at">h =</span> h), <span class="st">`</span><span class="at">ARIMA model 2</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">forecast</span>(fit_take2, <span class="at">h =</span> h))</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>err_take <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Method =</span> <span class="fu">names</span>(fc_take), <span class="at">MAE =</span> <span class="fu">sapply</span>(fc_take, <span class="cf">function</span>(f) <span class="fu">mean</span>(<span class="fu">abs</span>(real_te <span class="sc">-</span> f<span class="sc">$</span>mean))), <span class="at">MSE =</span> <span class="fu">sapply</span>(fc_take, <span class="cf">function</span>(f) <span class="fu">mean</span>((real_te <span class="sc">-</span> f<span class="sc">$</span>mean)<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(err_take, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"Real take: errors on 2018-2019"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="st">"center"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">1</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>, <span class="at">background =</span> <span class="st">"#FFFF99"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Real take: errors on 2018-2019</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Method</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">MAE</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">Mean</td>
+<td style="text-align: right; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">118.66</td>
+<td style="text-align: right; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">26542.59</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Naive</td>
+<td style="text-align: right;">133.10</td>
+<td style="text-align: right;">28227.81</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Seasonal naive</td>
+<td style="text-align: right;">203.31</td>
+<td style="text-align: right;">63082.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Drift</td>
+<td style="text-align: right;">131.18</td>
+<td style="text-align: right;">27870.37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ARIMA model 1</td>
+<td style="text-align: right;">148.95</td>
+<td style="text-align: right;">36383.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARIMA model 2</td>
+<td style="text-align: right;">150.60</td>
+<td style="text-align: right;">36876.19</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">window</span>(real, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))) <span class="sc">+</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span>Mean, <span class="at">series =</span> <span class="st">"Mean"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span>Naive, <span class="at">series =</span> <span class="st">"Naive"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span><span class="st">`</span><span class="at">Seasonal naive</span><span class="st">`</span>, <span class="at">series =</span> <span class="st">"Seasonal naive"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span>Drift, <span class="at">series =</span> <span class="st">"Drift"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span><span class="st">`</span><span class="at">ARIMA model 1</span><span class="st">`</span>, <span class="at">series =</span> <span class="st">"ARIMA model 1"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_take<span class="sc">$</span><span class="st">`</span><span class="at">ARIMA model 2</span><span class="st">`</span>, <span class="at">series =</span> <span class="st">"ARIMA model 2"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggtitle</span>(<span class="st">"Real take: forecasts vs actual, 2018-2019"</span>) <span class="sc">+</span></span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Year"</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="st">"Dollars per game per day"</span>) <span class="sc">+</span></span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">title =</span> <span class="st">"Method"</span>)) <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="unemployment-benchmark-comparison" class="level3">
+<h3 class="anchored" data-anchor-id="unemployment-benchmark-comparison">Unemployment Benchmark Comparison</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>fc_nv <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Mean =</span> <span class="fu">meanf</span>(nv_tr, <span class="at">h =</span> h),</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">Naive =</span> <span class="fu">naive</span>(nv_tr, <span class="at">h =</span> h),</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">Drift =</span> <span class="fu">rwf</span>(nv_tr, <span class="at">drift =</span> <span class="cn">TRUE</span>, <span class="at">h =</span> h),</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>              <span class="st">`</span><span class="at">ARIMA d=1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">forecast</span>(fit_nv1, <span class="at">h =</span> h),</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>              <span class="st">`</span><span class="at">ARIMA d=2</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">forecast</span>(fit_nv2, <span class="at">h =</span> h))</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a>err_nv <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Method =</span> <span class="fu">names</span>(fc_nv), <span class="at">MAE =</span> <span class="fu">sapply</span>(fc_nv, <span class="cf">function</span>(f) <span class="fu">mean</span>(<span class="fu">abs</span>(nv_te <span class="sc">-</span> f<span class="sc">$</span>mean))), <span class="at">MSE =</span> <span class="fu">sapply</span>(fc_nv, <span class="cf">function</span>(f) <span class="fu">mean</span>((nv_te <span class="sc">-</span> f<span class="sc">$</span>mean)<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>err_nv <span class="ot">&lt;-</span> err_nv[<span class="fu">order</span>(err_nv<span class="sc">$</span>MAE), ]</span>
+<span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-10"><a href="#cb57-10" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(err_nv, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"Unemployment: errors on 2018-2019"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb57-11"><a href="#cb57-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>, <span class="at">position =</span> <span class="st">"center"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb57-12"><a href="#cb57-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">1</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>, <span class="at">background =</span> <span class="st">"#FFFF99"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Unemployment: errors on 2018-2019</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Method</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">MAE</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">ARIMA d=2</td>
+<td style="text-align: right; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">0.137</td>
+<td style="text-align: right; font-weight: bold; background-color: rgba(255, 255, 153, 1) !important;">0.026</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARIMA d=1</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">0.071</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Drift</td>
+<td style="text-align: right;">0.492</td>
+<td style="text-align: right;">0.274</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Naive</td>
+<td style="text-align: right;">0.542</td>
+<td style="text-align: right;">0.335</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mean</td>
+<td style="text-align: right;">2.376</td>
+<td style="text-align: right;">5.686</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">window</span>(nvts, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">1</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">12</span>))) <span class="sc">+</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_nv<span class="sc">$</span>Mean, <span class="at">series =</span> <span class="st">"Mean"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_nv<span class="sc">$</span>Naive, <span class="at">series =</span> <span class="st">"Naive"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_nv<span class="sc">$</span>Drift, <span class="at">series =</span> <span class="st">"Drift"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_nv<span class="sc">$</span><span class="st">`</span><span class="at">ARIMA d=1</span><span class="st">`</span>, <span class="at">series =</span> <span class="st">"ARIMA d=1"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autolayer</span>(fc_nv<span class="sc">$</span><span class="st">`</span><span class="at">ARIMA d=2</span><span class="st">`</span>, <span class="at">series =</span> <span class="st">"ARIMA d=2"</span>, <span class="at">PI =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggtitle</span>(<span class="st">"Unemployment: forecasts vs actual, 2018-2019"</span>) <span class="sc">+</span></span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Year"</span>) <span class="sc">+</span> <span class="fu">ylab</span>(<span class="st">"Percent"</span>) <span class="sc">+</span></span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">title =</span> <span class="st">"Method"</span>)) <span class="sc">+</span> <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="part-10-final-forecast" class="level1">
+<h1>Part 10: Final Forecast</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>real_m <span class="ot">&lt;-</span> real</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">window</span>(real_m, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2020</span>, <span class="dv">3</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2021</span>, <span class="dv">6</span>)) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>nv_m <span class="ot">&lt;-</span> nvts</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="fu">window</span>(nv_m, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2020</span>, <span class="dv">3</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2021</span>, <span class="dv">6</span>)) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Change these to m2 / m2_nv if diagnostics and benchmarks favor them</span></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>b    <span class="ot">&lt;-</span> m1</span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>b_nv <span class="ot">&lt;-</span> m1_nv</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>final_take <span class="ot">&lt;-</span> <span class="fu">Arima</span>(real_m, <span class="at">order =</span> <span class="fu">c</span>(b<span class="sc">$</span>p, b<span class="sc">$</span>d, b<span class="sc">$</span>q), <span class="at">seasonal =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(b<span class="sc">$</span>P, b<span class="sc">$</span>D, b<span class="sc">$</span>Q), <span class="at">period =</span> <span class="dv">12</span>))</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>final_nv   <span class="ot">&lt;-</span> <span class="fu">Arima</span>(nv_m, <span class="at">order =</span> <span class="fu">c</span>(b_nv<span class="sc">$</span>p, b_nv<span class="sc">$</span>d, b_nv<span class="sc">$</span>q), <span class="at">lambda =</span> <span class="dv">0</span>)</span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>f_take <span class="ot">&lt;-</span> <span class="fu">forecast</span>(final_take, <span class="at">h =</span> <span class="dv">24</span>)</span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a>f_nv   <span class="ot">&lt;-</span> <span class="fu">forecast</span>(final_nv, <span class="at">h =</span> <span class="dv">24</span>)</span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(f_take, <span class="at">include =</span> <span class="dv">120</span>) <span class="sc">+</span></span>
+<span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Real take: 24-month forecast"</span>, <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Dollars per game per day"</span>) <span class="sc">+</span></span>
+<span id="cb59-18"><a href="#cb59-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(f_nv, <span class="at">include =</span> <span class="dv">120</span>) <span class="sc">+</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Nevada unemployment: 24-month forecast"</span>, <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Percent"</span>) <span class="sc">+</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="time_series_analysis_files/figure-html/unnamed-chunk-16-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
