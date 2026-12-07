@@ -602,7 +602,7 @@ Overall, more markets experienced a recovery in blackjack take after COVID-19 th
 
 **Research question:** Has actual blackjack hold changed between 2010–2014 and 2021–2025?
 
-We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.
+We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results. Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.
 
 ```{r}
 hold_data <- blackjack_all %>%
