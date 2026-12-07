@@ -210,16 +210,30 @@ real_d <- diff(real, 12)
 acf_pair(real_d, "diff(real, 12)")
 ```
 
-The ACF of the seasonally differenced series is positive for lags 1-6 (0.31 down to 0.11), then near zero, with a negative spike at lag 12 (-0.36). The PACF has spikes at lags 1-3 (0.31, 0.25, 0.18), a negative spike at lag 12 (-0.36) and smaller negative ones at 24 and 36 (-0.17, -0.19). That points to an AR(1-3) term with a seasonal MA(1) for the SARIMA step on the pre-COVID segment.
+The ACF of the seasonally differenced series is positive for lags 1-6 (0.31 down to 0.11), then near zero, with a negative spike at lag 12 (-0.36). The PACF has spikes at lags 1-3 (0.31, 0.25, 0.18), a negative spike at lag 12 (-0.36) and smaller negative ones at 24 and 36 (-0.17, -0.19). That points to a seasonal MA(1) and short-lag AR terms. The slow positive decay over lags 1-6 can come from a mixed ARMA as easily as from a pure AR, so q = 0-2 stays in the search.
 
 **Candidate SARIMA orders for the modeling step** (read from the plots above; to be confirmed with the AIC/BIC grid, `auto.arima()` and `sarima()` diagnostics, Course/ARIMA 2.5.3-2.5.4):
 
 | Fit window | d | D | s | p (PACF lags 1-3) | q | P | Q (ACF spike at 12) | Starting model |
 |---|---|---|---|---|---|---|---|---|
-| Pre-COVID (1995-01 to 2020-02) | 0 | 1 | 12 | 1-3 | 0-1 | 0 | 1 | SARIMA(1-3,0,0)(0,1,1)[12] |
+| Pre-COVID (1995-01 to 2020-02) | 0 | 1 | 12 | 1-3 | 0-2 | 0 | 1 | SARIMA(1-3,0,0-2)(0,1,1)[12] |
 | Full sample, NA kept (1995-01 to 2026-09) | 1 | 1 | 12 | 0-2 | 1 (absorbs the -0.52 lag-1 ACF) | 0 | 1 | SARIMA(p,1,1)(0,1,1)[12] |
 
-AIC and BIC are only comparable between models with the same d and D, so the two rows need separate grids. The pre-COVID window still contains the GFC, so a pre-shock fit for H1 should end in 2007-12; that comparison is left to the modeling notebook.
+AIC and BIC are only comparable between models with the same d and D, so the two rows need separate grids. A course-style grid (p, q 0-3, P, Q 0-2, D = 1, p+d+q+P+D+Q <= 10) on the pre-COVID window picks the models below; the check here refits only the shortlist.
+
+```{r real-shortlist}
+# Shortlist from the full grid (d = 0, D = 1; pre-COVID). Ljung-Box at lag 24 on the residuals.
+y_pre <- pre(real)
+short <- list(c(1, 0, 2), c(2, 0, 1), c(1, 0, 1), c(1, 0, 0), c(3, 0, 0))
+do.call(rbind, lapply(short, function(o) {
+  m <- forecast::Arima(y_pre, order = o, seasonal = c(0, 1, 1))
+  data.frame(model = sprintf("(%d,%d,%d)(0,1,1)[12]", o[1], o[2], o[3]), AIC = round(m$aic, 1),
+             BIC = round(m$bic, 1), LjungBox_p = round(Box.test(residuals(m), 24, "Ljung-Box",
+             fitdf = length(coef(m)))$p.value, 3))
+}))
+```
+
+(1,0,2)(0,1,1)[12] and (2,0,1)(0,1,1)[12] tie (BIC within 0.3) and both pass Ljung-Box. (1,0,1) and the pure-AR models leave residual autocorrelation (Ljung-Box p < 0.05), so the non-seasonal MA terms are needed. The seasonal part, (0,1,1)[12], is the same in every top model. `auto.arima()` with default settings chooses D = 0, because its built-in seasonality test rejects seasonal differencing; the lag 12, 24 and 36 ACF spikes above are why D = 1 is kept. The pre-COVID window still contains the GFC, so a pre-shock fit for H1 should end in 2007-12; that comparison is left to the modeling notebook.
 
 ```{r real-west}
 # Deflator sensitivity: national CPI-U (SA) vs CPI-U West (NSA), both in Dec-2025 prices
@@ -416,8 +430,13 @@ The first difference shows the 2008 deflation dip, the 2020 dip and the 2021-22 
 ## 7. Leaf areas (real win/game/day)
 
 ```{r areas-setup}
+# Noise threshold read from src/blackjack_take/config.py so the R and Python sides cannot drift
+cfg <- readLines(file.path(root, "src/blackjack_take/config.py"))
+min_games <- as.numeric(sub("^MIN_MEDIAN_GAMES[[:space:]]*=[[:space:]]*([0-9]+).*", "\\1",
+                            grep("^MIN_MEDIAN_GAMES", cfg, value = TRUE)))
+stopifnot(length(min_games) == 1, is.finite(min_games))
 med_games <- bj |> filter(area %in% leaf_areas) |> group_by(area) |>
-  summarise(med = median(count, na.rm = TRUE)) |> filter(med >= 20) |> arrange(desc(med))
+  summarise(med = median(count, na.rm = TRUE)) |> filter(med >= min_games) |> arrange(desc(med))
 areas <- med_games$area
 area_ts <- lapply(setNames(areas, areas), function(a) to_ts(bj$real_wpgd[bj$area == a]))
 # Trim only leading/trailing NA (Churchill ends 2025-01); interior NA (COVID, gaps) stay, dates unchanged
@@ -453,12 +472,20 @@ Most PACFs cut off within the first few lags, with extra spikes at lag 12 in the
 area_grid(function(x, ...) ggAcf(diff(x), ...), "diff: ")
 ```
 
-After differencing, the slow decay disappears and the main remaining structure is a negative lag-1 spike, plus seasonal spikes in the Tahoe areas, Laughlin and Wendover. Every differenced area series passes ADF and KPSS in both the pre-COVID and post-COVID segments (13 areas x 2 segments). These are 52 level tests and 52 difference tests with no multiplicity correction, so read them as descriptive.
+After differencing, the slow decay disappears and the main remaining structure is a negative lag-1 spike, plus seasonal spikes in the Tahoe areas, Laughlin and Wendover. Every differenced area series passes ADF and KPSS in both the pre-COVID and post-COVID segments (13 areas x 2 segments). Each form (level, diff) has 26 ADF and 26 KPSS tests, so about 1.3 false rejections per test type are expected at the 5% level even if every null were true. The table below counts the rejections and gives the chance of seeing that many if every null held. Holm or Bonferroni cannot be applied directly, because `tseries` caps ADF and KPSS p-values at 0.01 and 0.1 (the critical-value table ends there), so a count against chance is the usable check. Area series are correlated, so even this check is approximate.
 
 ```{r areas-adf}
-bind_rows(lapply(areas, function(a) rbind(st_both(area_ts[[a]], paste(a, "level")),
-                                         st_both(diff(area_ts[[a]]), paste(a, "diff")))))
+area_tests <- bind_rows(lapply(areas, function(a) rbind(st_both(area_ts[[a]], paste(a, "level")),
+                                                        st_both(diff(area_ts[[a]]), paste(a, "diff")))))
+area_tests
+# Multiplicity check: rejections vs what 5% false positives alone would give
+area_tests |> mutate(form = ifelse(grepl(" diff ", series), "diff", "level")) |> group_by(form) |>
+  summarise(tests = n(), ADF_reject = sum(ADF_p < .05), KPSS_reject = sum(KPSS_p < .05),
+            expected_by_chance = round(.05 * n(), 1),
+            P_ADF_count_if_all_null = signif(pbinom(ADF_reject - 1, n(), .05, lower.tail = FALSE), 2))
 ```
+
+All 26 differenced series reject the ADF unit root and none reject KPSS, far beyond the 1.3 rejections chance alone would give (probability about 1e-34 if every null held). So "every differenced area series is stationary" survives the multiplicity concern. In levels the two tests disagree for many areas (17 ADF and 18 KPSS rejections out of 26), which is the mixed evidence expected from trending series with breaks, not a multiplicity artefact.
 
 ## 8. Annual series (LVCVA visitors, Clark gaming revenue, pit square footage)
 
