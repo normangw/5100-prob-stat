@@ -30,4 +30,4 @@ Most of the nine markets with mapped ownership are "highly concentrated" under t
 Report: Results, next to the H2 test. Slides: H2 slide.
 The four above-median-HHI markets (Sparks, Boulder Strip, North Las Vegas, South Shore Lake Tahoe) do not earn more per table than the less concentrated ones. The Strip, one of the least concentrated markets, earns by far the most. With nine areas, this is descriptive only; size, tourism mix and table limits differ far more across markets than ownership does.
 
-**Not yet built:** fig 8 visitors/unemployment (LVCVA is annual only), fig 9 other table games (no data), figs 10–12 (teammates' saved outputs).
+**Not yet built:** fig 8 visitors/unemployment (LVCVA is annual only), figs 9–11 (teammates' saved outputs). The data is blackjack only, so there is no figure comparing other table games.

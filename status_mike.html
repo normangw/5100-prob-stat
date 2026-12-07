@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Status</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --surface: #ffffff; --text: #1c2622; --muted: #5a6661; --line: #dedbd2;
+    --accent: #b5530f; --done: #1f7a4d; --done-bg: #e3f2ea; --todo: #8a5a00; --todo-bg: #fbf0d9;
+    --block: #a3271f; --block-bg: #fbe4e1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141816; --surface: #1c211f; --text: #e8ebe6; --muted: #a3aca7; --line: #2f3633;
+      --accent: #f0904a; --done: #6fd3a0; --done-bg: #183025; --todo: #f2c46b; --todo-bg: #33291a;
+      --block: #f28b82; --block-bg: #3a1f1c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141816; --surface: #1c211f; --text: #e8ebe6; --muted: #a3aca7; --line: #2f3633;
+    --accent: #f0904a; --done: #6fd3a0; --done-bg: #183025; --todo: #f2c46b; --todo-bg: #33291a;
+    --block: #f28b82; --block-bg: #3a1f1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 Arial, Helvetica, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 17px; margin: 20px 0 6px; }
+  p, li { margin: 6px 0; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .big { font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .card .lbl { color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 15px;
+          border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: none; }
+  .tbl { overflow-x: auto; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+         white-space: nowrap; }
+  .done { color: var(--done); background: var(--done-bg); }
+  .todo { color: var(--todo); background: var(--todo-bg); }
+  .block { color: var(--block); background: var(--block-bg); }
+  .person { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+            padding: 4px 18px 12px; margin: 12px 0; }
+  .note { background: var(--surface); border-left: 4px solid var(--accent); padding: 10px 14px;
+          border-radius: 0 8px 8px 0; margin: 12px 0; }
+  code { font: 14px "Courier New", Courier, monospace; background: var(--line);
+         padding: 1px 5px; border-radius: 4px; }
+  ol li, ul li { padding-left: 2px; }
+  figure.plot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+                padding: 14px; margin: 16px 0; }
+  figure.plot img { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; }
+  figure.plot figcaption { margin-top: 10px; }
+  figure.plot .who { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Dealing the House's Edge: project status</h1>
+<p class="sub">DSAN 5100 Group 6 · updated 1 December 2026 · branch <code>mike/viz-hhi</code></p>
+
+<div class="cards">
+  <div class="card"><div class="big">7 of 11</div><div class="lbl">planned figures built</div></div>
+  <div class="card"><div class="big">H1, H3</div><div class="lbl">p-values exist; H2 not yet run</div></div>
+  <div class="card"><div class="big">75 / 195</div><div class="lbl">ownership records verified</div></div>
+  <div class="card"><div class="big">11%</div><div class="lbl">of Strip pit space with a verified owner</div></div>
+</div>
+
+<h2>Findings so far</h2>
+<ul>
+  <li>The Strip earns more than twice as much per table as any other market: a median of about $2,450 per table per day, against about $1,050 for the next market (December 2025 dollars).</li>
+  <li>Nominal statewide take roughly doubled, from about $870 to $1,780 per table per day. After inflation it barely moved: about $1,700 in 2000 and about $1,780 in 2026.</li>
+  <li>Both shocks cut the take. The median was $1,658 in other months, $1,557 in 2008-09 and $1,286 in March-December 2020. A SARIMA model trained on 2000-2007 overshoots actual 2008-10 take by roughly 20-40%.</li>
+  <li>Most markets are highly concentrated, with HHI above 1,800. The Strip went from about 980 in FY2000 to about 2,160 after the 2005 MGM-Mandalay and Harrah's-Caesars mergers, and is about 1,600 now. These HHI values are provisional because most ownership records are still unverified.</li>
+  <li>More concentrated markets do not earn more per table. The Strip has among the lowest HHI and the highest take, though with 9 areas this is descriptive only.</li>
+</ul>
+
+<h2>Plots and what they show</h2>
+<figure class="plot">
+  <img src="reports/figures/fig01_take_timeline_report.png" alt="Fig 1. Take by market area, 2000-2026" loading="lazy">
+  <figcaption><b>Fig 1. Take by market area, 2000-2026</b> <span class="who">(Mike)</span><br>The Strip earns more than twice as much per table as every other market in every year, and all markets dip in the Great Recession and the COVID closure.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig02_statewide_rolling_report.png" alt="Fig 2. Statewide take, real vs. nominal" loading="lazy">
+  <figcaption><b>Fig 2. Statewide take, real vs. nominal</b> <span class="who">(Mike)</span><br>In nominal dollars the take per table roughly doubled, but after inflation it is about where it was in 2000; the low points are 2010-12 and right after the 2020 closure.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig03_seasonality_heatmap_report.png" alt="Fig 3. Seasonality (year by month)" loading="lazy">
+  <figcaption><b>Fig 3. Seasonality (year by month)</b> <span class="who">(Mike)</span><br>The colour changes far more from year to year than from month to month, so the trend matters much more than the season.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig04_area_distribution_report.png" alt="Fig 4. Take by market area (H3)" loading="lazy">
+  <figcaption><b>Fig 4. Take by market area (H3)</b> <span class="who">(Mike)</span><br>The Strip's range barely overlaps any other market's; the rest sit between about $550 and $1,050 per table per day, and the two Lake Tahoe areas swing the most.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig05_shock_vs_other_report.png" alt="Fig 5. Shock months vs. other months (H1)" loading="lazy">
+  <figcaption><b>Fig 5. Shock months vs. other months (H1)</b> <span class="who">(Mike)</span><br>Median take was $1,658 in normal months, $1,557 in 2008-09 and $1,286 in March-December 2020; the COVID drop is the bigger one but rests on only 8 months.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig06_hhi_timeline_report.png" alt="Fig 6. Ownership concentration (HHI) over time" loading="lazy">
+  <figcaption><b>Fig 6. Ownership concentration (HHI) over time</b> <span class="who">(Mike)</span><br>Most markets are highly concentrated (above 1,800), and the Strip joined them after the 2005 MGM-Mandalay and Harrah's-Caesars mergers; these values are provisional until more ownership records are verified.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="reports/figures/fig07_hhi_vs_take_report.png" alt="Fig 7. Concentration vs. take (H2)" loading="lazy">
+  <figcaption><b>Fig 7. Concentration vs. take (H2)</b> <span class="who">(Mike)</span><br>More concentrated markets do not earn more per table: the Strip has among the lowest HHI and by far the highest take, though 9 areas is too few to test this properly.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="figures/ACF_PACF.png" alt="Autocorrelation after log-differencing" loading="lazy">
+  <figcaption><b>Autocorrelation after log-differencing</b> <span class="who">(Jason)</span><br>A strong negative spike at lag 1 (about -0.5) means a high month tends to be followed by a lower one, and the spike at lag 12 shows a yearly cycle, which is why the model is a seasonal ARIMA.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="figures/forecast_benchmark.png" alt="2008-10 forecast vs. actual" loading="lazy">
+  <figcaption><b>2008-10 forecast vs. actual</b> <span class="who">(Jason)</span><br>A model trained on 2000-2007 expected take to stay near pre-crisis levels, but actual take fell well below it (roughly 20-40%) through 2008-10, and the simple benchmarks missed it too.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="figures/residual_plots.png" alt="Model residual checks" loading="lazy">
+  <figcaption><b>Model residual checks</b> <span class="who">(Jason)</span><br>Most residuals are small, but they still correlate at lag 12 (about -0.43), so the seasonal part of the model needs another pass before we rely on its forecasts.</figcaption>
+</figure>
+<figure class="plot">
+  <img src="figures/forward_forecast.png" alt="Next 12 months forecast" loading="lazy">
+  <figcaption><b>Next 12 months forecast</b> <span class="who">(Jason)</span><br>The forecast stays close to recent levels with no clear trend, and the 95% interval is wide, roughly $1,000 to $2,600 per table per day.</figcaption>
+</figure>
+
+<h2>What's done</h2>
+
+<div class="person">
+<h3>Norman: data</h3>
+<ul>
+  <li>Blackjack loader for NGCB report TL040 (22 areas, Jan 1995-Sep 2026), CPI inflation adjustment, square-footage loader (TL101). <span class="tag done">merged</span></li>
+  <li>Property-to-area mapping and dated parent-company ownership (<code>data/external/</code>). He has sourced and fixed the Caesars, Tropicana LV and Strat records. <span class="tag done">merged</span></li>
+  <li>FRED Nevada unemployment (monthly) and LVCVA visitors (<b>annual only</b>). <span class="tag done">merged</span></li>
+</ul>
+</div>
+
+<div class="person">
+<h3>Zichen: hypothesis tests</h3>
+<ul>
+  <li><code>hypothesis_results.csv</code>: two Welch t-tests (p = 0.00016, p = 3.7 × 10⁻⁷), one-way and Welch ANOVA (both p ≈ 3.2 × 10⁻⁸), and a chi-square test (p = 0.092). <span class="tag todo">partial</span> The file is not committed yet.</li>
+</ul>
+</div>
+
+<div class="person">
+<h3>Jason: time series</h3>
+<ul>
+  <li>10 figures in <code>figures/</code>: raw series, ACF in levels, ACF/PACF of log-differenced take, lag plots, residual diagnostics, 2008-10 forecast vs. benchmarks, and a 12-month forward forecast with a 95% interval. <span class="tag todo">partial</span> Not committed yet.</li>
+</ul>
+</div>
+
+<div class="person">
+<h3>Mike: visualization, HHI and writing</h3>
+<ul>
+  <li>Figures 1-5 (take timeline in Plotly, statewide trend, seasonality, by area, shock vs. other months). <span class="tag done">pushed</span></li>
+  <li>HHI by area and fiscal year, statewide HHI, and the H2 above/below-median split, with unit checks, hand checks and a floor-area sensitivity check (r = 0.92-0.96). <span class="tag todo">done, not pushed</span></li>
+  <li>Figures 6-7 (HHI over time; HHI vs. take). <span class="tag todo">done, not pushed</span></li>
+  <li>Draft figure captions and an HHI methods paragraph. <span class="tag todo">done, not pushed</span></li>
+</ul>
+</div>
+
+<h2>Figures</h2>
+<div class="tbl">
+<table>
+  <tr><th>#</th><th>Figure</th><th>Status</th><th>Waiting on</th></tr>
+  <tr><td>1</td><td>Take by market area, 2000-2026 (Plotly)</td><td><span class="tag done">done</span></td><td></td></tr>
+  <tr><td>2</td><td>Statewide take, 12-month mean, real vs. nominal</td><td><span class="tag done">done</span></td><td></td></tr>
+  <tr><td>3</td><td>Seasonality heatmap</td><td><span class="tag done">done</span></td><td></td></tr>
+  <tr><td>4</td><td>Take by market area (H3)</td><td><span class="tag done">done</span></td><td></td></tr>
+  <tr><td>5</td><td>Shock vs. other months (H1)</td><td><span class="tag done">done</span></td><td></td></tr>
+  <tr><td>6</td><td>HHI over time by area</td><td><span class="tag done">done</span></td><td>Verified ownership, to firm up values</td></tr>
+  <tr><td>7</td><td>HHI vs. take (H2)</td><td><span class="tag done">done</span></td><td>Same</td></tr>
+  <tr><td>8</td><td>Visitors and unemployment vs. take</td><td><span class="tag todo">can start</span></td><td>Data is in; visitors are annual only</td></tr>
+  <tr><td>9</td><td>SARIMA forecast vs. actual, 2008 and 2020</td><td><span class="tag block">blocked</span></td><td>Jason: forecast CSV with intervals</td></tr>
+  <tr><td>10</td><td>Structural breaks on the series</td><td><span class="tag block">blocked</span></td><td>Jason: break dates</td></tr>
+  <tr><td>11</td><td>H1-H3 results summary</td><td><span class="tag block">blocked</span></td><td>Zichen: full results table</td></tr>
+</table>
+</div>
+
+<h2>What's left</h2>
+
+<div class="person">
+<h3>Norman</h3>
+<ol>
+  <li>Source the remaining Strip owners (only 11% of Strip pit space is verified). Start with MGM, Caesars, Wynn, Venetian/Palazzo, Station and Boyd.</li>
+  <li>Check South Shore Lake Tahoe: its HHI is about 9,400 (nearly one owner) in FY2009-2014, which looks too high.</li>
+  <li>Settle the possible Reno double count (Silver Legacy, Eldorado, Circus Circus Reno) and confirm big "independents" (Peppermill, Plaza, El Cortez, Silverton).</li>
+  <li>Save a processed blackjack CSV so everyone reads the same cleaned file.</li>
+  <li>Optional: monthly LVCVA visitors; confirm Churchill's 26 missing months.</li>
+</ol>
+</div>
+
+<div class="person">
+<h3>Zichen</h3>
+<ol>
+  <li>Say what groups "A vs C" and "B vs D" are, and what the chi-square test tests.</li>
+  <li>Add test statistics, effect sizes, confidence intervals and assumption checks to the results (course rigor policy).</li>
+  <li>Run H2 as a permutation test using <code>hhi_area_summary</code> (from <code>notebooks/mike/01_hhi.qmd</code>).</li>
+  <li>State whether a multiple-testing correction is applied across H1-H3.</li>
+  <li>Commit the results and the code that made them.</li>
+</ol>
+</div>
+
+<div class="person">
+<h3>Jason</h3>
+<ol>
+  <li>The decomposition figure is missing: <code>03_classical_decomp.png</code> is a copy of <code>eda_plot.png</code>.</li>
+  <li>Residuals still correlate at lag 12 (about −0.43), so the seasonal part of the model needs revising. Drop the first year of residuals, which are start-up artifacts.</li>
+  <li>Add 95% intervals to the 2008-10 forecast plot, and add the 2020 cutoff forecast.</li>
+  <li>Structural-break test and cross-correlation with unemployment (monthly) and visitors (annual).</li>
+  <li>Save forecasts, break dates and cross-correlations as CSVs, and commit code and figures.</li>
+</ol>
+</div>
+
+<div class="person">
+<h3>Mike</h3>
+<ol>
+  <li>Commit and push today's HHI work (the local merge of main is also unpushed).</li>
+  <li>Build figure 8 now; build figures 9-11 once teammates save their outputs.</li>
+  <li>Slides and the report (10-15 pages: Introduction, Analysis, Results, Conclusions, References, Appendix).</li>
+</ol>
+</div>
+
+<div class="person">
+<h3>Team decisions</h3>
+<ul>
+  <li>Our data covers blackjack only, so the proposal's comparison with craps, roulette and baccarat is dropped. The report should say so.</li>
+  <li>The figures shade the official recession (Dec 2007-Jun 2009), but H1 uses 2008-09. We should pick one window.</li>
+  <li>Jason's figures and the data code are Python. The course is R-based, so the report has to say where we used Python.</li>
+  <li>The shock and HHI comparisons show association, not causation, and the report should say so.</li>
+</ul>
+</div>
+
+<div class="note">HHI outputs are in <code>data/processed/</code>, which git ignores. Teammates get them by rendering <code>notebooks/mike/01_hhi.qmd</code>.</div>
+</main>
+</body>
+</html>

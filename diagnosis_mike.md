@@ -36,7 +36,7 @@ The README provenance table is stale: it still says "blackjack-only: request pen
   - Apr–May 2020: Count = 0 in 20–21 sheets. The loader already turns these into NaN.
   - Mesquite: Apr–May 2020 are absent rather than zero.
   - **Churchill: missing 2003-10 and 2020-05 → 2022-06 (26 months), and ends 2025-01.** Churchill's median is 4 games, so it falls below `MIN_MEDIAN_GAMES` anyway.
-- **Other table games (craps/roulette/baccarat benchmark): not in the repo.** The workbook is blackjack-only.
+- **Scope is blackjack only.** The workbook has no other table games, so the proposal's craps/roulette/baccarat comparison is dropped.
 - **CPI:** `CPIAUCSL.csv` runs 1990-01 to 2026-10, with one blank (Oct 2025, shutdown) that the loader interpolates.
 - **Processed data:** none saved. `data/processed` is empty and gitignored, so every consumer must run `load_blackjack()`, which can't run here (no `uv`).
 
@@ -90,9 +90,8 @@ The README provenance table is stale: it still says "blackjack-only: request pen
 | Share basis | Y (draft branch) | `property_panel.csv` (`pit`) | 100%, FY1995-2025 | Pit sq ft is a proxy for capacity across all pit games, not BJ win | N (document it) |
 | LVCVA visitors | N | — | — | — | **Y** (fig 8) |
 | FRED NVUR | N | — | — | — | **Y** (fig 8) |
-| Other table games | N | — | — | — | **Y** (fig 9) |
-| H1–H3 results (Zichen) | N | — | — | No code or saved output | **Y** (fig 12) |
-| SARIMA fcst, breaks, STL, CCF (Jason) | N | — | — | Only scaffold functions | **Y** (figs 10–11) |
+| H1–H3 results (Zichen) | N | — | — | No code or saved output | **Y** (fig 11) |
+| SARIMA fcst, breaks, STL, CCF (Jason) | N | — | — | Only scaffold functions | **Y** (figs 9–10) |
 | Statewide HHI series (for Jason) | N | — | — | Depends on the ownership blocker | **Y** |
 
 ## 6. Blockers: what I need from each teammate
@@ -110,7 +109,6 @@ The README provenance table is stale: it still says "blackjack-only: request pen
 - "Are Peppermill, Plaza, El Cortez and Silverton really independent? They're in the top 30 by pit sq ft."
 - "Can you write `load_blackjack()` out to `data/processed/blackjack_monthly.csv`? Better still, add a `make_processed.py`, so the R `.qmd` files all read one cleaned file instead of each re-parsing the xlsx."
 - "Please download LVCVA monthly visitor volume (2000–2026) and FRED `NVUR` into `data/raw/`."
-- "Optional: NGCB TL040 for craps (002?), roulette and baccarat by area. The proposal uses them as a benchmark."
 - "Churchill is missing 2020-05..2022-06. Is that true in NGCB, or was it lost in the export?"
 
 **Zichen**
@@ -144,4 +142,4 @@ The README provenance table is stale: it still says "blackjack-only: request pen
 
 - **HHI is blocked.** The mapping, share basis and area link all exist, but only on an unmerged draft branch. Most of the ownership spells there are unverified model knowledge, and three rows are flagged as likely wrong. Building H2 inputs on that would be the fabricated-ownership case the gate rules out. So figures 6–7 and all HHI CSVs are on hold.
 - **Unblocked:** figures 1–5 (win per game per day EDA and storytelling), the captions for those figures, and a draft of the HHI methods paragraph (method only, no numbers).
-- **Blocked:** figures 6–7 (HHI), 8 (LVCVA/NVUR), 9 (other games), 10–11 (Jason) and 12 (Zichen).
+- **Blocked:** figures 6–7 (HHI), 8 (LVCVA/NVUR), 9–10 (Jason) and 11 (Zichen).

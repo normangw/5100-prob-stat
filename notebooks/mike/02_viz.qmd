@@ -10,7 +10,8 @@ execute:
 ---
 
 Figures 1-5 from the plan in `diagnosis_mike.md`. HHI (fig 6-7), visitors/unemployment (8),
-other games (9) and teammates' results (10-12) are blocked; see the diagnosis.
+teammates' results (9-11) are not built yet. The data is blackjack only, so there is no
+other-games comparison.
 
 Figures are saved to `reports/figures/` as `<name>_report.png` (6.5" wide) and `<name>_slide.png` (16:9),
 both 300 dpi. Fig 1 is Plotly (`.html`); its PNG is the identical ggplot before conversion.
