@@ -9,3 +9,9 @@ __pycache__/
 data/interim/*
 data/processed/*
 !data/*/.gitkeep
+# Committed processed tables (rebuild: uv run python -m blackjack_take.data.processed)
+!data/processed/blackjack_monthly.csv
+!data/processed/fred_monthly.csv
+!data/processed/sqft_property_fy.csv
+!data/processed/sqft_statewide_fy.csv
+!data/processed/README.md
