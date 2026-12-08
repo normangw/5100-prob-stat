@@ -1,0 +1,534 @@
+---
+title: "Dealing the House's Edge: Hypothesis Tests"
+subtitle: "Economic shocks, recovery, ownership and hold in Nevada blackjack"
+author: "DSAN 5100 Group 6: Mike Kwon, Jason Wang, Norman Wang, Zichen Tian"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: show
+    html-math-method: mathml
+execute:
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dpi: 300
+    fig.width: 10
+    fig.height: 5.625
+---
+
+## Where this fits in the story
+
+The project asks how the casino's take from blackjack in Nevada has changed since 2000, and whether economic shocks and ownership concentration help explain the changes. "Take" is the real win per table per day, so a casino that opens or closes tables does not move the number by itself.
+
+The tests follow the order of the presentation:
+
+| Chapter | Question | Test | Assumption check, and the backup if it fails |
+|---|---|---|---|
+| II. The shocks | Did take change after 2008 and after COVID? | H1: paired t-test | Shapiro-Wilk on the paired differences; Wilcoxon signed-rank |
+| II. The shocks | Did most markets get back to their old level? | H3: chi-square goodness of fit | Expected counts of at least 5; exact binomial test |
+| III. The house | Do markets with fewer owners earn more per table? | H2: one-way ANOVA, plus a permutation test | Shapiro-Wilk on residuals and Fligner-Killeen for equal variance; Kruskal-Wallis |
+| IV. The rules | Does the house keep a bigger share of each dollar now? | H4: bootstrap confidence interval | None needed for the bootstrap; t interval as a comparison |
+
+The time series analysis (Chapter V) is in `notebooks/time_series_analysis.qmd`.
+
+## About the data
+
+All numbers come from the project's processed tables, the same files the EDA and the time series notebooks read, so the three analyses agree with each other.
+
+- `data/processed/blackjack_monthly.csv`: monthly blackjack tables, drop and win for every NGCB area, 1995 to September 2026. Its column `real_win_per_game_per_day` is win divided by tables and by calendar days, in December 2025 dollars (national CPI-U).
+- March to June 2020 are NA in that column (the closure plus the partial months around it). Project rule: they are never filled in, so they drop out of every average below.
+- `data/external/property_panel.csv`: each casino's pit square footage and parent company by fiscal year, used for HHI.
+
+**Which markets.** NGCB reports some areas inside others (Clark County contains the Strip, for example). We keep only the non-overlapping "leaf" areas, then drop the ones whose median month has fewer than 20 tables (Churchill, Balance of Washoe County, Nye and Carson City). Their take jumps around too much to compare. That leaves 13 markets, each counted once.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(ggrepel)
+
+root <- if (dir.exists("../data")) ".." else "."
+source(file.path("../R/slide_theme.R"))
+set.seed(5100)
+
+bj <- read.csv(file.path("../../data/processed/blackjack_monthly.csv")) |>
+  mutate(month = as.Date(month),
+         is_leaf = as.logical(is_leaf),
+         covid_na = as.logical(covid_na),
+         year = as.integer(format(month, "%Y")),
+         mon = as.integer(format(month, "%m")),
+         take = real_win_per_game_per_day)
+
+# 13 markets: leaf areas with a median of at least 20 tables a month (config.MIN_MEDIAN_GAMES)
+market_size <- bj |>
+  filter(is_leaf) |>
+  group_by(area) |>
+  summarise(median_tables = median(count, na.rm = TRUE), .groups = "drop")
+markets <- market_size$area[market_size$median_tables >= 20]
+stopifnot(length(markets) == 13)
+market_size |> arrange(median_tables)
+
+monthly <- bj |> filter(area %in% markets)
+```
+
+### Crisis windows
+
+Each crisis gets a before, a during and an after window of similar length. For COVID we use July to December only, in every year, so the closure months and the slow first half of 2020 do not decide the result, and every window covers the same season.
+
+| Phase | 2008 financial crisis (all months) | COVID-19 (July to December only) |
+|---|---|---|
+| Before | 2005 to 2007 | 2017 to 2019 |
+| During | 2008 to 2009 | 2020 to 2021 |
+| After | 2010 to 2012 | 2022 to 2024 |
+
+```{r}
+#| label: crisis-windows
+crisis <- monthly |>
+  filter(year %in% 2005:2012 | (year %in% 2017:2024 & mon >= 7)) |>
+  mutate(episode = ifelse(year <= 2012, "GFC", "COVID"),
+         phase = case_when(year %in% c(2005:2007, 2017:2019) ~ "pre",
+                           year %in% c(2008:2009, 2020:2021) ~ "during",
+                           year %in% c(2010:2012, 2022:2024) ~ "post"))
+
+# One row per market and crisis: average take in each phase (equal weight for every market)
+market_data <- crisis |>
+  group_by(episode, area, phase) |>
+  summarise(take = mean(take, na.rm = TRUE), tables = mean(count, na.rm = TRUE),
+            months = sum(!is.na(take)), .groups = "drop") |>
+  pivot_wider(names_from = phase, values_from = c(take, tables, months)) |>
+  rename(pre = take_pre, during = take_during, post = take_post) |>
+  mutate(change = post - pre,
+         net_pct = 100 * (post / pre - 1),
+         tables_pct = 100 * (tables_post / tables_pre - 1)) |>
+  arrange(episode, area)
+
+gfc   <- filter(market_data, episode == "GFC")
+covid <- filter(market_data, episode == "COVID")
+
+market_data |>
+  select(episode, area, pre, during, post, change, net_pct, tables_pct) |>
+  mutate(across(where(is.numeric), \(x) round(x, 1)))
+```
+
+## H1. Did take change after each crisis? (paired t-test)
+
+Each market is measured before and after the same crisis, so the two samples are paired. The paired t-test works on the 13 differences (after minus before).
+
+- H0: the mean difference in take, after minus before, is 0.
+- H1: the mean difference is not 0.
+
+**Assumption check.** The paired t-test assumes the differences are roughly normal. With 13 markets we check this with Shapiro-Wilk and a Q-Q plot. If normality fails, the Wilcoxon signed-rank test is the nonparametric alternative. We run it either way as a check.
+
+```{r}
+#| label: h1-assumptions
+sw_gfc   <- shapiro.test(gfc$change)
+sw_covid <- shapiro.test(covid$change)
+sw_gfc
+sw_covid
+
+qq_data <- bind_rows(gfc, covid) |>
+  mutate(episode = factor(episode, c("GFC", "COVID"),
+                          c("2008 financial crisis", "COVID-19")))
+ggplot(qq_data, aes(sample = change, colour = episode)) +
+  geom_qq_line(colour = col_gray, linewidth = 0.9) +
+  geom_qq(size = 3.2) +
+  facet_wrap(~episode, scales = "free_y") +
+  scale_colour_manual(values = c(col_blue, col_orange), guide = "none") +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "Normal Q-Q plots of the paired differences",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_gfc$p.value), " (2008) and ",
+                         fmt_p(sw_covid$p.value), " (COVID)."),
+       x = "Theoretical quantile", y = "After minus before")
+```
+
+```{r}
+#| label: h1-tests
+t_gfc   <- t.test(gfc$post, gfc$pre, paired = TRUE)
+t_covid <- t.test(covid$post, covid$pre, paired = TRUE)
+w_gfc   <- wilcox.test(gfc$post, gfc$pre, paired = TRUE, exact = TRUE)
+w_covid <- wilcox.test(covid$post, covid$pre, paired = TRUE, exact = TRUE)
+t_gfc
+t_covid
+w_gfc
+w_covid
+
+# Tables: did the number of tables also change? (context for the COVID result)
+market_data |> group_by(episode) |>
+  summarise(mean_change = mean(change), tables_change_pct = mean(tables_pct))
+```
+
+```{r}
+#| label: h1-plot
+h1_plot_data <- market_data |>
+  mutate(episode = factor(episode, c("GFC", "COVID"), c("2008 financial crisis", "COVID-19")))
+market_order <- h1_plot_data |> filter(episode == "2008 financial crisis") |>
+  arrange(change) |> pull(area)
+h1_plot_data$area <- factor(h1_plot_data$area, levels = market_order)
+h1_means <- h1_plot_data |> group_by(episode) |>
+  summarise(change = mean(change), .groups = "drop") |>
+  mutate(label = paste0("Mean ", dollar(round(change), style_negative = "minus")))
+
+p_h1 <- ggplot(h1_plot_data, aes(x = change, y = area, colour = episode)) +
+  geom_vline(xintercept = 0, colour = "grey50", linewidth = 0.6) +
+  geom_vline(data = h1_means, aes(xintercept = change, colour = episode),
+             linetype = "dashed", linewidth = 0.7) +
+  geom_segment(aes(x = 0, xend = change, yend = area), linewidth = 1.2) +
+  geom_point(size = 3.6) +
+  geom_label(data = h1_means, aes(x = change, y = Inf, label = label),
+             vjust = 1, size = 4.4, family = "Arial", fill = "white",
+             label.size = 0, fontface = "bold", show.legend = FALSE) +
+  facet_wrap(~episode) +
+  scale_colour_manual(values = c(col_blue, col_orange), guide = "none") +
+  scale_x_continuous(breaks = seq(-600, 300, 300),
+                     labels = label_dollar(style_negative = "minus")) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.4))) +
+  labs(title = "Take after each crisis compared with before it",
+       subtitle = paste0("Real daily win per table, after minus before, by market.\n",
+                         "Paired t-test p = ", fmt_p(t_gfc$p.value), " (2008) and ",
+                         fmt_p(t_covid$p.value), " (COVID)."),
+       x = "Change in real daily win per table", y = NULL, caption = src_ngcb) +
+  theme(panel.grid.major.y = element_blank(), panel.spacing = unit(2, "lines"))
+save_slide(p_h1, "h1_market_change")
+```
+
+```{r}
+#| label: h1-phase-plot
+phase_means <- market_data |>
+  group_by(episode) |>
+  summarise(across(c(pre, during, post), mean), .groups = "drop") |>
+  pivot_longer(c(pre, during, post), names_to = "phase", values_to = "take") |>
+  mutate(phase = factor(phase, c("pre", "during", "post"), c("Before", "During", "After")),
+         episode = factor(episode, c("GFC", "COVID"), c("2008 financial crisis", "COVID-19")))
+
+p_phase <- ggplot(phase_means, aes(phase, take, colour = episode, group = episode)) +
+  geom_line(linewidth = 1.4) +
+  geom_point(size = 4.5, colour = "white") +
+  geom_point(size = 3.2) +
+  geom_text(aes(label = dollar(round(take))), vjust = -1.1, size = 5, family = "Arial",
+            fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = c(col_blue, col_orange)) +
+  scale_y_continuous(labels = label_dollar(), expand = expansion(mult = c(0.08, 0.15))) +
+  scale_x_discrete(expand = expansion(add = 0.35)) +
+  labs(title = "Average take before, during and after each crisis",
+       subtitle = "Mean of 13 markets, each weighted equally. COVID windows use July to December only.",
+       x = NULL, y = "Real daily win per table", caption = src_ngcb) +
+  theme(panel.grid.major.x = element_blank())
+save_slide(p_phase, "h1_phase_means")
+```
+
+### Results
+
+```{r}
+#| label: h1-results
+h1_tab <- data.frame(
+  Crisis = c("2008 financial crisis", "COVID-19"),
+  `Mean change ($)` = c(mean(gfc$change), mean(covid$change)),
+  `95% CI` = c(sprintf("%.0f to %.0f", t_gfc$conf.int[1], t_gfc$conf.int[2]),
+               sprintf("%.0f to %.0f", t_covid$conf.int[1], t_covid$conf.int[2])),
+  `Shapiro p` = c(sw_gfc$p.value, sw_covid$p.value),
+  `Paired t p` = c(t_gfc$p.value, t_covid$p.value),
+  `Wilcoxon p` = c(w_gfc$p.value, w_covid$p.value),
+  `Tables change (%)` = c(mean(gfc$tables_pct), mean(covid$tables_pct)),
+  check.names = FALSE)
+knitr::kable(h1_tab, digits = c(0, 1, 0, 3, 5, 5, 1))
+```
+
+`r sprintf("After 2008, take fell in every market, by %s a table per day on average (paired t p = %s; Wilcoxon p = %s). After COVID it rose by %s on average (paired t p = %s; Wilcoxon p = %s).", dollar(round(abs(mean(gfc$change)))), fmt_p(t_gfc$p.value), fmt_p(w_gfc$p.value), dollar(round(mean(covid$change))), fmt_p(t_covid$p.value), fmt_p(w_covid$p.value))` Both crises changed take, in opposite directions. The COVID rise comes with `r sprintf("%.0f%%", abs(mean(covid$tables_pct)))` fewer tables, so part of it is the same play spread over fewer tables rather than more money won.
+
+## H3. Did most markets get back to their old level? (chi-square)
+
+H1 looks at the average change. H3 counts markets: after each crisis, how many of the 13 were back at or above their pre-crisis take? If a crisis had no lasting effect, each market would be as likely to end up above as below, a 50/50 split.
+
+- H0: the share of markets that recovered is 0.5.
+- H1: the share is not 0.5.
+
+**Assumption check.** The chi-square approximation needs expected counts of at least 5 in each cell. Here each is 13 × 0.5 = 6.5, so the test is valid, but only just. With so few markets we also run the exact binomial test, which needs no approximation.
+
+```{r}
+#| label: h3-tests
+recovery_counts <- function(d) c(Recovered = sum(d$post >= d$pre), `Not recovered` = sum(d$post < d$pre))
+counts_gfc   <- recovery_counts(gfc)
+counts_covid <- recovery_counts(covid)
+
+chi_gfc   <- chisq.test(counts_gfc, p = c(0.5, 0.5))
+chi_covid <- chisq.test(counts_covid, p = c(0.5, 0.5))
+chi_gfc$expected                       # 6.5 and 6.5: the rule of 5 holds
+chi_gfc
+chi_covid
+
+bin_gfc   <- binom.test(counts_gfc[["Recovered"]], 13, p = 0.5)
+bin_covid <- binom.test(counts_covid[["Recovered"]], 13, p = 0.5)
+bin_gfc
+bin_covid
+```
+
+```{r}
+#| label: h3-plot
+h3_counts <- data.frame(
+  episode = factor(rep(c("2008 financial crisis", "COVID-19"), each = 2),
+                   c("2008 financial crisis", "COVID-19")),
+  outcome = factor(rep(c("Back to pre-crisis level", "Still below"), 2),
+                   c("Back to pre-crisis level", "Still below")),
+  markets = c(counts_gfc, counts_covid))
+
+p_h3 <- ggplot(h3_counts, aes(episode, markets, fill = outcome)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.68) +
+  geom_text(aes(label = markets), position = position_dodge(width = 0.75), vjust = -0.5,
+            size = 6.5, family = "Arial", fontface = "bold", colour = col_ink) +
+  geom_hline(yintercept = 6.5, linetype = "dashed", colour = "grey45") +
+  annotate("text", x = 2.45, y = 6.5, label = "Half of 13", vjust = -0.6, hjust = 1,
+           size = 4.4, family = "Arial", colour = "grey35") +
+  scale_fill_manual(values = c(col_blue, col_gray)) +
+  scale_y_continuous(limits = c(0, 15), breaks = seq(0, 13, 2), expand = expansion(mult = 0)) +
+  labs(title = "How many of the 13 markets recovered",
+       subtitle = paste0("Against a 50/50 split. 2008: chi-square p = ", fmt_p(chi_gfc$p.value),
+                         ". COVID: chi-square p = ", fmt_p(chi_covid$p.value),
+                         ", exact binomial p = ", fmt_p(bin_covid$p.value), "."),
+       x = NULL, y = "Number of markets", caption = src_ngcb) +
+  theme(panel.grid.major.x = element_blank())
+save_slide(p_h3, "h3_recovery_counts")
+```
+
+### Results
+
+`r sprintf("After 2008, %d of 13 markets recovered (chi-square p = %s, exact binomial p = %s), so we reject H0: no market got back to its pre-2008 level by 2012. After COVID, %d of 13 recovered. The chi-square p is %s and the exact binomial p is %s, so we fail to reject H0 at the 5%% level.", counts_gfc[["Recovered"]], fmt_p(chi_gfc$p.value), fmt_p(bin_gfc$p.value), counts_covid[["Recovered"]], fmt_p(chi_covid$p.value), fmt_p(bin_covid$p.value))` Ten of 13 is a clear majority, but with only 13 markets the test cannot rule out a coin flip. The exact test is the one to trust here because the expected counts sit just above the rule of 5.
+
+## H2. Do markets with fewer owners earn more per table? (ANOVA)
+
+Market concentration is measured with the Herfindahl-Hirschman Index (HHI): the sum of squared market shares, from 0 (many small owners) to 10,000 (one owner). Each casino's share is its pit square footage, grouped by parent company. HHI is computed for each market and fiscal year (July to June), then averaged over FY2000 to FY2025, as is take. Averaging gives one value per market, so the 26 yearly values of the same market are not treated as 26 independent observations.
+
+The 13 markets are split into thirds by average HHI (low, medium, high).
+
+- H0: mean take is the same in the low, medium and high HHI groups.
+- H1: at least one group mean is different.
+
+The proposal's version of this question (do above-median HHI markets earn more?) is tested with a permutation test after the ANOVA.
+
+```{r}
+#| label: h2-data
+property <- read.csv(file.path("../../data/external/property_panel.csv"))
+
+hhi_yearly <- property |>
+  filter(fy %in% 2000:2025, area %in% markets, pit > 0) |>
+  group_by(fy, area, parent_company) |>
+  summarise(pit = sum(pit), .groups = "drop") |>
+  group_by(fy, area) |>
+  summarise(hhi = 10000 * sum((pit / sum(pit))^2), .groups = "drop")
+
+take_yearly <- monthly |>
+  mutate(fy = year + (mon >= 7)) |>
+  filter(fy %in% 2000:2025, !is.na(take)) |>
+  group_by(fy, area) |>
+  summarise(real_take = mean(take), months = n(), .groups = "drop")
+
+hhi_market <- inner_join(hhi_yearly, take_yearly, by = c("fy", "area")) |>
+  group_by(area) |>
+  summarise(hhi = mean(hhi), real_take = mean(real_take), years = n(), .groups = "drop") |>
+  mutate(hhi_group = cut(hhi, quantile(hhi, c(0, 1/3, 2/3, 1)), include.lowest = TRUE,
+                         labels = c("Low", "Medium", "High")))
+hhi_market |> arrange(hhi) |> mutate(across(c(hhi, real_take), round))
+```
+
+```{r}
+#| label: h2-anova
+anova_hhi <- aov(real_take ~ hhi_group, data = hhi_market)
+summary(anova_hhi)
+ss <- summary(anova_hhi)[[1]][["Sum Sq"]]
+eta_sq <- ss[1] / sum(ss)        # share of the variation explained by the HHI group
+eta_sq
+
+hhi_market |> group_by(hhi_group) |>
+  summarise(markets = n(), mean_hhi = mean(hhi), mean_take = mean(real_take), sd_take = sd(real_take))
+```
+
+**Assumption checks.** ANOVA assumes normal residuals and equal variances. Shapiro-Wilk tests the first, Fligner-Killeen the second (it is robust to non-normal data, unlike Bartlett's test).
+
+```{r}
+#| label: h2-assumptions
+sw_hhi <- shapiro.test(residuals(anova_hhi))
+fk_hhi <- fligner.test(real_take ~ hhi_group, data = hhi_market)
+sw_hhi
+fk_hhi
+
+ggplot(data.frame(resid = residuals(anova_hhi)), aes(sample = resid)) +
+  geom_qq_line(colour = col_gray, linewidth = 1) +
+  geom_qq(size = 3.6, colour = col_blue) +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "Normal Q-Q plot of ANOVA residuals",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_hhi$p.value),
+                         ". The point at the top right is the Las Vegas Strip."),
+       x = "Theoretical quantile", y = "Residual")
+```
+
+Normality fails, driven by the Strip, so we use the Kruskal-Wallis test, which compares ranks instead of means. As a second check we rerun the ANOVA without the Strip.
+
+```{r}
+#| label: h2-robust
+kw_hhi <- kruskal.test(real_take ~ hhi_group, data = hhi_market)
+kw_hhi
+anova_no_strip <- aov(real_take ~ hhi_group, data = filter(hhi_market, area != "Las Vegas Strip"))
+summary(anova_no_strip)
+```
+
+**Permutation test (proposal H2).** Are above-median HHI markets higher? The statistic is the difference in mean take, above-median minus the rest. If HHI does not matter, the group labels are exchangeable, so we shuffle them 10,000 times and see how often a shuffled difference is at least as large as the real one.
+
+```{r}
+#| label: h2-permutation
+above <- hhi_market$hhi > median(hhi_market$hhi)
+obs_diff <- mean(hhi_market$real_take[above]) - mean(hhi_market$real_take[!above])
+perm_diff <- replicate(10000, {
+  s <- sample(above)
+  mean(hhi_market$real_take[s]) - mean(hhi_market$real_take[!s])
+})
+perm_p <- mean(perm_diff >= obs_diff)      # one-sided, as in the proposal
+c(observed_difference = obs_diff, permutation_p = perm_p)
+```
+
+```{r}
+#| label: h2-plot
+hhi_group_means <- hhi_market |> group_by(hhi_group) |>
+  summarise(real_take = mean(real_take), .groups = "drop") |>
+  mutate(label = paste0("Group mean ", dollar(round(real_take))),
+         hhi_group = factor(paste(hhi_group, "HHI"), c("Low HHI", "Medium HHI", "High HHI")))
+h2_plot_data <- hhi_market |>
+  mutate(area = reorder(area, real_take),
+         hhi_group = factor(paste(hhi_group, "HHI"), c("Low HHI", "Medium HHI", "High HHI")))
+
+p_h2 <- ggplot(h2_plot_data, aes(real_take, area)) +
+  geom_vline(data = hhi_group_means, aes(xintercept = real_take),
+             colour = col_orange, linetype = "dashed", linewidth = 0.8) +
+  geom_text(data = hhi_group_means, aes(x = real_take, y = Inf, label = label),
+            inherit.aes = FALSE, hjust = -0.05, vjust = 1.3, size = 4.2,
+            family = "Arial", fontface = "bold", colour = col_orange) +
+  geom_segment(aes(x = 0, xend = real_take, yend = area), colour = col_blue, linewidth = 1.1) +
+  geom_point(size = 3.6, colour = col_blue) +
+  facet_grid(hhi_group ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_x_continuous(labels = label_dollar(), expand = expansion(mult = c(0, 0.05))) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.2))) +
+  labs(title = "Take by ownership concentration (HHI)",
+       subtitle = paste0("Each market averaged over FY2000 to FY2025. ANOVA p = ",
+                         fmt_p(summary(anova_hhi)[[1]][1, "Pr(>F)"]),
+                         ", Kruskal-Wallis p = ", fmt_p(kw_hhi$p.value), "."),
+       x = "Real daily win per table", y = NULL,
+       caption = paste(src_ngcb, "HHI from pit square footage by parent company.")) +
+  theme(panel.grid.major.y = element_blank(), strip.placement = "outside",
+        strip.text.y.left = element_text(angle = 0, face = "bold", hjust = 1),
+        panel.spacing = unit(0.8, "lines"))
+save_slide(p_h2, "h2_hhi_groups")
+```
+
+### Results
+
+`r sprintf("Average take was %s, %s and %s in the low, medium and high HHI groups. The ANOVA p is %s (eta squared %.2f), Kruskal-Wallis p is %s, the ANOVA without the Strip gives p = %s, and the one-sided permutation test gives p = %s. Every version fails to reject H0.", dollar(round(hhi_group_means$real_take[1])), dollar(round(hhi_group_means$real_take[2])), dollar(round(hhi_group_means$real_take[3])), fmt_p(summary(anova_hhi)[[1]][1, 'Pr(>F)']), eta_sq, fmt_p(kw_hhi$p.value), fmt_p(summary(anova_no_strip)[[1]][1, 'Pr(>F)']), fmt_p(perm_p))` The proposal expected concentrated markets to earn more. The data point the other way if anything: the low HHI group is highest, because it holds the Strip and Reno. Which market a table sits in matters more than how many companies own the casinos there. Two cautions: 13 markets give the tests little power, and pit square footage includes other table games, so it is a proxy for blackjack market share.
+
+## H4. Does the house keep a bigger share now? (bootstrap)
+
+Take per table can move because of how much people bet. Hold, win divided by drop, is the share of the money players bring to the table that the casino keeps. We compare each market's hold in 2010 to 2014 with 2021 to 2025, giving 13 paired changes.
+
+- H0: the mean change in hold is 0.
+- H1: the mean change is not 0.
+
+The bootstrap resamples the 13 changes with replacement 10,000 times and takes the middle 95% of the resampled means as the confidence interval. It needs no normality assumption. If the interval excludes 0 we reject H0. We show the usual t interval beside it as a comparison.
+
+```{r}
+#| label: h4-bootstrap
+hold_by_period <- function(early_years) {
+  monthly |>
+    filter(year %in% c(early_years, 2021:2025), !is.na(win), !is.na(drop)) |>
+    mutate(period = ifelse(year %in% early_years, "early", "recent")) |>
+    group_by(area, period) |>
+    summarise(hold = 100 * sum(win) / sum(drop), .groups = "drop") |>
+    pivot_wider(names_from = period, values_from = hold, names_prefix = "hold_") |>
+    mutate(change = hold_recent - hold_early)
+}
+boot_ci <- function(x, B = 10000) {
+  means <- replicate(B, mean(sample(x, replace = TRUE)))
+  list(means = means, ci = quantile(means, c(0.025, 0.975)))
+}
+
+hold_data <- hold_by_period(2010:2014)
+hold_boot <- boot_ci(hold_data$change)
+colMeans(hold_data[c("hold_early", "hold_recent", "change")])
+hold_boot$ci
+
+shapiro.test(hold_data$change)               # only for the t interval comparison
+t.test(hold_data$change)$conf.int
+
+# Sensitivity: start from 2015 to 2019 instead
+hold_data_2015 <- hold_by_period(2015:2019)
+hold_boot_2015 <- boot_ci(hold_data_2015$change)
+mean(hold_data_2015$change)
+hold_boot_2015$ci
+```
+
+```{r}
+#| label: h4-plot
+p_h4 <- ggplot(data.frame(change = hold_boot$means), aes(change)) +
+  annotate("rect", xmin = hold_boot$ci[1], xmax = hold_boot$ci[2], ymin = -Inf, ymax = Inf,
+           fill = col_blue, alpha = 0.10) +
+  geom_histogram(bins = 45, fill = col_blue, colour = "white", linewidth = 0.3) +
+  geom_vline(xintercept = hold_boot$ci, colour = col_blue, linetype = "dashed", linewidth = 0.8) +
+  geom_vline(xintercept = 0, colour = col_ink, linewidth = 0.8) +
+  annotate("label", x = mean(hold_data$change), y = Inf, vjust = 1.3, size = 5,
+           family = "Arial", label.size = 0, fill = "white", fontface = "bold", colour = col_ink,
+           label = sprintf("95%% CI: %.2f to %.2f points", hold_boot$ci[1], hold_boot$ci[2])) +
+  annotate("text", x = 0, y = Inf, label = "No change", angle = 90, vjust = -0.6, hjust = 1.1,
+           size = 4.4, family = "Arial", colour = "grey30") +
+  scale_x_continuous(labels = function(x) paste0(ifelse(x > 0, "+", ""), x),
+                     expand = expansion(mult = c(0.12, 0.05))) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Bootstrap distribution of the average change in hold",
+       subtitle = sprintf("Hold rose from %.2f%% (2010 to 2014) to %.2f%% (2021 to 2025). 10,000 resamples of 13 markets.",
+                          mean(hold_data$hold_early), mean(hold_data$hold_recent)),
+       x = "Change in blackjack hold, percentage points", y = "Resamples",
+       caption = "Source: Nevada Gaming Control Board. Hold = win / drop.") +
+  theme(panel.grid.major.x = element_blank())
+save_slide(p_h4, "h4_bootstrap_hold")
+```
+
+### Results
+
+`r sprintf("Average hold rose from %.2f%% to %.2f%%, a change of %+.2f points (bootstrap 95%% CI %.2f to %.2f; t interval %.2f to %.2f). The interval excludes 0, so we reject H0. Measured from 2015 to 2019 instead, the rise is smaller, %+.2f points (CI %.2f to %.2f), but still above 0.", mean(hold_data$hold_early), mean(hold_data$hold_recent), mean(hold_data$change), hold_boot$ci[1], hold_boot$ci[2], t.test(hold_data$change)$conf.int[1], t.test(hold_data$change)$conf.int[2], mean(hold_data_2015$change), hold_boot_2015$ci[1], hold_boot_2015$ci[2])` Casinos keep more of each dollar than they did a decade ago. Part of that rise happened before 2015. Our data cannot say why. Rule changes such as 6:5 blackjack payouts are one possible cause, but NGCB does not report which tables use them.
+
+## Summary
+
+```{r}
+#| label: summary
+summary_tab <- data.frame(
+  Hypothesis = c("H1 (2008)", "H1 (COVID)", "H3 (2008)", "H3 (COVID)", "H2", "H4"),
+  Test = c("Paired t-test", "Paired t-test", "Chi-square", "Chi-square", "One-way ANOVA", "Bootstrap CI"),
+  Estimate = c(sprintf("%+.0f $/table/day", mean(gfc$change)),
+               sprintf("%+.0f $/table/day", mean(covid$change)),
+               sprintf("%d of 13 recovered", counts_gfc[["Recovered"]]),
+               sprintf("%d of 13 recovered", counts_covid[["Recovered"]]),
+               sprintf("eta squared %.2f", eta_sq),
+               sprintf("%+.2f points (CI %.2f to %.2f)", mean(hold_data$change), hold_boot$ci[1], hold_boot$ci[2])),
+  p = c(t_gfc$p.value, t_covid$p.value, chi_gfc$p.value, chi_covid$p.value,
+        summary(anova_hhi)[[1]][1, "Pr(>F)"], NA),
+  `Assumption check` = c(sprintf("Shapiro p = %s", fmt_p(sw_gfc$p.value)),
+                         sprintf("Shapiro p = %s", fmt_p(sw_covid$p.value)),
+                         "Expected 6.5 per cell", "Expected 6.5 per cell",
+                         sprintf("Shapiro p = %s, Fligner p = %s", fmt_p(sw_hhi$p.value), fmt_p(fk_hhi$p.value)),
+                         "Not needed"),
+  `Nonparametric check` = c(sprintf("Wilcoxon p = %s", fmt_p(w_gfc$p.value)),
+                            sprintf("Wilcoxon p = %s", fmt_p(w_covid$p.value)),
+                            sprintf("Exact binomial p = %s", fmt_p(bin_gfc$p.value)),
+                            sprintf("Exact binomial p = %s", fmt_p(bin_covid$p.value)),
+                            sprintf("Kruskal-Wallis p = %s; permutation p = %s", fmt_p(kw_hhi$p.value), fmt_p(perm_p)),
+                            "Bootstrap is nonparametric"),
+  check.names = FALSE)
+summary_tab$Decision <- c(ifelse(summary_tab$p[1:4] < 0.05, "Reject H0", "Fail to reject H0"),
+                          ifelse(kw_hhi$p.value < 0.05, "Reject H0", "Fail to reject H0"),
+                          ifelse(hold_boot$ci[1] > 0 | hold_boot$ci[2] < 0, "Reject H0", "Fail to reject H0"))
+# H3 COVID: the decision follows the exact test because the expected counts are only 6.5
+summary_tab$Decision[4] <- ifelse(bin_covid$p.value < 0.05, "Reject H0", "Fail to reject H0")
+knitr::kable(summary_tab, digits = 4)
+```
+
+Read together: the 2008 crisis cut take in every market and none had recovered by 2012, while COVID left take per table higher, partly because Nevada now runs fewer tables. Ownership concentration does not explain the differences between markets, but location does. And whatever the market, the house keeps a larger share of each dollar than it did ten years ago.
+
+These are tests on 13 markets that all face the same statewide economy, so they describe associations, not causes. We did not adjust for multiple testing. The 2008 results would survive a Bonferroni correction over six tests (0.05 / 6 = 0.0083); the COVID t-test result would not.
