@@ -32,7 +32,7 @@ library(tidyr)
 set.seed(123)
 
 cpi <- read.csv("../data/raw/CPIAUCSL.csv", na.strings = c("", "."))
-device_file <- "../data/raw/Copy of Device Summary 1995 to 09.30.26 - NWang 11.19.26.xlsx"
+device_file <- "../data/processed/blackjack_monthly.csv"
 
 # The 13 market names and their corresponding Excel worksheets.
 market_sheets <- c(
@@ -52,20 +52,16 @@ market_sheets <- c(
 )
 
 # Read and combine the selected market sheets
-blackjack <- data.frame()
-for (area_name in names(market_sheets)) {
-  x <- read_excel(device_file, sheet = market_sheets[[area_name]],
-                  skip = 1, col_types = c("text", "numeric", "numeric", "numeric"))
-  x$area <- area_name
-  blackjack <- bind_rows(blackjack, x)
-}
-
-
-blackjack <- blackjack %>%
-  filter(grepl("^[0-9]{2}/[0-9]{4}$", Period)) %>%
-  mutate(date = as.Date(paste0("01/", Period), format = "%d/%m/%Y"),
-         year = as.integer(format(date, "%Y")),
-         month = as.integer(format(date, "%m")))
+blackjack <- read.csv(device_file) %>%
+  filter(area %in% names(market_sheets)) %>%
+  mutate(
+    date = as.Date(month),
+    year = as.integer(format(date, "%Y")),
+    month = as.integer(format(date, "%m")),
+    Count = count,
+    Win = win,
+    Drop = drop
+  )
 
 blackjack_all <- blackjack
 
@@ -435,7 +431,7 @@ After COVID-19, table count decreased by 19.07%, while total real win decreased 
 
 We used data from 2000 to 2025 and matched the monthly blackjack data with the annual ownership data. HHI was calculated based on each parent company's share of pit square footage. We also calculated the average real daily blackjack win per table for each market and year. Months with zero reported tables and all observations from March to June 2020 were excluded.
 
-For the one-way ANOVA, we calculated the average HHI and blackjack take over the 26 years for each market. We divided the 13 markets into three groups based on HHI terciles: low, medium, and high. This avoids treating repeated yearly observations from the same market as independent samples. We used ANOVA instead of the originally proposed median-based permutation test to compare blackjack take across three levels of ownership concentration. The 13 markets are treated as independent observations, although common economic conditions may lead to dependence across markets.
+For the one-way ANOVA, we calculated the average HHI and blackjack take over the 26 years for each market. We divided the 13 markets into three groups based on HHI terciles: low, medium, and high. This avoids treating repeated yearly observations from the same market as independent samples. Instead of the originally proposed above-median permutation test, we used one-way ANOVA with HHI terciles to compare average blackjack take across three levels of ownership concentration rather than just two. The 13 markets are treated as independent observations, although common economic conditions may lead to dependence across markets.
 
 ```{r}
 property_data <- read.csv("../data/external/property_panel.csv")
@@ -602,7 +598,7 @@ Overall, more markets experienced a recovery in blackjack take after COVID-19 th
 
 **Research question:** Has actual blackjack hold changed between 2010–2014 and 2021–2025?
 
-We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results. Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.
+We calculated actual blackjack hold as total casino win divided by total drop for each market and period. We used 5,000 bootstrap replications to estimate the 95% confidence interval of the average hold change across the 13 markets. We also calculated a t-based confidence interval and used 2015–2019 as an alternative baseline to check the robustness of our results.Each market is treated as an independent observation. The bootstrap procedure resamples market-level hold percentage differences rather than individual monthly observations. However, common economic shocks may lead to dependence across markets.
 
 ```{r}
 hold_data <- blackjack_all %>%
@@ -675,136 +671,7 @@ The average blackjack hold increased from 15.34% in 2010–2014 to 17.14% in 202
 
 We also used 2015–2019 as an alternative baseline. The average hold increased by 0.62 percentage points, with a bootstrap 95% confidence interval of [0.25, 1.01] and a t-based confidence interval of [0.18, 1.06]. The Shapiro-Wilk tests showed no significant departure from normality under either baseline (p = 0.9201 and p = 0.8932). The outlier checks did not identify any observations with an absolute z-score greater than 3 under either baseline period. The results suggest that hold increased under both baselines, although the magnitude depends on the baseline selection. However, the small sample size of 13 markets remains a limitation, and actual hold should not be interpreted as the theoretical house edge.
 
-## H5 — Monte Carlo Welch t-test
 
-**Research question:** Does changing the payout from 3:2 to 6:5 reduce expected player return?
-
-- H0: Mean player return under 3:2 is less than or equal to mean return under 6:5.
-- Ha: Mean player return under 3:2 is greater than mean return under 6:5.
-
-Although individual blackjack returns are discrete and not normally distributed, each simulation group contains 100,000 independent hands. According to the Central Limit Theorem (CLT), the sampling distribution of the mean is approximately normal due to the large sample size. Therefore, the Welch t-test is appropriate and does not require equal variances between groups.
-
-```{r}
-deck <- c(2:9, rep(10, 4), 11)
-hand_value <- function(hand) {
-  total <- sum(hand)
-  aces <- sum(hand == 11)
-  while (total > 21 && aces > 0) {
-    total <- total - 10
-    aces <- aces - 1
-  }
-  total
-}
-if_extra <- function(hand) {
-  while (hand_value(hand) < 17) hand <- c(hand, sample(deck, 1, replace = TRUE))
-  hand
-}
-soft17 <- function(hand) {
-  hand_value(hand) == 17 && any(hand == 11) && sum(ifelse(hand == 11, 1, hand)) == 7
-}
-dealer_extra <- function(hand, hit_soft17 = FALSE) {
-  while (hand_value(hand) < 17 || (hit_soft17 && soft17(hand))) {
-    hand <- c(hand, sample(deck, 1, replace = TRUE))
-  }
-  hand
-}
-simulate_hand <- function(payout = 1.5, hit_soft17 = FALSE) {
-  player <- sample(deck, 2, replace = TRUE)
-  dealer <- sample(deck, 2, replace = TRUE)
-  player_bj <- hand_value(player) == 21
-  dealer_bj <- hand_value(dealer) == 21
-  if (player_bj && dealer_bj) return(0)
-  if (player_bj) return(payout)
-  if (dealer_bj) return(-1)
-  player_total <- hand_value(if_extra(player))
-  if (player_total > 21) return(-1)
-  dealer_total <- hand_value(dealer_extra(dealer, hit_soft17))
-  if (dealer_total > 21 || player_total > dealer_total) return(1)
-  if (player_total == dealer_total) return(0)
-  -1
-}
-set.seed(123)
-n <- 100000
-group_A <- replicate(n, simulate_hand(1.5, FALSE))
-group_B <- replicate(n, simulate_hand(1.5, TRUE))
-group_C <- replicate(n, simulate_hand(1.2, FALSE))
-group_D <- replicate(n, simulate_hand(1.2, TRUE))
-simulation_data <- data.frame(rule = rep(c("A: 3:2 S17", "B: 3:2 H17", "C: 6:5 S17", "D: 6:5 H17"), each = n), player_return = c(group_A, group_B, group_C, group_D))
-summary_stats <- simulation_data %>% group_by(rule) %>% summarise(
-  n = n(), house_edge = -100 * mean(player_return),
-  mc_se = 100 * sd(player_return) / sqrt(n()), .groups = "drop")
-summary_stats
-barplot(summary_stats$house_edge, names.arg = summary_stats$rule, las = 2, ylab = "Simulated house edge (%)", col = "steelblue")
-```
-
-```{r}
-t_test_result_AC <- t.test(
-  group_A,
-  group_C,
-  alternative = "greater",
-  var.equal = FALSE,
-  conf.level = 0.95
-)
-
-t_test_result_AC
-
-t_test_result_BD <- t.test(
-  group_B,
-  group_D,
-  alternative = "greater",
-  var.equal = FALSE,
-  conf.level = 0.95
-)
-
-t_test_result_BD
-
-# 95% one-sided confidence intervals in percentage points
-100 * t_test_result_AC$conf.int
-100 * t_test_result_BD$conf.int
-```
-
-### Payout Effect and Monte Carlo Uncertainty
-```{r}
-# Calculate payout effects in percentage points
-effect_s17 <- 100 * (mean(group_A) - mean(group_C))
-effect_h17 <- 100 * (mean(group_B) - mean(group_D))
-
-effect_s17
-effect_h17
-
-# Difference between the two estimated effects
-effect_h17 - effect_s17
-```
-
-### Monte Carlo standard error
-```{r}
-se_diff <- 100 * sqrt(
-  var(group_A) / length(group_A) +
-  var(group_B) / length(group_B) +
-  var(group_C) / length(group_C) +
-  var(group_D) / length(group_D)
-)
-
-se_diff
-```
-
-### Theoretical Payout Effect
-```{r}
-prob_bj <- 2 * (1/13) * (4/13)
-
-theoretical_effect <- 100 * (1.5 - 1.2) * prob_bj * (1 - prob_bj)
-
-theoretical_effect
-```
-
-
-### Results and Interpretation
-
-Based on the Welch t-test results, both S17 (p = 0.0001639) and H17 (p = 3.686e-07) showed statistically significant differences in player return. The estimated payout effects were 1.55 percentage points under S17 (95% one-sided CI: [0.842, +∞)) and 2.14 percentage points under H17 (95% one-sided CI: [1.431, +∞)). Since both lower confidence bounds are greater than zero, changing the blackjack payout from 3:2 to 6:5 significantly reduces expected player return under both dealer rules in our simulation.
-
-However, the difference between the two estimated payout effects was 0.59 percentage points, which was smaller than the Monte Carlo standard error of 0.61 percentage points, suggesting that the difference may be due to simulation variability. The theoretical payout effect was approximately 1.35 percentage points under both dealer rules.
-
-The simulated house edge may be higher than real-world estimates due to the simplified player strategy and the exclusion of options such as splitting and doubling down.
 
 
 ## Summary
@@ -822,9 +689,7 @@ results <- data.frame(
     "H3 Exact Binomial",
     "H3 Exact Binomial",
     "H4 Bootstrap",
-    "H4 Bootstrap",
-    "H5 Welch t-test",
-    "H5 Welch t-test"
+    "H4 Bootstrap"
   ),
 
   Context = c(
@@ -832,8 +697,7 @@ results <- data.frame(
     "FY2000-2025", "FY2000-2025",
     "GFC", "COVID",
     "GFC", "COVID",
-    "2010-2014 baseline", "2015-2019 baseline",
-    "S17", "H17"
+    "2010-2014 baseline", "2015-2019 baseline"
   ),
 
   Effect_Size = c(
@@ -846,9 +710,7 @@ results <- data.frame(
     "0%",
     "76.92%",
     "1.80 pp",
-    "0.62 pp",
-    "1.55 pp",
-    "2.14 pp"
+    "0.62 pp"
   ),
 
   CI_95 = c(
@@ -861,9 +723,7 @@ results <- data.frame(
   "[0%, 24.71%]",
   "[46.19%, 94.96%]",
   "[0.91, 2.76]",
-  "[0.25, 1.01]",
-  "[0.842, Inf)",
-  "[1.431, Inf)"
+  "[0.25, 1.01]"
 ),
 
   p_value = c(
@@ -876,9 +736,7 @@ results <- data.frame(
     binom_gfc$p.value,
     binom_covid$p.value,
     NA,
-    NA,
-    t_test_result_AC$p.value,
-    t_test_result_BD$p.value
+    NA
   )
 )
 
