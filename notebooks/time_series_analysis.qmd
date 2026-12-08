@@ -55,6 +55,12 @@ H <- length(real_te)   # 24
 
 # Part 1: Visual Figures
 
+Figures 1 and 2 show real blackjack take per game per day and the Nevada unemployment rate from 1995 to September 2026, with the Great Recession (Dec 2007 – Jun 2009), the casino closure (Mar 17 – Jun 4, 2020) and the post-reopening shift marked. Casino take climbed to about \$2,300 in early 2007, fell through the recession, and bottomed at approximately \$1,000 in November 2012. It averaged only \$1,459 over 2010 to 2013.
+
+Unemployment moved the opposite way: from 5.2% in November 2007 to 13.4% in September 2010, before drifting down to 4.4% by February 2020. In 2020, unemployment spiked to 30.5% in April.
+
+After reopening, casino take averaged \$1,885 in 2021 and \$1,983 in 2022. The 2022 figure is above the 2007 average of \$1,947. Take then plateaued at about \$1,700 a couple of years later. Unemployment was back near 5.2% by 2022 and stood at 4.7% in September 2026.
+
 ```{r}
 d_take <- data.frame(date = ts_dates(real), value = as.numeric(real))
 d_nv   <- data.frame(date = ts_dates(nvts), value = as.numeric(nvts))
@@ -101,6 +107,16 @@ ggplot(data.frame(Month = factor(month.abb, month.abb), Effect = as.numeric(dec_
 
 # Part 2: EDA
 
+A brief exploratory pass over the raw data shows the following core time-series elements.
+
+- **Trend:** Take has no single trend but long level shifts. It averaged \$1,682 in 1995–2006, peaked in 2007 (\$1,947), dropped to \$1,545 over 2008–2019, and rose to \$1,859 in 2021–2026. Unemployment is smooth and persistent. It fell from 5.9% (January 1995) to 3.9% (December 1998), rose to a 13.4% peak in 2010, and fell again.
+
+- **Seasonality:** Take shows a repeating annual pattern, but it is small against the month-to-month noise (Part 3 puts a number on it). Unemployment shows none, as expected for a seasonally adjusted series.
+
+- **Variability:** Take is noisy. Its standard deviation was \$178 in 1995–2006, \$206 in 2008–2019 and \$283 since 2021, so it is more variable in the post-COVID period. Unemployment barely moves before 2008 and swings widely afterwards.
+
+- **Miscellaneous behavior:** Take's pre-COVID high was \$2,316 (February 2007) and its all-time high was \$2,453 (November 2021). Its low was \$1,009 (November 2012). The closure left four missing months, and the weak reopening months were as low as \$1,020 (December 2020). Unemployment spiked to 30.5% in April 2020, and in 2010 it peaked more than a year after the recession ended.
+
 ```{r}
 dates <- seq(as.Date("1995-01-01"), by = "month", length.out = length(real))
 df <- data.frame(date = dates, take = as.numeric(real), unemp = as.numeric(nvts))
@@ -126,6 +142,12 @@ wrap_plots(p1, p2, ncol = 1)
 
 # Part 3: Classical Decomposition
 
+Take appears largely additive. The decomposition covers January 1995 to February 2020, before the closure, so the COVID gap does not enter it. The trend dominates. It peaks near \$2,007 in early 2007, falls to about \$1,389 in 2010, and recovers to about \$1,700 by 2017.
+
+The seasonal component is modest. February is the strongest month (+\$154), followed by March (+\$101) and January (+\$88). June is the weakest (−\$107), followed by October (−\$80) and April (−\$74). Peak to trough is about \$261. The remainder runs from −\$405 to +\$550 (standard deviation \$148), with no visible pattern. Seasonal strength is 0.23 and trend strength is 0.46, so seasonality is real but weak, and most variation is noise.
+
+Unemployment's trend traces both recessions, and the 2020 spike is smoothed into a broad hump. The remainder is large only around 2020, since a moving average cannot follow a one-month spike. The seasonal panel (−0.2 to +0.6 points) looks like seasonality but is not. Decomposing only through February 2020 gives −0.02 to +0.01, essentially zero, consistent with a seasonally adjusted series. The apparent pattern comes from averaging the 2020 spike into April and May.
+
 ```{r}
 # Real take decomp (Jan 1995 - Feb 2020)
 autoplot(decompose(real_pre, "additive")) + ggtitle("Classical decomposition: real take (to Feb 2020)")
@@ -141,6 +163,10 @@ dec <- decompose(real_pre, "additive"); ok <- !is.na(dec$random)
 
 # Part 4: Lag Plots and ACF
 
+For take, the lag plots show weak, positive clouds at every lag. The ACF is 0.33 at lag 1 and 0.43 at lag 2, stays between about 0.28 and 0.36 from lag 3 through lag 11, peaks at lag 12 (0.48), and has a second bump at lag 24 (0.29). It stays outside the significance bound through lag 24 and is mostly inside afterwards, with marginal crossings at lags 36 and 45. A slow decay with seasonal bumps points to level shifts plus an annual pattern, so the series is not stationary as is.
+
+For unemployment, the lag plots hug the diagonal at short lags and open into loops at longer ones, which reflects slow cyclical swings. The ACF starts near 1.00 and falls almost linearly (0.88 at lag 12, 0.62 at lag 24, 0.31 at lag 36), reaching only 0.04 at lag 48. This is the classic sign of a non-stationary series that needs differencing.
+
 ```{r}
 gglagplot(real_tr, lags = 12, do.lines = FALSE) + ggtitle("Lag plot: real take")
 ggAcf(real_tr, 48) + ggtitle("ACF: real take")
@@ -149,6 +175,8 @@ ggAcf(nv_tr, 48) + ggtitle("ACF: Nevada unemployment")
 ```
 
 # Part 5: Augmented Dickey-Fuller Test
+
+The tests agree with the ACF: take needs a seasonal difference and unemployment needs two differences.
 
 ```{r}
 #| warning: false
@@ -164,7 +192,13 @@ tseries::adf.test(diff(log(nv_tr)))
 tseries::adf.test(diff(log(nv_tr), differences = 2))
 ```
 
+The slow ACF decay matches the failures to reject at the level, and the seasonal difference fixes take. Take's level test is only borderline (0.11), because the ADF has little power when seasonality and level shifts are present. For unemployment, one difference still leaves a slowly decaying ACF and a failed ADF, so d = 2 is needed. That raises the over-differencing question, which Part 10 addresses.
+
 # Part 6: Log Transformation
+
+**Take (no log).** The seasonally differenced series looks similar on both scales. The ratio of the standard deviation after 2007 to before is 1.19 on the original scale and 1.27 on the log scale, so the log does not stabilize the spread and slightly worsens it. We keep take unlogged.
+
+**Unemployment (log).** The raw first difference is almost flat before 2007, swings to +0.4 around 2008–09, then runs at about −0.1 to −0.2. Its spread ratio is 2.62. After the log, the 2008–09 hump is much smaller against the baseline, and the ratio falls to 1.51. We model unemployment on the log scale, which also keeps forecasts above zero.
 
 ```{r}
 # take log transform
@@ -183,6 +217,8 @@ round(c(take_raw = spread(diff(real_tr, 12)), take_log = spread(diff(log(real_tr
 ```
 
 # Part 7: ACF/PACF Plots
+
+After a seasonal difference, take's ACF has one large negative spike at lag 12 (−0.31), nothing at lag 24, and another spike at lag 36. The PACF is −0.41 at lag 12 and stays significant at lags 24, 36 and 48. This is a seasonal MA(1) pattern (Q = 1, P = 0). The non-seasonal PACF spikes run through lag 4 and the ACF spikes taper off through lag 9, so p and q were searched from 0 to 3, with P and Q from 0 to 2. The grid has D = 1 and d = 0 (the seasonally differenced series is already stationary by ADF), with p + d + q + P + D + Q ≤ 10.
 
 ```{r}
 dtake <- diff(real_tr, 12)
@@ -235,6 +271,8 @@ knitr::kable(link, align = "c", caption = "ACF/PACF spikes vs. the orders search
 
 ### Candidate Seasonal Models for Take
 
+**Take:** The best model we found is (1,0,2)(0,1,1)\[12\] (AIC 3476.74, BIC 3494.62). (2,0,1)(0,1,1)\[12\] is a near tie (AIC 3476.82, BIC 3494.70, ΔBIC 0.08), so both are carried forward. (1,0,1)(0,1,1) ranks third (BIC 3496.10) but fails Ljung-Box (p = 0.013). Extra seasonal terms raise BIC by about 5 points.
+
 ```{r}
 results_take <- data.frame()
 for (p in 0:3) {
@@ -263,6 +301,8 @@ knitr::kable(head(results_take, 10), digits = 2, align = "c", row.names = FALSE,
 ```
 
 ### Candidate Models for Unemployment
+
+**Unemployment (log scale, d = 1 and d = 2, p and q from 0 to 3):** The d = 1 series has a slowly decaying ACF and PACF spikes at lags 1–3. The d = 2 series has spikes only at lags 1–2. The best d = 1 model is (1,1,2) (AIC −1755.93, BIC −1741.46), narrowly ahead of (3,1,0) (BIC −1741.03). The best d = 2 model is (1,2,1) (AIC −1746.26, BIC −1735.42), tied with (0,2,2) (BIC −1735.24). AIC and BIC cannot be compared across different d, so one model per d is carried forward.
 
 ```{r}
 results_nv <- data.frame()
@@ -298,6 +338,8 @@ m2_nv <- results_nv[results_nv$d == 2, ][1, ]
 
 # Part 8: ARIMA/SARIMA
 
+The default `auto.arima` for take chose (0,1,1)(0,0,2)\[12\] with D = 0, because its seasonality test (`nsdiffs`) returned 0. Its AIC of 3631 is not comparable to our table, since it uses 275 observations against 264 for the D = 1 models. We keep D = 1 for two reasons. The raw ACF is 0.48 at lag 12 and 0.29 at lag 24 (0.12 at lag 36, at the bound), and the 2018–19 holdout does not separate the two approaches (MAE 151 for D = 0 against 149 for D = 1). Forcing D = 1 gives (1,0,2)(1,1,1)\[12\] (AIC 3478.15, BIC 3499.60), which our manual model beats on both criteria. Its seasonal AR term (0.065, SE 0.084) is also insignificant.
+
 ```{r}
 # take auto.arima
 auto_take <- auto.arima(real_tr)
@@ -330,6 +372,8 @@ model_output <- capture.output(sarima(log(nv_tr), m2_nv$p, m2_nv$d, m2_nv$q, no.
 start_line <- grep("Coefficients", model_output)
 cat(model_output[start_line:length(model_output)], sep = "\n")
 ```
+
+For unemployment, the default `auto.arima` fit, (2,2,2) (AIC −1743.73, BIC −1725.66), is beaten by our simpler (1,2,1). The constrained d = 1 fit matches our (1,1,2).
 
 ```{r}
 # fitting
@@ -373,9 +417,25 @@ knitr::kable(auto_cmp, digits = 2, align = "c",
   row_spec(4, italic = TRUE, color = "grey40")
 ```
 
+**Diagnostics**
+
+- **Take model 1, (1,0,2)(0,1,1).** All coefficients are significant (p \< 0.01). Residuals show no pattern (the first 12 are near zero from the seasonal difference), and the residual ACF stays inside the bounds except for a marginal spike at lag 17. Normality looks fine (Shapiro p = 0.93, skew −0.03, kurtosis 3.2). Ljung-Box at lag 24 gives p = 0.157. The AR coefficient of 0.96 is close to a unit root.
+
+- **Take model 2, (2,0,1)(0,1,1).** Coefficients are significant, Shapiro p = 0.95, and Ljung-Box p = 0.143.
+
+- **Unemployment (1,1,2).** Ljung-Box gives p = 0.037, and residuals are slightly right-skewed (skew 0.22, Shapiro p = 0.023).
+
+- **Unemployment (1,2,1).** Coefficients are significant (p \< 0.001). Ljung-Box fails at lag 24 (p = 0.015) but passes at lag 12 (p = 0.68); ACF spikes at lags 17 and 23 drive the failure. Shapiro p = 0.05.
+
+No unemployment model fully whitens its residuals, so its prediction intervals should be treated as approximate.
+
 # Part 9: Benchmark Comparison
 
+On the 2018–2019 holdout, the plain mean forecast beats both SARIMA models for take, and the d = 2 ARIMA wins for unemployment.
+
 ### Take Benchmark Plot Comparison
+
+The 2018–19 average (\$1,634) sat within 0.5% of the training mean (\$1,626), so a flat line at the long-run average was almost the ideal forecast. With weak seasonality, seasonal structure mostly adds noise. The seasonal naive is worst because it repeats the previous year's noise. The ARIMA models capture the seasonal shape but still beat it by about \$54 in MAE. No model captured the October 2018 spike (about \$2,140). This is a single 24-month window in a stable period, so it says little about performance after a level shift.
 
 ```{r}
 # take
@@ -408,6 +468,8 @@ autoplot(window(real, start = c(2015, 1), end = c(2019, 12))) +
 
 ### Unemployment Benchmark Comparison
 
+The mean fails because the training average (6.63%) sat far above the 2018–19 values (4.0–4.7%). The d = 2 forecast ends at 4.03% against an actual 4.1%, while d = 1 flattens at 4.33%. The test window was a smooth, steady decline, which favors momentum models. Seasonal naive is omitted because the unemployment series is already seasonally adjusted.
+
 ```{r}
 fc_nv <- list(Mean = meanf(nv_tr, h = h),
               Naive = naive(nv_tr, h = h),
@@ -434,6 +496,14 @@ autoplot(window(nvts, start = c(2015, 1), end = c(2019, 12))) +
 ```
 
 # Part 10: Final Forecast
+
+Models were refit on all data and forecast 24 months ahead, October 2026 to September 2028. Take treats March–June 2020 as missing. Unemployment masks March 2020 to June 2021, so the 30% spike does not distort the fit.
+
+**Take:** ARIMA(1,0,2)(0,1,1)\[12\] forecasts a flat level with a strong seasonal shape. It averages about \$1,694 in the first year and \$1,722 in the second, 3.7% and 2.1% below the \$1,760 average of the last 12 observed months. February is the peak (about \$1,941 in 2027 and \$1,973 in 2028) and April the trough (about \$1,449 and \$1,476). The 95% intervals are about ±\$375 at the start and ±\$494 by September 2028, so the full interval is wider than the roughly \$490 peak-to-trough seasonal swing, and individual months cannot be distinguished reliably. SARIMA is carried forward as the required model for its seasonal shape and intervals. Because the plain mean won the benchmark, the seasonal pattern should be read cautiously and the forecast taken as a flat level, not a growth claim.
+
+**Unemployment:** ARIMA(1,2,1) on the log scale falls from 4.7% (September 2026) to 4.56% in October 2026, 3.36% in September 2027 and 2.41% in September 2028 (95% interval 0.99–5.90%). The decline extrapolates recent momentum, the same property that won the 2018–19 test. The path drops below the sample minimum of 3.9% by April 2027. The d = 1 comparison model is more conservative: 4.59%, 3.83% and 3.47% (95% interval 2.05–5.89% in September 2028).
+
+The d = 2 series has a lag-1 ACF of −0.61, a possible sign of over-differencing. Its MA(1) coefficient (−0.44), falling standard deviation (0.0176 to 0.0132) and residual ACF near zero argue against it. Treat the first several months as credible and the 2028 values as an upper bound on decline, not a prediction.
 
 ```{r}
 real_m <- real
