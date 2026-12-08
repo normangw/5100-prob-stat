@@ -792,6 +792,10 @@ kpss_p <- function(x) suppressWarnings(tseries::kpss.test(x)$p.value)
 dec <- decompose(real_pre, "additive"); okd <- !is.na(dec$random)
 fc_year <- colMeans(matrix(f_take$mean, nrow = 12))
 nv_at <- function(y, m) as.numeric(window(f_nv$mean, start = c(y, m), end = c(y, m)))
+nv1_at <- function(y, m) as.numeric(window(f_nv1$mean, start = c(y, m), end = c(y, m)))
+# How a one-off shock carries forward in take model 1 (non-seasonal psi weights)
+cf1 <- coef(fit_take1)
+psi <- ARMAtoMA(ar = cf1[grep("^ar", names(cf1))], ma = cf1[grep("^ma", names(cf1))], lag.max = 24)
 i_max <- which.max(abs(cc_pw$acf[, 1, 1]))
 
 kv <- sapply(list(
@@ -816,6 +820,9 @@ kv <- sapply(list(
   fc_lo_start = f_take$lower[1, 2], fc_hi_start = f_take$upper[1, 2],
   fc_lo_end = f_take$lower[24, 2], fc_hi_end = f_take$upper[24, 2],
   nv_last = as.numeric(tail(nvts, 1)), nv_fc_2027 = nv_at(2027, 9), nv_fc_2028 = nv_at(2028, 9),
+  nv1_fc_2027 = nv1_at(2027, 9), nv1_fc_2028 = nv1_at(2028, 9), nv_min_sample = min(nvts, na.rm = TRUE),
+  psi1 = psi[1], psi2 = psi[2], psi12 = psi[12],
+  half_life = log(0.5) / log(cf1[["ar1"]]),
   gap_2008 = g08, gap_covid = gcv, gap_2008_min = min(abs(g08y)), gap_2008_max = max(abs(g08y)),
   gap_covid_min = min(gcvy), gap_covid_max = max(gcvy), out_2008 = out08,
   ccf_raw_mean = mean(cc_raw$acf[, 1, 1]), ccf_max = cc_pw$acf[i_max, 1, 1],
@@ -848,6 +855,19 @@ ggsave(file.path(fig_dir, "ts_acf_pacf.png"),
                   ggPacf(dtake, 48) + ggtitle("PACF: seasonally differenced take") + theme_slide(12),
                   ncol = 1),
        width = 10, height = 9, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "ts_forecast_nv_compare.png"),
+       autoplot(window(nvts, start = c(2015, 1)), colour = col_ink) +
+         autolayer(f_nv1, series = "d = 1", PI = TRUE, alpha = 0.25) +
+         autolayer(f_nv1$mean, series = "d = 1", linewidth = 1) +
+         autolayer(f_nv$mean, series = "d = 2", linewidth = 1) +
+         scale_colour_manual(values = c(`d = 1` = col_blue, `d = 2` = col_orange)) +
+         scale_fill_manual(values = c(`d = 1` = col_blue), guide = "none") +
+         scale_y_continuous(labels = function(x) paste0(x, "%")) +
+         labs(title = "Nevada unemployment: forecasts with one and two differences",
+              subtitle = "Log scale models refit on all months. Band: 80% and 95% intervals for d = 1.",
+              x = NULL, y = "Percent", colour = NULL, caption = src_fred) +
+         theme_slide(13) + theme(legend.position = "top"),
+       width = 10, height = 5.6, dpi = 200, bg = "white")
 for (nm in c("take1", "nv2")) {
   f <- if (nm == "take1") fit_take1 else fit_nv2
   png(file.path(fig_dir, paste0("ts_resid_", nm, ".png")), width = 2000, height = 1300, res = 200)

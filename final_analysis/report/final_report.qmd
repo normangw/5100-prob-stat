@@ -188,7 +188,7 @@ for area $a$ and month $t$. The days are calendar days, so a leap-year February 
 - **Thirteen non-overlapping markets.** NGCB reports some areas inside others; Clark County, for example, contains the Strip, Downtown and five more areas. Comparing a parent with its own child would count the same tables twice. We keep only the "leaf" areas and drop the four whose median month has fewer than 20 tables (Churchill, Balance of Washoe County, Nye and Carson City). That leaves 13 markets, each counted once.
 - **Ownership concentration (HHI).** For each market and fiscal year we compute the Herfindahl-Hirschman Index, $\text{HHI} = \sum_i s_i^2$, where $s_i$ is parent company $i$'s percentage share of pit square footage. It runs from near 0 (many small owners) to 10,000 (one owner). US merger guidelines treat markets above 1,800 as highly concentrated [@doj2023].
 
-**Data quality.** Mesquite and Churchill have missing months, which the loader keeps as explicit gaps. The ownership file was built by the team: of its 195 ownership spells, 75 have been checked against a cited source and the rest are drafts, and small rural casinos default to being their own parent company. Pit square footage covers all table games, so it is a proxy for blackjack market share. These limits matter most for the ownership question.
+**Data quality.** Mesquite and Churchill have missing months, which the loader keeps as explicit gaps. The ownership file was built by the team: of its 195 ownership spells, 75 have been checked against a cited source and the rest are drafts, and small rural casinos default to being their own parent company. Pit square footage covers all table games, so it is a proxy for blackjack market share. These limits matter most for the ownership question. So does the choice of market: we treat each NGCB area as its own market, but the Strip, Downtown, Boulder Strip and North Las Vegas are a short drive apart and some companies operate in several of them, so players may treat them as one market. Pooling them would change their HHI values.
 
 ### A first look at the data
 
@@ -248,7 +248,7 @@ For the 2008 crisis the windows are 2005 to 2007 (before), 2008 to 2009 (during)
 data.frame(
   Hypothesis = c("H1: take changed after each crisis", "H3: most markets recovered",
                  "H2: concentrated markets earn more", "H4: the house keeps a bigger share"),
-  `Data` = c("13 paired differences (after minus before)", "Count of 13 markets at or above pre-crisis level",
+  `Data` = c("13 paired differences (after minus before)", "Signs of the same 13 differences (markets at or above pre-crisis level)",
              "13 markets, each averaged over FY2000 to FY2025", "13 paired changes in hold, 2010-14 to 2021-25"),
   `Primary test` = c("Paired t-test", "Chi-square goodness of fit vs 50/50",
                      "One-way ANOVA across HHI thirds; permutation test", "Bootstrap 95% CI"),
@@ -272,7 +272,7 @@ testing $H_0: \mu_d = 0$. It assumes the differences are roughly normal, which w
 
 ### Chi-square goodness of fit and the exact binomial test (H3)
 
-H3 counts how many of the 13 markets were back at or above their pre-crisis take. If a crisis left no lasting mark, each market would be equally likely to end above or below, so $H_0: \pi = 0.5$. The chi-square statistic compares observed and expected counts,
+H3 counts how many of the 13 markets were back at or above their pre-crisis take. Because it uses the signs of the same 13 differences as H1, it is a sign test: a check on H1 that asks only about direction, not separate evidence. If a crisis left no lasting mark, each market would be equally likely to end above or below, so $H_0: \pi = 0.5$. The chi-square statistic compares observed and expected counts,
 
 $$
 \chi^2 = \sum_{j=1}^{2} \frac{(O_j - E_j)^2}{E_j}, \qquad df = 1,
@@ -291,6 +291,16 @@ $$
 with $k = 3$ groups and $N = 13$ markets; $\eta^2$ is the share of variation the groups explain. ANOVA assumes normal residuals (Shapiro-Wilk) and equal variances (Fligner-Killeen, which is robust to non-normal data). If normality fails, the Kruskal-Wallis test [@kruskal1952] replaces the values with ranks and compares mean ranks instead.
 
 The proposal's own version of H2 asks whether above-median HHI markets earn more. We test it with a permutation test: if HHI does not matter, the "above" and "below" labels are exchangeable across markets, so we shuffle them 10,000 times, recompute the difference in mean take each time, and report the share of shuffles at least as large as the real difference (one-sided).
+
+### Within-market and event checks for H2
+
+The ANOVA compares markets with each other, so anything else that differs between markets, above all location, is mixed into the result. Two further designs compare each market only with itself. A **panel regression with fixed effects** fits
+
+$$
+\text{take}_{a,y} = \beta \, \text{HHI}_{a,y} + \alpha_a + \lambda_y + u_{a,y},
+$$
+
+where $\alpha_a$ absorbs everything fixed about market $a$ (its location) and $\lambda_y$ everything common to fiscal year $y$ (recessions, inflation). $\beta$ then measures whether take moves when a market's own HHI moves. With only 13 markets, ordinary standard errors are unreliable, so we resample whole markets 2,000 times (a cluster bootstrap) for the 95% interval. The **2005 mergers** give a sharper test: a difference in differences compares the Strip's change from FY2002-05 to FY2006-07 with the average change in the other 12 markets, $(\bar y_{\text{Strip,after}} - \bar y_{\text{Strip,before}}) - (\bar y_{\text{others,after}} - \bar y_{\text{others,before}})$. For inference we treat each market in turn as if it were the merger market and see where the Strip ranks (a placebo test). We run both designs for take and for hold. Hold is the closer measure of price: take also rises when people simply bet more.
 
 ### Bootstrap confidence interval (H4)
 
@@ -353,6 +363,8 @@ The paired differences pass the normality check for both crises (Shapiro-Wilk p 
 
 **Interpretation.** The two crises moved take in opposite directions, and the COVID rise needs care. Statewide, total real blackjack win was `r dollar(yr(2019, "real_win") / 1e9, accuracy = 0.01)` billion in 2019 and `r dollar(yr(2023, "real_win") / 1e9, accuracy = 0.01)` billion in 2023, essentially the same, while take per table rose `r pc(100 * (yr(2023, "take") / yr(2019, "take") - 1))`. Players did not lose more money in total; the same money was spread over fewer tables. This fits casinos using the closure to retire their least busy tables.
 
+**Was take already falling before 2008?** A before-and-after comparison would mislead if take had been sliding anyway. Applying the same paired design to two windows before the crisis, 2002 to 2004 against 2005 to 2007, gives a change of `r d0(H["placebo_change"])` (95% CI `r d0(H["placebo_lo"])` to `r d0(H["placebo_hi"])`; t-test p = `r pv(H["placebo_t_p"])`; Wilcoxon p = `r pv(H["placebo_w_p"])`), with `r H["placebo_n_down"]` of 13 markets lower. Take was flat before the crisis, so the 2008 drop is not the continuation of an earlier decline.
+
 ## H3: did most markets recover?
 
 The expected count under $H_0$ is 6.5 per cell, just above the rule of five, so the decision follows the exact binomial test.
@@ -362,7 +374,7 @@ The expected count under $H_0$ is 6.5 per cell, just above the rule of five, so 
 
 ![How many of the 13 markets got back to their pre-crisis take, against a 50/50 split.](`r fig_hyp("h3_recovery_counts.png")`){#fig-h3 fig-alt="Bar chart of recovered and not-recovered markets. After 2008, 0 recovered and 13 did not; after COVID, 10 recovered and 3 did not. A dashed line marks 6.5."}
 
-**Interpretation.** The 2008 crisis was not a dip but a reset: no market recovered within three years. Ten of 13 markets above their old level after COVID is a clear majority, but 13 markets are too few to rule out a coin flip.
+**Interpretation.** H3 restates H1 as a count, so it confirms H1 rather than adding to it: the 2008 crisis was not a dip but a reset, and no market recovered within three years. Ten of 13 markets above their old level after COVID is a clear majority, but 13 markets are too few to rule out a coin flip.
 
 ## H2: do concentrated markets earn more?
 
@@ -389,13 +401,25 @@ Every version fails to reject $H_0$ (@tbl-h2, @fig-hhi). The low-HHI group is in
 
 **Interpretation.** Location, not ownership, separates markets. A Strip table wins more than twice as much as a table almost anywhere else, whoever owns the casino. The HHI groups explain about `r pc(100 * H["eta_sq"])` of the variation, but with 13 markets that is within what chance produces. The test has little power, the ownership data is partly a draft and pit square footage is a proxy, so this is "no evidence of an effect", not proof of none.
 
+**Within-market and event checks.** Averaging HHI over 26 years hides the biggest change in ownership in the data. Strip HHI rose from `r n0(H["strip_hhi_2004"])` in FY2004 to `r n0(H["strip_hhi_2006"])` in FY2006 after the two 2005 mergers, a jump of about `r n0(H["strip_hhi_2006"] - H["strip_hhi_2004"])` points. Under the 2023 guidelines a jump of more than 100 points into a highly concentrated market (above 1,800) is presumed to harm competition [@doj2023].
+
+- **Panel with fixed effects.** When a market's own HHI rose by 1,000 points, its take changed by `r d0(H["fe_take"])` a day (cluster bootstrap 95% CI `r d0(H["fe_take_lo"])` to `r d0(H["fe_take_hi"])`) and its hold by `r sprintf("%+.2f", H["fe_hold"])` points (CI `r sprintf("%+.2f", H["fe_hold_lo"])` to `r sprintf("%+.2f", H["fe_hold_hi"])`). The typical market's HHI moves by about `r n0(H["fe_within_sd"])` points over the period, so there is real variation to use. If anything, more concentration goes with slightly less take, not more.
+- **The 2005 mergers.** From FY2002-05 to FY2006-07, Strip take rose `r d0(H["strip_d_take"])` a day against `r d0(H["others_d_take"])` in the other markets, a difference of `r d0(H["did_take"])`, the largest of the 13 (placebo p = 1/13 = 0.077). But Strip hold moved `r sprintf("%+.2f", H["strip_d_hold"])` points against `r sprintf("%+.2f", H["others_d_hold"])` elsewhere, ranking `r H["did_rank_hold"]` of 13. The Strip earned more per table because more money was bet in the 2006-07 boom, not because the price of the game rose.
+- **Hold instead of take.** Using hold as the outcome in the cross-section, the HHI groups do differ (Kruskal-Wallis p = `r pv(H["kw_hold_p"])`), but the medium group is highest, driven by the small-stakes markets of Elko County and Wendover (@tbl-hhi). The pattern does not rise with concentration.
+
+Together these checks point the same way as H2: we find no sign that more concentrated ownership raised what a table wins or the share of each dollar the house keeps. They are still limited by 13 markets, draft ownership data for smaller casinos and a single merger event that came just before the 2008 crisis.
+
 ## H4: does the house keep a bigger share?
 
 Average hold rose from `r r2(H["hold_early"])`% in 2010 to 2014 to `r r2(H["hold_recent"])`% in 2021 to 2025, a change of `r sprintf("%+.2f", H["hold_change"])` percentage points (bootstrap 95% CI `r r2(H["hold_ci_lo"])` to `r r2(H["hold_ci_hi"])`; t interval `r r2(H["hold_t_lo"])` to `r r2(H["hold_t_hi"])`), with `r H["hold_n_up"]` of 13 markets higher (@fig-hold). The interval excludes zero, so we reject $H_0$. From 2015 to 2019 instead, the rise is smaller, `r sprintf("%+.2f", H["hold15_change"])` points (CI `r r2(H["hold15_ci_lo"])` to `r r2(H["hold15_ci_hi"])`), but still above zero.
 
+**Where hold is now.** The recent window averages 2021 to 2025, and hold peaked at `r r2(H["hold_peak"])`% in `r H["hold_peak_year"]` (@fig-hold-path). It has eased since: in 2025 alone, average hold was `r r2(H["hold_2025"])`%, `r sprintf("%+.2f", H["hold25_change"])` points above 2010 to 2014 (bootstrap 95% CI `r r2(H["hold25_lo"])` to `r r2(H["hold25_hi"])`, `r H["hold25_n_up"]` of 13 markets higher). That interval includes zero. The 2010 to 2014 baseline is itself the lowest stretch since 2000. The rise in the house's share is real over the decade to 2021, but much of it has since faded.
+
+![Average blackjack hold of the 13 markets by year, with the two H4 windows shaded.](`r fig_rep("h4_hold_path.png")`){#fig-hold-path fig-alt="Line chart of hold from 2000 to 2026: flat near 15 percent until 2010, rising to about 18 percent in 2020 and 2021, then falling to about 16 percent in 2025 and 2026."}
+
 ![Bootstrap distribution of the average change in hold. The whole 95% interval lies above zero.](`r fig_hyp("h4_bootstrap_hold.png")`){#fig-hold fig-alt="Histogram of 10,000 bootstrap means of the change in hold, centered near 1.8 points, with the 95% interval from about 0.9 to 2.8 shaded and well to the right of zero."}
 
-**Interpretation.** On a game whose per-hand edge is measured in tenths of a percent, nearly two extra points of hold is a large change. Our data cannot say why. Rule changes such as 6:5 payouts and continuous shufflers are plausible causes [@wizard], but NGCB does not report which tables use them.
+**Interpretation.** On a game whose per-hand edge is measured in tenths of a percent, nearly two extra points of hold is a large change. Our data cannot say why. Rule changes such as 6:5 payouts and continuous shufflers are plausible causes [@wizard], but NGCB does not report which tables use them. Measurement could also play a part: drop counts only cash and markers exchanged at the table, so if more players now buy chips at the cage or move chips between tables, drop falls and measured hold rises with no change in the game.
 
 ## Summary of the hypothesis tests
 
@@ -408,7 +432,7 @@ st$`Holm p` <- c(pv(holm[["H1 2008"]]), pv(holm[["H1 COVID"]]), pv(holm[["H3 200
 st |> mutate(p = ifelse(is.na(p), "CI excludes 0", pv(p))) |> kable()
 ```
 
-With the Holm correction, the two 2008 results stay significant (adjusted p = `r pv(holm[["H1 2008"]])` and `r pv(holm[["H3 2008"]])`), while the COVID rise in take does not (adjusted p = `r pv(holm[["H1 COVID"]])`). We treat the 2008 findings as firm and the COVID rise as suggestive. H4 rests on a confidence interval, not a p-value, and is outside the family.
+With the Holm correction, the 2008 decline stays significant (adjusted p = `r pv(holm[["H1 2008"]])` for the t-test and `r pv(holm[["H3 2008"]])` for the sign count, which are two views of the same differences), while the COVID rise in take does not (adjusted p = `r pv(holm[["H1 COVID"]])`). We treat the 2008 findings as firm and the COVID rise as suggestive. H4 rests on a confidence interval, not a p-value, and is outside the family.
 
 ## Time series
 
@@ -477,7 +501,7 @@ cf |> filter(model %in% c("take1", "take2")) |>
   kable(row.names = FALSE)
 ```
 
-All coefficients in both models are significant (@tbl-coef). The two models describe the same dynamics in different ways. In `r m1` a single AR term of `r round(co("take1", "ar1"), 2)` carries the persistence: close to one, so a shock to take fades only very slowly. In `r m2` persistence is split across two AR terms that sum to `r round(co("take2", "ar1") + co("take2", "ar2"), 2)`, almost the same total. Both share a seasonal MA term (`r round(co("take1", "sma1"), 2)` and `r round(co("take2", "sma1"), 2)`), which removes most of the seasonal pattern left after differencing. Because the two models carry the same information and BIC barely separates them, we keep the first.
+All coefficients in both models are significant (@tbl-coef). The two models describe the same dynamics in different ways. In `r m1` the AR term (`r round(co("take1", "ar1"), 2)`) and the first MA term (`r round(co("take1", "ma1"), 2)`) nearly cancel, so the AR term alone overstates persistence. The impulse response (the share of a one-off shock still present $k$ months later) is `r r2(TS["psi1"])` after one month and `r r2(TS["psi2"])` after two: about 80% of a shock is gone almost at once, and the remaining fifth fades slowly, with a half-life of about `r round(TS["half_life"])` months. Near-cancelling AR and MA terms also hint that the model has more terms than the data need, which fits the mean benchmark doing so well below. In `r m2` two AR terms sum to `r round(co("take2", "ar1") + co("take2", "ar2"), 2)` and its MA term (`r round(co("take2", "ma1"), 2)`) offsets them in the same way, so the two models imply nearly the same response to a shock. Both share a seasonal MA term (`r round(co("take1", "sma1"), 2)` and `r round(co("take2", "sma1"), 2)`), which removes most of the seasonal pattern left after differencing. Because the two models carry the same information and BIC barely separates them, we keep the first.
 
 ### Diagnostics
 
@@ -528,9 +552,11 @@ Refit on all the data, `r m1` forecasts a flat level with a seasonal shape: abou
 
 ![24-month forecast of real take, October 2026 to September 2028, with 80% and 95% prediction intervals.](`r fig_ts("ts_forecast_take.png")`){#fig-forecast fig-alt="Real take from 2017 to 2026 followed by a 24-month forecast that stays near 1,700 dollars with a seasonal wiggle and a wide shaded interval."}
 
-The unemployment model `r nv_ord(2)` on the log scale extrapolates recent momentum: from `r r2(TS["nv_last"])`% in September 2026 to `r r2(TS["nv_fc_2027"])`% in September 2027 and `r r2(TS["nv_fc_2028"])`% in September 2028 (@fig-forecast-nv). The later values fall below anything in the sample, so we trust the first several months and treat 2028 as a lower bound on where unemployment is heading, not a prediction.
+The unemployment model `r nv_ord(2)` on the log scale extrapolates recent momentum: from `r r2(TS["nv_last"])`% in September 2026 to `r r2(TS["nv_fc_2027"])`% in September 2027 and `r r2(TS["nv_fc_2028"])`% in September 2028 (@fig-forecast-nv). Two differences make the model extend the recent downward slope in a straight line on the log scale, and d = 2 was chosen on a single 24-month holdout that happened to be a smooth decline. The course rule is the smallest d that makes the series stationary, so we also show the d = 1 model `r nv_ord(1)`: it falls more slowly, to `r r2(TS["nv1_fc_2027"])`% in September 2027 and `r r2(TS["nv1_fc_2028"])`% in September 2028 (@fig-forecast-nv-compare). Both end below the lowest rate in the sample (`r r2(TS["nv_min_sample"])`%), so we trust only the first several months of either and read the gap between them as a measure of how uncertain the longer forecast is.
 
 ![24-month forecast of the Nevada unemployment rate, ARIMA on the log scale, with 80% and 95% prediction intervals.](`r fig_ts("ts_forecast_unemployment.png")`){#fig-forecast-nv fig-alt="Nevada unemployment from 2017 to 2026 followed by a forecast that declines steadily with a widening shaded interval."}
+
+![Unemployment forecasts from the d = 1 (blue, with intervals) and d = 2 (orange) models, both on the log scale and refit on all months.](`r fig_rep("ts_forecast_nv_compare.png")`){#fig-forecast-nv-compare fig-alt="Nevada unemployment from 2015 to 2026 followed by two forecasts; the d = 2 forecast falls faster than the d = 1 forecast, which has a shaded interval."}
 
 ### Does unemployment lead take?
 
@@ -542,15 +568,15 @@ Before prewhitening, unemployment and take are correlated at every lag (about `r
 
 After inflation, an average Nevada blackjack table wins about what it did in 2000: roughly \$1,700 a day. That flat line hides three very different stories.
 
-**The 2008 crisis left a lasting scar.** When the recession hit, every market in Nevada saw its tables earn less, and none had bounced back three years later. The damage did not fade with the headlines. For anyone planning a casino's future, the lesson is that a deep downturn can lower what the business earns for years, not months.
+**The 2008 crisis left a lasting scar.** Take had been steady in the years before. When the recession hit, every market in Nevada saw its tables earn less, and none had bounced back three years later. The damage did not fade with the headlines. For anyone planning a casino's future, the lesson is that a deep downturn can lower what the business earns for years, not months.
 
 **COVID looked like good news for casinos, but mostly was not.** After reopening, each table earned more than before. But casinos came back with far fewer tables, and the total amount players lost at blackjack barely changed. The same money was simply spread over fewer tables. Casinos learned to run leaner, and for the state the money flowing through the pit stayed about the same. This finding is also the least certain of our results: the evidence for it is weaker than for 2008, and once we account for running several tests at once it no longer stands on its own.
 
-**Where a table sits matters more than who owns it.** A table on the Las Vegas Strip earns more than twice what a table almost anywhere else earns. Markets owned by just a few companies did not earn more per table than markets with many owners. For regulators, worry about consolidation is not wasted, but it is not what drives how much the house wins at blackjack. Visitors are.
+**Where a table sits matters more than who owns it.** A table on the Las Vegas Strip earns more than twice what a table almost anywhere else earns. Markets owned by just a few companies did not earn more per table than markets with many owners. Even the 2005 mergers that put most of the Strip in two companies' hands did not raise the share of each bet the house keeps there; Strip tables earned more afterwards because more money was bet. For regulators, consolidation is worth watching, but in our data it is not what drives how much the house wins at blackjack. What sets the Strip apart is probably who plays there and how much they bet, but we did not measure visitors, so that remains a likely explanation rather than a finding.
 
-**The house keeps a bigger share of every dollar.** Across Nevada, casinos now keep nearly two cents more of every dollar players bring to the table than they did a decade ago. On a game famous for giving careful players a fair shot, that is a real price increase. A player who always hits that soft 16 is still playing a more expensive game than ten years ago, most likely because of rule changes like smaller payouts for a blackjack.
+**The house's share rose, then partly fell back.** From the early 2010s to 2021, casinos came to keep nearly two cents more of every dollar players brought to the table. Since then the share has eased, and in 2025 it was less than one cent above the early 2010s, a gap too small to be sure of. A player who always hits that soft 16 paid noticeably more around 2020 than a decade earlier, likely because of rule changes like smaller payouts for a blackjack, though part of the rise may come from how the money at the table is counted.
 
-**What we cannot say.** These results show patterns, not causes. All 13 markets share one state economy, so we cannot fully separate a crisis from everything else happening at the same time. The ownership data is partly unverified, and four years since reopening is a short record. Looking ahead, our models expect no growth: take should stay near today's level, and unemployment, though it moves with the casino business, gives no early warning of the next downturn.
+**What we cannot say.** These results show patterns, not causes. All 13 markets share one state economy, so we cannot fully separate a crisis from everything else happening at the same time. The ownership data is partly unverified, our markets follow the regulator's reporting areas rather than how players choose where to go, and four years since reopening is a short record. Looking ahead, our models expect no growth: take should stay near today's level, and unemployment, though it moves with the casino business, gives no early warning of the next downturn.
 
 **Next steps.** Monthly visitor counts would show whether tourism, rather than local jobs, is the early signal to watch. A record of which tables pay 6:5 would show whether rule changes explain the rising house share. A fully verified ownership history would give the ownership question a fair second chance.
 
@@ -575,10 +601,10 @@ After inflation, an average Nevada blackjack table wins about what it did in 200
 
 ```{r}
 #| label: tbl-hhi
-#| tbl-cap: "Average HHI (pit square footage by parent company) and average real take, FY2000 to FY2025, for the 13 markets."
+#| tbl-cap: "Average HHI (pit square footage by parent company), average real take and average hold, FY2000 to FY2025, for the 13 markets."
 tab("hhi_market.csv") |> arrange(hhi) |>
   transmute(Market = area, `Average HHI` = n0(hhi), `HHI group` = hhi_group,
-            `Average take` = d0(real_take)) |>
+            `Average take` = d0(real_take), `Average hold` = pc(hold, 2)) |>
   kable(row.names = FALSE)
 ```
 
