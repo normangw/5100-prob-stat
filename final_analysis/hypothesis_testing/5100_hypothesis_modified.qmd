@@ -571,4 +571,24 @@ kv <- sapply(list(
 write.csv(data.frame(key = names(kv), value = kv), file.path(tab_dir, "hypothesis_results.csv"), row.names = FALSE)
 write.csv(summary_tab, file.path(tab_dir, "hypothesis_summary.csv"), row.names = FALSE)
 write.csv(hhi_market, file.path(tab_dir, "hhi_market.csv"), row.names = FALSE)
+fig_dir <- "../reports/figures/report"
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+qq_h1 <- ggplot(qq_data, aes(sample = change, colour = episode)) +
+  geom_qq_line(colour = col_gray, linewidth = 0.9) + geom_qq(size = 3.2) +
+  facet_wrap(~episode, scales = "free_y") +
+  scale_colour_manual(values = c(col_blue, col_orange), guide = "none") +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "H1: normal Q-Q plots of the paired differences",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_gfc$p.value), " (2008) and ",
+                         fmt_p(sw_covid$p.value), " (COVID)."),
+       x = "Theoretical quantile", y = "After minus before")
+ggsave(file.path(fig_dir, "h1_qq.png"), qq_h1, width = 10, height = 5, dpi = 200, bg = "white")
+qq_h2 <- ggplot(data.frame(resid = residuals(anova_hhi)), aes(sample = resid)) +
+  geom_qq_line(colour = col_gray, linewidth = 1) + geom_qq(size = 3.6, colour = col_blue) +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "H2: normal Q-Q plot of ANOVA residuals",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_hhi$p.value),
+                         ". The point at the top right is the Las Vegas Strip."),
+       x = "Theoretical quantile", y = "Residual")
+ggsave(file.path(fig_dir, "h2_qq.png"), qq_h2, width = 10, height = 5, dpi = 200, bg = "white")
 ```

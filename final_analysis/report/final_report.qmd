@@ -2,12 +2,14 @@
 title: "Dealing the House's Edge"
 subtitle: "How economic shocks, table supply and ownership shaped Nevada's blackjack take, 2000 to 2026"
 author: "DSAN 5100 Group 6: Mike Kwon, Jason Wang, Norman Wang, Zichen Tian"
-date: "December 2026"
+date: 2026-12-08
+bibliography: references.bib
+link-citations: true
 format:
   html:
     embed-resources: true
     toc: true
-    toc-depth: 2
+    toc-depth: 3
     toc-location: left
     number-sections: true
     code-fold: true
@@ -35,6 +37,7 @@ library(dplyr)
 library(tidyr)
 library(scales)
 library(knitr)
+library(ggplot2)
 library(plotly)
 
 root <- ".."                                    # final_analysis/
@@ -52,6 +55,7 @@ fig_rep <- function(f) file.path(root, "reports/figures/report", f)
 d0  <- function(x) dollar(round(x), style_negative = "minus")   # $1,234
 pc  <- function(x, k = 0) paste0(formatC(x, format = "f", digits = k, big.mark = ","), "%")
 n0  <- function(x) comma(round(x))
+r2  <- function(x) formatC(x, format = "f", digits = 2)
 pv  <- fmt_p
 
 # Descriptive facts straight from the processed table
@@ -65,9 +69,10 @@ sw <- bj |> filter(area == "Statewide")
 sw_year <- sw |> group_by(year) |>
   summarise(tables = mean(count[count > 0]), take = mean(real_win_per_game_per_day, na.rm = TRUE),
             nominal = mean(win_per_game_per_day, na.rm = TRUE),
-            real_win = sum(real_win, na.rm = TRUE), hold = 100 * sum(win) / sum(drop), .groups = "drop")
+            real_win = sum(real_win, na.rm = TRUE), .groups = "drop")
 yr <- function(y, col) sw_year[[col]][sw_year$year == y]
 last_month <- max(sw$month)
+last_label <- paste(month.name[as.integer(format(last_month, "%m"))], format(last_month, "%Y"))
 tables_now <- sw$count[sw$month == last_month]
 
 mkt <- bj |> filter(area %in% markets, year >= 2000)
@@ -76,40 +81,74 @@ mkt_med <- mkt |> group_by(area) |> summarise(med = median(real_win_per_game_per
 strip_med <- mkt_med$med[mkt_med$area == "Las Vegas Strip"]
 second    <- mkt_med[2, ]
 mkt_2025  <- mkt |> filter(year == 2025) |> group_by(area) |>
-  summarise(take = mean(real_win_per_game_per_day, na.rm = TRUE)) |> arrange(desc(take))
+  summarise(take = mean(real_win_per_game_per_day, na.rm = TRUE))
 take_2025 <- function(a) mkt_2025$take[mkt_2025$area == a]
 strip_tables_share <- with(bj |> filter(month == last_month),
                            count[area == "Las Vegas Strip"] / count[area == "Statewide"])
+
+# Time series model labels and coefficients
+cand <- tab("ts_take_candidates.csv")
+ord  <- function(r) sprintf("(%d,%d,%d)(%d,%d,%d)[12]", r$p, r$d, r$q, r$P, r$D, r$Q)
+m1 <- ord(cand[1, ]); m2 <- ord(cand[2, ])
+nvb <- tab("ts_nv_best.csv")
+nv_ord <- function(dd) { r <- nvb[nvb$d == dd, ]; sprintf("(%d,%d,%d)", r$p, r$d, r$q) }
+cf <- tab("ts_coefficients.csv")
+co <- function(m, t, col = "estimate") cf[[col]][cf$model == m & cf$term == t]
+
+# Multiple testing (Holm) across the five tests that give p-values
+p_family <- c(`H1 2008` = H[["gfc_t_p"]], `H1 COVID` = H[["covid_t_p"]],
+              `H3 2008` = H[["gfc_binom_p"]], `H3 COVID` = H[["covid_binom_p"]], `H2` = H[["kw_p"]])
+holm <- p.adjust(p_family, "holm")
 ```
 
 # Introduction {#sec-intro}
 
-Would you hit on a soft 16? An ace and a five, with the dealer showing a ten. Basic strategy says hit, because a soft hand cannot bust on the next card. Many players hesitate, stand, and lose a little more often than they had to. Blackjack is the one casino game where a careful player can push the house's mathematical edge below one percent. Yet Nevada's casinos still win well over a billion dollars a year at the blackjack table, in today's dollars. That gap between the edge on paper and the money in the drop box is what this project is about.
+Would you hit on a soft 16? An ace and a five, with the dealer showing a ten (@fig-softhand). The right answer is to hit: a hand with an ace counted as eleven cannot bust on the next card, and standing on 16 against a ten loses most of the time. That answer was not always known. In 1956 four US Army engineers worked out the first complete "basic strategy" for blackjack with desk calculators and published it in a statistics journal [@baldwin1956]. Six years later Edward Thorp showed in *Beat the Dealer* that a player who also tracks the cards can sometimes gain the edge over the casino [@thorp1962]. A player who follows basic strategy faces a house edge of only about half a percent on a standard game [@wizard]. Blackjack is the casino game that statisticians cracked first.
 
-Nevada is the right place to study it. The state has reported gaming results every month since long before online betting, broken down by game and by market, from the Las Vegas Strip to small border towns such as Wendover and Mesquite. Over the last 26 years the industry it sits in went through two very different shocks: the 2008 financial crisis, which pushed Nevada's unemployment rate to 13.4%, and the 2020 COVID closure, when every casino in the state shut for about eleven weeks. Over the same years casinos merged into a handful of large owners, and the number of blackjack tables in the state fell by almost half.
+```{r}
+#| label: fig-softhand
+#| fig-cap: "A soft 16: the player holds an ace and a five, and the dealer shows a ten with one card face down. Basic strategy says hit."
+#| fig-alt: "Illustration of four playing cards. The player's ace and five sit at the bottom, labelled Player, soft 16; the dealer's ten and a face-down card sit at the top, labelled Dealer."
+#| fig-height: 3.4
+#| out-width: "70%"
+cards <- data.frame(x = c(1, 2.2, 1, 2.2), y = c(0, 0, 2.2, 2.2),
+                    lab = c("A", "5", "10", ""), back = c(FALSE, FALSE, FALSE, TRUE),
+                    red = c(FALSE, TRUE, FALSE, FALSE))
+ggplot(cards) +
+  geom_rect(aes(xmin = x - 0.5, xmax = x + 0.5, ymin = y - 0.75, ymax = y + 0.75, fill = back),
+            colour = col_ink, linewidth = 0.6) +
+  geom_text(aes(x, y, label = lab, colour = red), size = 13, fontface = "bold", family = "Georgia") +
+  annotate("text", x = 3.1, y = 0, label = "Player: soft 16", hjust = 0, size = 5.5, colour = col_ink) +
+  annotate("text", x = 3.1, y = 2.2, label = "Dealer: shows 10", hjust = 0, size = 5.5, colour = col_ink) +
+  scale_fill_manual(values = c(`FALSE` = "white", `TRUE` = col_blue), guide = "none") +
+  scale_colour_manual(values = c(`FALSE` = col_ink, `TRUE` = "#c0392b"), guide = "none") +
+  coord_equal(xlim = c(0.4, 5.2), ylim = c(-0.9, 3.1)) +
+  theme_void()
+```
 
-We measure the house's success with one number, which we call the **take**: how much an average blackjack table wins in a day, after inflation. The take is a fair yardstick across markets and years because it does not grow just because a market adds tables or because prices rise.
+So how does the house still win? Partly because few players play perfectly, and partly because casinos keep changing the game. Nevada legalized casino gambling in 1931, and blackjack has been a fixture of its casino floors ever since. Over the last two decades many Nevada tables cut the payout for a natural blackjack from 3:2 to 6:5, which adds about 1.4 percentage points to the house edge, and added continuous shuffling machines that speed up play and defeat card counting [@wizard]. The ownership of the casinos changed too. In 2005 MGM Mirage bought Mandalay Resort Group and Harrah's bought Caesars Entertainment, leaving a handful of companies in control of most of the Las Vegas Strip [@mgm; @caesars]. Consolidation like this is what antitrust authorities measure with concentration indices, on the theory that fewer owners can charge more [@doj2023].
+
+Two shocks then hit the industry from outside. The 2008 financial crisis emptied hotel rooms and pushed Nevada's unemployment rate to 13.4% in 2010, one of the highest in the country [@fred_nvur]. In March 2020 the state ordered every casino closed to slow COVID-19, and they stayed shut for about eleven weeks. The two shocks were very different. One was a slow collapse in spending, the other a sudden stop followed by a reopening in which casinos chose how much of their floor to bring back.
+
+Most public tracking of Nevada gaming, by the Gaming Control Board and the UNLV Center for Gaming Research, reports totals: how much casinos won this year compared with last [@ngcb; @unlv]. A total mixes several stories together. It can rise because more visitors come, because there are more tables, because prices rise, or because each bet is a worse deal for the player. To see what actually changed we need a measure that separates them: what one blackjack table wins in a day, after inflation. We call this the house's **take**. That leads to our question.
 
 ::: {.callout-note appearance="simple"}
 ## Research question
 **How did the daily take of a Nevada blackjack table change between 2000 and 2026, and how much of that change do economic shocks, table supply, location and ownership concentration explain?**
+
+- **Shocks:** was take different after the 2008 crisis and after COVID than before them, and did markets recover?
+- **Ownership:** do markets owned by fewer companies earn more per table?
+- **The house's share:** does the house keep more of each dollar players bring to the table than it used to?
+- **The path ahead:** does take follow a predictable path, how far did each shock push it off that path, and does unemployment give an early warning?
 :::
 
-We break the question into four testable hypotheses and one forecasting question:
+The answers matter to three groups. The state of Nevada depends on gaming taxes, and its regulators want to know whether consolidation lets casinos win more. Operators decide how many tables to run and need to know how a shock changes what each table earns. And players want to know whether the game has become more expensive. @sec-analysis describes the data and the statistical methods, @sec-results reports what each method found, and @sec-conclusion explains what it all means in plain terms.
 
-1. **Shocks (H1).** Was take different after the 2008 crisis and after COVID than before them?
-2. **Recovery (H3).** Did most markets get back to their pre-crisis level?
-3. **Ownership (H2).** Do markets owned by fewer companies earn more per table?
-4. **The house's share (H4).** Does the house now keep a larger share of each dollar players bring to the table?
-5. **Time series.** Does take follow a predictable path, how far did each shock push it off that path, and does Nevada unemployment give an early warning?
+# Analysis {#sec-analysis}
 
-The answers matter to three groups. Regulators and the state rely on gaming tax revenue and want to know whether consolidation raises what casinos win. Operators decide how many tables to run, and our results show that this decision moves take per table more than almost anything else. Players care whether the game has become more expensive, and we find that it has.
+## About the data {#sec-data}
 
-The rest of the report runs as follows. @sec-data describes the data and how we built the take. @sec-methods explains the methods and why each one fits. @sec-model reports the modeling in detail, with every assumption check. @sec-results tells the story of the results, and @sec-conclusion sums up what they mean.
-
-# Data {#sec-data}
-
-## Sources
+### Sources
 
 ```{r}
 #| label: tbl-sources
@@ -132,9 +171,9 @@ data.frame(
   kable()
 ```
 
-The NGCB report gives, for each area and month, the number of blackjack tables, the **drop** (cash and markers exchanged for chips at the table) and the **win** (what the casino keeps). It does not give anything per day or per table, so we built those measures ourselves.
+The NGCB report [@ngcb] gives, for each area and month, the number of blackjack tables, the **drop** (cash and markers exchanged for chips at the table) and the **win** (what the casino keeps). It reports nothing per day or per table, so we built those measures ourselves. Prices come from the national CPI-U [@fred_cpi] and unemployment from FRED [@fred_nvur].
 
-## From raw reports to the take
+### Cleaning and preparation
 
 The processing is done once, in Python (`src/blackjack_take/data/processed.py`), and saved to `data/processed/blackjack_monthly.csv`. Every R notebook and this report read that same file, so all numbers agree.
 
@@ -144,36 +183,32 @@ $$
 
 for area $a$ and month $t$. The days are calendar days, so a leap-year February counts 29. Four choices shape the data:
 
-- **Real dollars.** We deflate with the national CPI-U to December 2025 prices. October 2025 CPI was never published because of the federal shutdown, so it is interpolated. As a check we rebuilt real take with the CPI for the West region; the two versions correlate at 0.99, so the choice of deflator does not drive any result.
+- **Real dollars.** We deflate with the national CPI-U to December 2025 prices. October 2025 CPI was never published because of the federal shutdown, so it is interpolated. As a check we rebuilt real take with the CPI for the West region [@fred_west]; the two versions correlate at 0.99, so the choice of deflator does not drive any result.
 - **The COVID months are missing, not zero.** In April and May 2020 every casino was closed and the report shows zero tables. March and June 2020 were partial months. We set March to June 2020 to missing and never fill them in or rescale them by open days, because any fill would invent data exactly where the shock is.
 - **Thirteen non-overlapping markets.** NGCB reports some areas inside others; Clark County, for example, contains the Strip, Downtown and five more areas. Comparing a parent with its own child would count the same tables twice. We keep only the "leaf" areas and drop the four whose median month has fewer than 20 tables (Churchill, Balance of Washoe County, Nye and Carson City). That leaves 13 markets, each counted once.
-- **Ownership concentration (HHI).** For H2 we compute the Herfindahl-Hirschman Index for each market and fiscal year: the sum of squared shares of pit square footage held by each parent company, from 0 (many small owners) to 10,000 (one owner).
+- **Ownership concentration (HHI).** For each market and fiscal year we compute the Herfindahl-Hirschman Index, $\text{HHI} = \sum_i s_i^2$, where $s_i$ is parent company $i$'s percentage share of pit square footage. It runs from near 0 (many small owners) to 10,000 (one owner). US merger guidelines treat markets above 1,800 as highly concentrated [@doj2023].
 
-## Data quality and limits
+**Data quality.** Mesquite and Churchill have missing months, which the loader keeps as explicit gaps. The ownership file was built by the team: of its 195 ownership spells, 75 have been checked against a cited source and the rest are drafts, and small rural casinos default to being their own parent company. Pit square footage covers all table games, so it is a proxy for blackjack market share. These limits matter most for the ownership question.
 
-Three limits are worth stating up front. First, Mesquite and Churchill have missing months; the loader makes them explicit gaps rather than silently dropping them. Second, the ownership file was built by the team. Of its 195 ownership spells, 75 have been checked against a cited source; the rest are drafts, and small rural casinos default to being their own parent company. H2 results should be read with that in mind. Third, pit square footage covers all table games, not only blackjack, so it is a proxy for blackjack market share.
-
-## A first look: fewer tables, one dominant market, and inflation
+### A first look at the data
 
 Three facts from the raw data frame everything that follows.
 
-**Nevada runs far fewer tables.** The state averaged about `r n0(yr(2000, "tables"))` blackjack tables a month in 2000 and `r n0(tables_now)` in `r paste(month.name[as.integer(format(last_month, "%m"))], format(last_month, "%Y"))` (@fig-tables). The decline was steady through the 2000s and stepped down again at the 2020 closure, when many tables never reopened. Because take divides win by tables, a falling table count can raise take even if players lose no more money in total.
+**Nevada runs far fewer tables.** The state averaged about `r n0(yr(2000, "tables"))` blackjack tables a month in 2000 and `r n0(tables_now)` in `r last_label` (@fig-tables). The count fell through the 2000s and stepped down again at the 2020 closure. Because take divides win by tables, a falling table count can raise take even if players lose no more money in total.
 
 ![Statewide blackjack tables reported each month. The count fell from about 3,600 to under 2,000, with a further step down at the COVID closure.](`r fig_eda("eda_tables.png")`){#fig-tables fig-alt="Line chart of statewide blackjack tables from 2000 to 2026, falling from about 3,600 to under 2,000, with shaded bands for the Great Recession and the COVID closure."}
 
-**The Strip plays a different game.** Since 2000 the median Strip table has won `r d0(strip_med)` a day. The next market, `r second$area`, has a median of `r d0(second$med)`, and most markets sit between about \$500 and \$1,500 (@fig-markets). In 2025 a Strip table won `r d0(take_2025("Las Vegas Strip"))` a day, against `r d0(take_2025("Bal. of Clark County"))` in the rest of Clark County and `r d0(take_2025("Reno"))` in Reno. The Strip holds `r pc(100 * strip_tables_share)` of the state's tables, so it dominates statewide numbers. That is why our tests treat each market as one unit, with equal weight.
+**The Strip plays a different game.** Since 2000 the median Strip table has won `r d0(strip_med)` a day. The next market, `r second$area`, has a median of `r d0(second$med)`, and most markets sit between about \$500 and \$1,500 (@fig-markets). In 2025 a Strip table won `r d0(take_2025("Las Vegas Strip"))` a day, against `r d0(take_2025("Bal. of Clark County"))` in the rest of Clark County and `r d0(take_2025("Reno"))` in Reno. The Strip holds `r pc(100 * strip_tables_share)` of the state's tables, so it dominates statewide totals. That is why the hypothesis tests treat each market as one unit, with equal weight.
 
 ![Annual average real take for the 13 markets on one scale. The Strip (orange) earns roughly twice as much per table as any other market; almost every market dips in 2008 to 2009 and at the 2020 closure.](`r fig_eda("eda_markets.png")`){#fig-markets fig-alt="Line chart of annual real take per table per day for 13 Nevada markets from 2000 to 2026. The Las Vegas Strip line in orange runs far above the other 12 gray lines."}
 
-**Most of the apparent growth is inflation.** Measured in each year's dollars, statewide take roughly doubled, from `r d0(yr(2000, "nominal"))` a day in 2000 to `r d0(yr(2025, "nominal"))` in 2025. In December 2025 dollars it went from `r d0(yr(2000, "take"))` to `r d0(yr(2025, "take"))`: essentially flat (@fig-nominal). Every result in this report uses real dollars.
+**Most of the apparent growth is inflation.** In each year's dollars, statewide take roughly doubled, from `r d0(yr(2000, "nominal"))` a day in 2000 to `r d0(yr(2025, "nominal"))` in 2025. In December 2025 dollars it went from `r d0(yr(2000, "take"))` to `r d0(yr(2025, "take"))`: essentially flat (@fig-nominal). Every analysis below uses real dollars. @fig-plotly shows the full monthly series; hover to read any month.
 
 ![Statewide take in each year's dollars (gray) and in December 2025 dollars (blue). After inflation, a table earns about what it did in 2000.](`r fig_eda("eda_nominal_real.png")`){#fig-nominal fig-alt="Two lines from 2000 to 2026. Nominal take rises from about 890 to about 1,700 dollars a day; real take starts near 1,690 and ends near 1,700."}
 
-The interactive chart below shows the full monthly series. Hover to read any month.
-
 ```{r}
 #| label: fig-plotly
-#| fig-cap: "Interactive: statewide real take per table per day, January 2000 to September 2026. Shaded: Great Recession (orange) and COVID closure window (gray, no data). Dashed line: casinos fully reopened, July 2021."
+#| fig-cap: "Interactive: statewide take per table per day, January 2000 to September 2026, real and nominal. Shaded: Great Recession (orange) and COVID closure window (gray, no data). Dashed line: casinos fully reopened, July 2021."
 d <- sw |> filter(month >= as.Date("2000-01-01")) |>
   transmute(month, take = real_win_per_game_per_day, nominal = win_per_game_per_day)
 band <- function(x0, x1, col) list(type = "rect", xref = "x", yref = "paper", x0 = x0, x1 = x1,
@@ -199,122 +234,219 @@ plot_ly(d, x = ~month) |>
          font = list(family = "Arial"), margin = list(t = 40))
 ```
 
-# Methods {#sec-methods}
+## Hypothesis testing methods {#sec-hyp-methods}
 
-The project combines two families of methods from DSAN 5100: classical hypothesis tests on the 13 markets, and time series models on the statewide monthly series. @tbl-methods maps each question to its test, the assumption we checked, and the fallback we used if the check failed.
+### Design
+
+Monthly take is strongly autocorrelated: a good month tends to follow a good month. Treating 300 months as 300 independent observations would make every p-value far too small. So each test first averages a market over a window and then works with 13 values, one per market. This costs power but keeps the p-values honest.
+
+For the 2008 crisis the windows are 2005 to 2007 (before), 2008 to 2009 (during) and 2010 to 2012 (after). For COVID they are July to December of 2017 to 2019, 2020 to 2021 and 2022 to 2024. Using only the second half of each year keeps the closure months out and makes every window cover the same season. @tbl-methods summarizes each test, the assumption it needs and the fallback used if the assumption fails. Every resampling step uses a fixed random seed (5100).
 
 ```{r}
 #| label: tbl-methods
-#| tbl-cap: "Questions, tests, assumption checks and fallbacks."
+#| tbl-cap: "Hypotheses, tests, assumption checks and fallbacks."
 data.frame(
-  Question = c("H1: did take change after each crisis?", "H3: did most markets recover?",
-               "H2: do concentrated markets earn more?", "H4: does the house keep a bigger share?",
-               "Time series: path, shocks, early warning"),
-  `Unit of analysis` = c("13 paired market differences (after minus before)",
-                         "Count of the 13 markets back at their pre-crisis level",
-                         "13 markets, each averaged over FY2000 to FY2025",
-                         "13 paired changes in hold, 2010-14 to 2021-25",
-                         "Statewide monthly take and unemployment"),
-  `Primary method` = c("Paired t-test", "Chi-square goodness of fit vs 50/50",
-                       "One-way ANOVA across HHI thirds; permutation test (above vs below median)",
-                       "Bootstrap 95% CI (10,000 resamples)",
-                       "Decomposition, ADF/KPSS, SARIMA, benchmarks, counterfactual forecast, CCF"),
+  Hypothesis = c("H1: take changed after each crisis", "H3: most markets recovered",
+                 "H2: concentrated markets earn more", "H4: the house keeps a bigger share"),
+  `Data` = c("13 paired differences (after minus before)", "Count of 13 markets at or above pre-crisis level",
+             "13 markets, each averaged over FY2000 to FY2025", "13 paired changes in hold, 2010-14 to 2021-25"),
+  `Primary test` = c("Paired t-test", "Chi-square goodness of fit vs 50/50",
+                     "One-way ANOVA across HHI thirds; permutation test", "Bootstrap 95% CI"),
   `Assumption checked` = c("Normal differences (Shapiro-Wilk, Q-Q)", "Expected count of at least 5 per cell",
-                           "Normal residuals (Shapiro-Wilk), equal variance (Fligner-Killeen)",
-                           "None needed (nonparametric)",
-                           "Stationarity; white, normal residuals (Ljung-Box, Q-Q)"),
+                           "Normal residuals (Shapiro-Wilk), equal variance (Fligner-Killeen)", "None needed"),
   `Fallback or check` = c("Wilcoxon signed-rank", "Exact binomial test",
-                          "Kruskal-Wallis; ANOVA without the Strip", "t interval for comparison",
-                          "Benchmarks (mean, naive, seasonal naive, drift)"),
+                          "Kruskal-Wallis; ANOVA without the Strip", "t interval for comparison"),
   check.names = FALSE) |>
   kable()
 ```
 
-## Why these designs
+### Paired t-test and Wilcoxon signed-rank (H1)
 
-**One value per market and period.** Monthly take is strongly autocorrelated: a good month tends to follow a good month. Treating 300 months as 300 independent observations would make every p-value far too small. So the tests average each market over a window and work with 13 values, one per market. This costs power but gives honest p-values.
+Each market is measured before and after the same crisis, so the two samples are paired. The paired t-test works on the differences $d_i = \text{after}_i - \text{before}_i$:
 
-**Crisis windows.** For the 2008 crisis we compare 2005 to 2007 (before) with 2010 to 2012 (after), with 2008 to 2009 as the "during" phase. For COVID we compare July to December of 2017 to 2019 with July to December of 2022 to 2024. Using only the second half of each year keeps the closure months out and makes every window cover the same season.
+$$
+t = \frac{\bar d}{s_d / \sqrt{n}}, \qquad df = n - 1 = 12,
+$$
 
-**Hold as a second outcome.** Take can move because players bet more or less. Hold, win divided by drop, measures the share of money brought to the table that the casino keeps, so it separates "players bet more" from "the house keeps more". Hold is far above blackjack's per-hand edge because chips are bet again and again before they leave the table.
+testing $H_0: \mu_d = 0$. It assumes the differences are roughly normal, which we check with the Shapiro-Wilk test and a Q-Q plot. The Wilcoxon signed-rank test drops that assumption: it ranks the $|d_i|$ and asks whether the positive and negative differences have similar rank sums. We report both.
 
-**Time series.** We model statewide real take (variable 1) and the Nevada unemployment rate (variable 2) following the course workflow: plot and describe, decompose, lag plots and ACF, ADF test (with KPSS as a check), log transform only if needed, ACF/PACF of the differenced series, a grid of hand-fitted models compared by AIC and BIC, `auto.arima()`, full `sarima()` diagnostics on two models per series, comparison with simple benchmarks on a 2018 to 2019 holdout, and a final 24-month forecast. Models are fit on January 1995 to December 2017, because a longer history before 2008 gives the model more seasons to learn from; the descriptive analysis still starts in 2000. We then use the chosen model in two extra ways: as a counterfactual (what take would have done without each shock) and in a prewhitened cross-correlation with unemployment.
+### Chi-square goodness of fit and the exact binomial test (H3)
 
-All analysis code is R in Quarto notebooks (`final_analysis/hypothesis_testing/5100_hypothesis_modified.qmd` and `final_analysis/notebooks/time_series_analysis_modified.qmd`), with a fixed random seed (5100) for every resampling step. This report reads the numbers those notebooks export, so no figure in the text is typed by hand.
+H3 counts how many of the 13 markets were back at or above their pre-crisis take. If a crisis left no lasting mark, each market would be equally likely to end above or below, so $H_0: \pi = 0.5$. The chi-square statistic compares observed and expected counts,
 
-# Modeling and assumption checks {#sec-model}
+$$
+\chi^2 = \sum_{j=1}^{2} \frac{(O_j - E_j)^2}{E_j}, \qquad df = 1,
+$$
 
-## Hypothesis tests
+and is only accurate when every $E_j \ge 5$. Here $E_j = 6.5$, so the condition holds only just. The exact binomial test computes the probability of a count at least as extreme as the one observed directly from the Binomial(13, 0.5) distribution, with no approximation, so we base the decision on it.
+
+### One-way ANOVA, Kruskal-Wallis and a permutation test (H2)
+
+The 13 markets are split into thirds by average HHI (low, medium, high). One-way ANOVA compares the group means through
+
+$$
+F = \frac{SS_{\text{between}} / (k - 1)}{SS_{\text{within}} / (N - k)}, \qquad \eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}},
+$$
+
+with $k = 3$ groups and $N = 13$ markets; $\eta^2$ is the share of variation the groups explain. ANOVA assumes normal residuals (Shapiro-Wilk) and equal variances (Fligner-Killeen, which is robust to non-normal data). If normality fails, the Kruskal-Wallis test [@kruskal1952] replaces the values with ranks and compares mean ranks instead.
+
+The proposal's own version of H2 asks whether above-median HHI markets earn more. We test it with a permutation test: if HHI does not matter, the "above" and "below" labels are exchangeable across markets, so we shuffle them 10,000 times, recompute the difference in mean take each time, and report the share of shuffles at least as large as the real difference (one-sided).
+
+### Bootstrap confidence interval (H4)
+
+Hold, $\text{win} / \text{drop}$, is the share of the money brought to the table that the casino keeps. It separates "players bet more" from "the house keeps more". Hold is far above blackjack's per-hand edge because chips are bet again and again before they leave the table. For each market we compute the change in hold from 2010 to 2014 to 2021 to 2025. The percentile bootstrap [@efron1979] resamples the 13 changes with replacement 10,000 times, computes the mean each time, and takes the 2.5th and 97.5th percentiles as the 95% confidence interval. It needs no normality assumption; we show the t interval beside it as a comparison, and repeat the test from 2015 to 2019 as a sensitivity check.
+
+### Multiple testing
+
+Five tests produce p-values (H1 and H3 for two crises each, and H2). Running several tests raises the chance of at least one false positive, so we also apply the Holm correction [@holm1979]: sort the p-values from smallest to largest and compare the $j$-th with $0.05 / (m - j + 1)$, stopping at the first that fails.
+
+## Time series methods {#sec-ts-methods}
+
+We model two monthly series, statewide real take and the Nevada unemployment rate, following the workflow of the course [@gamage2026; @shumway2017; @hyndman2021]. Models are fit on January 1995 to December 2017, because a longer history before 2008 gives the model more seasons to learn from, and tested on 2018 to 2019.
+
+**Decomposition.** Classical additive decomposition writes $y_t = T_t + S_t + R_t$: a trend from a centred 12-month moving average, a fixed seasonal pattern, and a remainder. The additive form fits when the seasonal swing does not grow with the level. Seasonal strength, $1 - \text{Var}(R) / \text{Var}(S + R)$, measures how much of the non-trend variation is seasonal, from 0 to 1. Because the method cannot handle missing values, it runs on January 1995 to February 2020.
+
+**Autocorrelation and stationarity.** The autocorrelation function (ACF) $\rho_k = \text{Corr}(y_t, y_{t-k})$ shows how strongly the series depends on its own past; lags outside $\pm 1.96/\sqrt{n}$ are significant. A slowly decaying ACF signals a non-stationary series, and spikes at lags 12, 24 and 36 signal seasonality. The augmented Dickey-Fuller (ADF) test [@dickey1979] fits
+
+$$
+\Delta y_t = \alpha + \beta t + \gamma y_{t-1} + \sum_{j=1}^{p} \delta_j \Delta y_{t-j} + \varepsilon_t
+$$
+
+and tests $H_0: \gamma = 0$ (a unit root, so non-stationary). The KPSS test [@kwiatkowski1992] reverses the hypotheses ($H_0$: stationary), so using both guards against the ADF's low power. We apply a log transform only if the variance grows with the level, and difference until the series is stationary.
+
+**SARIMA models.** A seasonal ARIMA$(p,d,q)(P,D,Q)_{12}$ model is
+
+$$
+\Phi_P(B^{12})\,\phi_p(B)\,(1-B)^d (1-B^{12})^D\, y_t = \Theta_Q(B^{12})\,\theta_q(B)\,\varepsilon_t,
+$$
+
+where $B$ is the backshift operator ($B y_t = y_{t-1}$), $\phi$ and $\Phi$ are the non-seasonal and seasonal autoregressive polynomials, $\theta$ and $\Theta$ the moving-average polynomials, and $\varepsilon_t$ white noise. We read candidate orders from the ACF (moving-average terms) and the partial ACF (autoregressive terms) of the differenced series, fit a grid of models, and rank them by
+
+$$
+\text{AIC} = -2\log L + 2k, \qquad \text{BIC} = -2\log L + k \log n,
+$$
+
+where $k$ is the number of parameters. BIC penalizes extra terms more heavily. We compare our choice with `auto.arima()`.
+
+**Diagnostics and benchmarks.** A good model leaves residuals that look like white noise. The Ljung-Box test [@ljung1978] checks the first $h = 24$ residual autocorrelations at once,
+
+$$
+Q = n(n+2) \sum_{k=1}^{h} \frac{\hat\rho_k^2}{n - k} \sim \chi^2_{h - m},
+$$
+
+where $m$ is the number of fitted coefficients; $p > 0.05$ means no evidence of leftover autocorrelation. We also inspect residual plots, the residual ACF and a Q-Q plot, and test coefficients with $z = \hat\beta / \text{SE}(\hat\beta)$. Forecasts on 2018 to 2019 are compared with four benchmarks (the mean of past months, naive, seasonal naive and drift) by $\text{MAE} = \frac{1}{h}\sum |e_t|$ and $\text{RMSE} = \sqrt{\frac{1}{h}\sum e_t^2}$.
+
+**Counterfactuals and cross-correlation.** To measure each shock, we fit the chosen model only on the months before it and forecast the following years; the forecast is what take would have done with no shock, and the gap between actual and forecast is the shock's effect. To ask whether unemployment leads take, we compute the cross-correlation function (CCF) of their yearly changes. Two series that share a business cycle look correlated at every lag, so we first prewhiten: fit an autoregressive model to unemployment and filter both series with it, so that any remaining spike at a negative lag would mean unemployment moves first.
+
+# Results {#sec-results}
+
+## H1: did take change after each crisis?
+
+The paired differences pass the normality check for both crises (Shapiro-Wilk p = `r pv(H["gfc_sw_p"])` for 2008 and `r pv(H["covid_sw_p"])` for COVID; Q-Q plots in @fig-qq-h1), so the paired t-test is valid.
+
+- **2008.** Take fell in all `r H["gfc_n_down"]` markets, by `r d0(abs(H["gfc_change"]))` a day on average (95% CI `r d0(H["gfc_ci_lo"])` to `r d0(H["gfc_ci_hi"])`; t-test p = `r pv(H["gfc_t_p"])`; Wilcoxon p = `r pv(H["gfc_w_p"])`). The average market went from `r d0(H["gfc_pre"])` before to `r d0(H["gfc_during"])` during and `r d0(H["gfc_post"])` after (@fig-phase).
+- **COVID.** Take rose by `r d0(H["covid_change"])` on average (95% CI `r d0(H["covid_ci_lo"])` to `r d0(H["covid_ci_hi"])`; t-test p = `r pv(H["covid_t_p"])`; Wilcoxon p = `r pv(H["covid_w_p"])`), with `r H["covid_n_up"]` of 13 markets higher (@fig-change). Over the same windows the number of tables fell by `r pc(abs(H["covid_tables_pct"]))` on average.
+
+![Average take before, during and after each crisis (mean of 13 markets, each weighted equally).](`r fig_hyp("h1_phase_means.png")`){#fig-phase fig-alt="Two lines across before, during and after phases. The 2008 line falls at each step; the COVID line rises at each step."}
+
+![Change in take after each crisis, by market. After 2008 every market fell; after COVID most rose.](`r fig_hyp("h1_market_change.png")`){#fig-change fig-alt="Dot plot of the change in take for 13 markets in two panels. In the 2008 panel all dots are left of zero; in the COVID panel most are right of zero."}
+
+**Interpretation.** The two crises moved take in opposite directions, and the COVID rise needs care. Statewide, total real blackjack win was `r dollar(yr(2019, "real_win") / 1e9, accuracy = 0.01)` billion in 2019 and `r dollar(yr(2023, "real_win") / 1e9, accuracy = 0.01)` billion in 2023, essentially the same, while take per table rose `r pc(100 * (yr(2023, "take") / yr(2019, "take") - 1))`. Players did not lose more money in total; the same money was spread over fewer tables. This fits casinos using the closure to retire their least busy tables.
+
+## H3: did most markets recover?
+
+The expected count under $H_0$ is 6.5 per cell, just above the rule of five, so the decision follows the exact binomial test.
+
+- **2008.** `r H["gfc_recovered"]` of 13 markets were back at their pre-crisis level by 2012 (chi-square p = `r pv(H["gfc_chi_p"])`; exact p = `r pv(H["gfc_binom_p"])`). Reject $H_0$.
+- **COVID.** `r H["covid_recovered"]` of 13 were (chi-square p = `r pv(H["covid_chi_p"])`; exact p = `r pv(H["covid_binom_p"])`). Fail to reject $H_0$ at the 5% level (@fig-h3).
+
+![How many of the 13 markets got back to their pre-crisis take, against a 50/50 split.](`r fig_hyp("h3_recovery_counts.png")`){#fig-h3 fig-alt="Bar chart of recovered and not-recovered markets. After 2008, 0 recovered and 13 did not; after COVID, 10 recovered and 3 did not. A dashed line marks 6.5."}
+
+**Interpretation.** The 2008 crisis was not a dip but a reset: no market recovered within three years. Ten of 13 markets above their old level after COVID is a clear majority, but 13 markets are too few to rule out a coin flip.
+
+## H2: do concentrated markets earn more?
+
+The ANOVA residuals fail the normality check (Shapiro-Wilk p = `r pv(H["hhi_sw_p"])`). Their Q-Q plot (@fig-qq-h2) shows one point far above the line: the Las Vegas Strip. Variances are similar across groups (Fligner-Killeen p = `r pv(H["hhi_fk_p"])`). Because normality fails, the Kruskal-Wallis test is the primary result.
 
 ```{r}
-#| label: tbl-hyp
-#| tbl-cap: "Hypothesis test results with assumption checks. Estimates are in December 2025 dollars per table per day, except H4 (percentage points of hold)."
-tab("hypothesis_summary.csv") |>
-  mutate(p = ifelse(is.na(p), "CI excludes 0", pv(p))) |>
+#| label: tbl-h2
+#| tbl-cap: "H2: take by HHI group and every version of the test."
+data.frame(
+  Statistic = c("Mean take, low-HHI third", "Mean take, medium-HHI third", "Mean take, high-HHI third",
+                "Kruskal-Wallis (primary)", "One-way ANOVA", "ANOVA without the Strip",
+                "Permutation test, above vs below median (one-sided)"),
+  Value = c(d0(H["hhi_low_take"]), d0(H["hhi_med_take"]), d0(H["hhi_high_take"]),
+            paste0("p = ", pv(H["kw_p"])),
+            sprintf("F = %s, p = %s, eta squared = %s", r2(H["anova_F"]), pv(H["anova_p"]), r2(H["eta_sq"])),
+            paste0("p = ", pv(H["anova_nostrip_p"])),
+            sprintf("difference = %s, p = %s", d0(H["perm_diff"]), pv(H["perm_p"])))) |>
   kable()
 ```
 
-**H1, paired t-test.** The 13 paired differences pass the normality check for both crises (Shapiro-Wilk p = `r pv(H["gfc_sw_p"])` for 2008 and `r pv(H["covid_sw_p"])` for COVID), so the paired t-test is valid; the Wilcoxon signed-rank test agrees in both cases. After 2008, take fell in all `r H["gfc_n_down"]` markets, by `r d0(abs(H["gfc_change"]))` a day on average (95% CI `r d0(H["gfc_ci_lo"])` to `r d0(H["gfc_ci_hi"])`, p = `r pv(H["gfc_t_p"])`). After COVID it rose by `r d0(H["covid_change"])` (95% CI `r d0(H["covid_ci_lo"])` to `r d0(H["covid_ci_hi"])`, p = `r pv(H["covid_t_p"])`), with `r H["covid_n_up"]` of 13 markets higher.
+Every version fails to reject $H_0$ (@tbl-h2, @fig-hhi). The low-HHI group is in fact the highest, because it holds the Strip and Reno, so the permutation difference is negative.
 
-**H3, chi-square.** Under "no lasting effect" each market is equally likely to end above or below its old level, so the expected count is 6.5 per cell. That passes the rule of five, but only just, so we also report the exact binomial test and base the decision on it. After 2008, `r H["gfc_recovered"]` of 13 markets recovered (exact p = `r pv(H["gfc_binom_p"])`). After COVID, `r H["covid_recovered"]` of 13 did (chi-square p = `r pv(H["covid_chi_p"])`, exact p = `r pv(H["covid_binom_p"])`), a clear majority that 13 markets cannot distinguish from a coin flip at the 5% level.
+![Take by ownership concentration. Each market averaged over FY2000 to FY2025; dashed lines are group means.](`r fig_hyp("h2_hhi_groups.png")`){#fig-hhi fig-alt="Lollipop chart of take for 13 markets in three HHI groups. The low-HHI group, which contains the Strip, has the highest mean."}
 
-**H2, ANOVA.** The residuals fail the normality check (Shapiro-Wilk p = `r pv(H["hhi_sw_p"])`). The Q-Q plot shows why: one point, the Las Vegas Strip, sits far above the line. Variances are similar across groups (Fligner-Killeen p = `r pv(H["hhi_fk_p"])`). Because normality fails, the Kruskal-Wallis test is the primary result (p = `r pv(H["kw_p"])`). The ANOVA (F = `r round(H["anova_F"], 2)`, p = `r pv(H["anova_p"])`), the ANOVA without the Strip (p = `r pv(H["anova_nostrip_p"])`) and the one-sided permutation test of the proposal's version (p = `r pv(H["perm_p"])`, with 10,000 shuffles and the market as the exchangeable unit) all agree: no evidence that concentration raises take.
+**Interpretation.** Location, not ownership, separates markets. A Strip table wins more than twice as much as a table almost anywhere else, whoever owns the casino. The HHI groups explain about `r pc(100 * H["eta_sq"])` of the variation, but with 13 markets that is within what chance produces. The test has little power, the ownership data is partly a draft and pit square footage is a proxy, so this is "no evidence of an effect", not proof of none.
 
-**H4, bootstrap.** Resampling the 13 market changes in hold 10,000 times gives a 95% interval of `r round(H["hold_ci_lo"], 2)` to `r round(H["hold_ci_hi"], 2)` percentage points, close to the t interval (`r round(H["hold_t_lo"], 2)` to `r round(H["hold_t_hi"], 2)`). A sensitivity check that starts from 2015 to 2019 instead gives a smaller but still positive rise of `r sprintf("%+.2f", H["hold15_change"])` points (CI `r round(H["hold15_ci_lo"], 2)` to `r round(H["hold15_ci_hi"], 2)`).
+## H4: does the house keep a bigger share?
+
+Average hold rose from `r r2(H["hold_early"])`% in 2010 to 2014 to `r r2(H["hold_recent"])`% in 2021 to 2025, a change of `r sprintf("%+.2f", H["hold_change"])` percentage points (bootstrap 95% CI `r r2(H["hold_ci_lo"])` to `r r2(H["hold_ci_hi"])`; t interval `r r2(H["hold_t_lo"])` to `r r2(H["hold_t_hi"])`), with `r H["hold_n_up"]` of 13 markets higher (@fig-hold). The interval excludes zero, so we reject $H_0$. From 2015 to 2019 instead, the rise is smaller, `r sprintf("%+.2f", H["hold15_change"])` points (CI `r r2(H["hold15_ci_lo"])` to `r r2(H["hold15_ci_hi"])`), but still above zero.
+
+![Bootstrap distribution of the average change in hold. The whole 95% interval lies above zero.](`r fig_hyp("h4_bootstrap_hold.png")`){#fig-hold fig-alt="Histogram of 10,000 bootstrap means of the change in hold, centered near 1.8 points, with the 95% interval from about 0.9 to 2.8 shaded and well to the right of zero."}
+
+**Interpretation.** On a game whose per-hand edge is measured in tenths of a percent, nearly two extra points of hold is a large change. Our data cannot say why. Rule changes such as 6:5 payouts and continuous shufflers are plausible causes [@wizard], but NGCB does not report which tables use them.
+
+## Summary of the hypothesis tests
 
 ```{r}
-#| label: holm
-p_family <- c(`H1 2008` = H[["gfc_t_p"]], `H1 COVID` = H[["covid_t_p"]],
-              `H3 2008` = H[["gfc_binom_p"]], `H3 COVID` = H[["covid_binom_p"]], `H2` = H[["kw_p"]])
-holm <- p.adjust(p_family, "holm")
+#| label: tbl-hyp
+#| tbl-cap: "Hypothesis test results with assumption checks, and Holm-adjusted p-values across the five tests. Estimates in December 2025 dollars per table per day, except H4 (percentage points of hold)."
+st <- tab("hypothesis_summary.csv")
+st$`Holm p` <- c(pv(holm[["H1 2008"]]), pv(holm[["H1 COVID"]]), pv(holm[["H3 2008"]]),
+                 pv(holm[["H3 COVID"]]), pv(holm[["H2"]]), "n/a")
+st |> mutate(p = ifelse(is.na(p), "CI excludes 0", pv(p))) |> kable()
 ```
 
-**Multiple testing.** We ran five tests that produce p-values. With a Holm correction across them, the two 2008 results stay significant (adjusted p = `r pv(holm[["H1 2008"]])` and `r pv(holm[["H3 2008"]])`), while the COVID rise in take does not (adjusted p = `r pv(holm[["H1 COVID"]])`). We therefore treat the 2008 findings as firm and the COVID rise as suggestive. H4 rests on a confidence interval rather than a p-value and is not part of the family.
+With the Holm correction, the two 2008 results stay significant (adjusted p = `r pv(holm[["H1 2008"]])` and `r pv(holm[["H3 2008"]])`), while the COVID rise in take does not (adjusted p = `r pv(holm[["H1 COVID"]])`). We treat the 2008 findings as firm and the COVID rise as suggestive. H4 rests on a confidence interval, not a p-value, and is outside the family.
 
 ## Time series
 
 ### Exploration and decomposition
 
-```{r}
-#| label: ts-setup
-cand <- tab("ts_take_candidates.csv")
-ord  <- function(r) sprintf("(%d,%d,%d)(%d,%d,%d)[12]", r$p, r$d, r$q, r$P, r$D, r$Q)
-m1 <- ord(cand[1, ]); m2 <- ord(cand[2, ])
-nvb <- tab("ts_nv_best.csv")
-nv_ord <- function(dd) { r <- nvb[nvb$d == dd, ]; sprintf("(%d,%d,%d)", r$p, r$d, r$q) }
-```
+Take has no single trend but long level shifts: high before 2008, a deep trough around 2010 to 2013, and a higher level after the 2021 reopening (@fig-ts-eda). Unemployment mirrors it over the business cycle, peaking at 13.4% in 2010 and spiking to 30.5% in April 2020.
 
-Statewide take has no single trend but long level shifts: high before 2008, a deep trough around 2010 to 2013, and a higher level after the 2021 reopening (@fig-plotly). Unemployment moves the opposite way over the business cycle, peaking at 13.4% in 2010 and spiking to 30.5% in April 2020.
+![Real blackjack take (top) and the Nevada unemployment rate (bottom), January 1995 to September 2026.](`r fig_ts("ts_take_unemployment.png")`){#fig-ts-eda fig-alt="Two stacked line charts. Take falls through the Great Recession and jumps after 2021; unemployment peaks in 2010 and spikes in 2020."}
 
-The classical additive decomposition (@fig-decomp), run on January 1995 to February 2020 so the closure gap does not enter it, shows a seasonal swing that does not grow with the level, so the additive form fits. February is the strongest month (`r sprintf("%+.0f", TS["seas_feb"])` dollars above trend) and June the weakest (`r sprintf("%+.0f", TS["seas_jun"])`). Seasonality is real but weak: its strength is `r round(TS["seas_strength"], 2)` on a 0 to 1 scale, against `r round(TS["trend_strength"], 2)` for the trend. Most month-to-month movement is noise. The usual caveats of classical decomposition apply: it loses six months at each end, assumes the seasonal pattern is fixed, and is not robust to outliers.
+The additive decomposition (@fig-decomp) fits because the seasonal swing does not grow with the level. February is the strongest month (`r sprintf("%+.0f", TS["seas_feb"])` dollars above trend) and June the weakest (`r sprintf("%+.0f", TS["seas_jun"])`; full pattern in @fig-seasonal). Seasonal strength is `r r2(TS["seas_strength"])` and trend strength `r r2(TS["trend_strength"])`: seasonality is real but weak, and most month-to-month movement is noise. Classical decomposition loses six months at each end, fixes the seasonal pattern and is not robust to outliers, so we read it as a description, not a model.
 
 ![Classical additive decomposition of statewide real take, January 1995 to February 2020.](`r fig_rep("ts_decomposition.png")`){#fig-decomp fig-alt="Four-panel decomposition: observed take, a trend with a 2007 peak and a 2010 trough, a small repeating seasonal pattern, and a noisy remainder."}
 
-### Stationarity, transformation and differencing
+### Stationarity and transformation
 
-The ACF of take in levels decays slowly and has bumps at lags 12 and 24 (`r round(TS["acf_lag12"], 2)` and `r round(TS["acf_lag24"], 2)`), the signature of level shifts plus an annual pattern (@fig-acf, top). The ADF and KPSS tests, which have opposite null hypotheses, agree with that reading (@tbl-stationarity). Take needs one seasonal difference; log unemployment needs two ordinary differences.
+The ACF of take in levels decays slowly with bumps at lags 12 and 24 (`r r2(TS["acf_lag12"])` and `r r2(TS["acf_lag24"])`; @fig-acf, top), the signature of level shifts plus an annual pattern. ADF and KPSS agree (@tbl-stationarity): take needs one seasonal difference, and log unemployment needs two ordinary differences.
 
 ```{r}
 #| label: tbl-stationarity
-#| tbl-cap: "Stationarity tests on the 1995-2017 training data. ADF: H0 = unit root (p < 0.05 means stationary). KPSS: H0 = stationary (p < 0.05 means not stationary). tseries reports KPSS p-values truncated to the range 0.01 to 0.10."
+#| tbl-cap: "Stationarity tests on the 1995-2017 training data. ADF: H0 = unit root. KPSS: H0 = stationary. tseries reports KPSS p-values truncated to the range 0.01 to 0.10."
 data.frame(
   Series = c("Take, levels", "Take, seasonal difference (lag 12)", "Log unemployment, levels",
              "Log unemployment, first difference", "Log unemployment, second difference"),
   `ADF p` = pv(TS[c("adf_take", "adf_take_d12", "adf_nv", "adf_nv_d1", "adf_nv_d2")]),
   `KPSS p` = pv(TS[c("kpss_take", "kpss_take_d12", "kpss_nv", "kpss_nv_d1", "kpss_nv_d2")]),
+  Reading = c("Not stationary (ADF borderline, KPSS rejects)", "Stationary", "Not stationary",
+              "Still not stationary", "Stationary"),
   check.names = FALSE) |>
-  mutate(`Reading` = c("Borderline, KPSS rejects: not stationary", "Stationary", "Not stationary",
-                       "Still not stationary", "Stationary")) |>
   kable(row.names = FALSE)
 ```
 
-We applied a log only where it helped. For take, the ratio of the spread after 2007 to before is `r round(TS["spread_take_raw"], 2)` on the original scale and `r round(TS["spread_take_log"], 2)` on the log scale, so the log does not stabilize variance and take stays unlogged. For unemployment the ratio falls from `r round(TS["spread_nv_raw"], 2)` to `r round(TS["spread_nv_log"], 2)`, so we model it on the log scale, which also keeps forecasts above zero. The twice-differenced log unemployment series has a lag-1 ACF near −0.6, a possible sign of over-differencing; its MA(1) coefficient of about −0.44 (far from −1) and falling standard deviation argue that d = 2 is still appropriate.
+A log helps only unemployment. The ratio of the spread after 2007 to before is `r r2(TS["spread_take_raw"])` for take on the original scale and `r r2(TS["spread_take_log"])` on the log scale, so take stays unlogged; for unemployment it falls from `r r2(TS["spread_nv_raw"])` to `r r2(TS["spread_nv_log"])`, so unemployment is modeled on the log scale. The twice-differenced log unemployment series has a lag-1 ACF near −0.6, a possible sign of over-differencing, but its MA(1) coefficient of about −0.44 is far from −1 and its standard deviation falls, so d = 2 stands.
 
-![ACF of take in levels (top), and ACF and PACF after a seasonal difference. One negative spike at lag 12 in the ACF and decaying seasonal PACF spikes point to a seasonal MA(1).](`r fig_rep("ts_acf_pacf.png")`){#fig-acf fig-alt="Three correlogram panels. The level ACF decays slowly with seasonal bumps; after seasonal differencing the ACF has a single negative spike at lag 12 and the PACF has spikes at lags 12, 24, 36 and 48."}
+![ACF of take in levels (top), and ACF and PACF after a seasonal difference.](`r fig_rep("ts_acf_pacf.png")`){#fig-acf fig-alt="Three correlogram panels. The level ACF decays slowly with seasonal bumps; after seasonal differencing the ACF has a single negative spike at lag 12 and the PACF has spikes at lags 12, 24, 36 and 48."}
 
 ### Model selection
 
-After the seasonal difference, the single negative ACF spike at lag 12 and the decaying PACF spikes at 12, 24, 36 and 48 point to a seasonal MA(1), so Q = 1 and P = 0. Short-lag spikes run through lag 4 in the PACF, so we searched p and q from 0 to 3 and P and Q from 0 to 2, with d = 0 and D = 1, keeping the total order at 10 or less. @tbl-candidates shows the best five of the grid.
+After the seasonal difference, one negative ACF spike at lag 12 and decaying PACF spikes at 12, 24, 36 and 48 point to a seasonal MA(1) (Q = 1, P = 0). Short-lag PACF spikes run through lag 4, so we searched p and q from 0 to 3 and P and Q from 0 to 2, with d = 0 and D = 1 and a total order of at most 10 (@tbl-candidates).
 
 ```{r}
 #| label: tbl-candidates
@@ -325,7 +457,7 @@ cand |> head(5) |>
   kable(row.names = FALSE)
 ```
 
-`r m1` has the lowest BIC, with `r m2` a near tie, so both go forward to diagnostics. `auto.arima()` with default settings chose a model without seasonal differencing because its built-in seasonality test returned D = 0 (@tbl-auto). Its AIC is not comparable to ours because it is fit on a different number of observations. Forcing D = 1, `auto.arima()` lands on a larger model that our manual choice beats on both AIC and BIC, and whose extra seasonal AR term is not significant. We keep D = 1 because the raw ACF is clearly significant at lags 12 and 24.
+`r m1` has the lowest BIC, with `r m2` a near tie, so both go forward. Default `auto.arima()` chose a model with no seasonal differencing, because its built-in test returned D = 0 (@tbl-auto); its AIC is not comparable to ours because it uses a different number of observations. Forced to D = 1, `auto.arima()` lands on a larger model that our choice beats on both AIC and BIC. We keep D = 1 because the raw ACF is clearly significant at lags 12 and 24. For unemployment the best model is `r nv_ord(1)` with d = 1 and `r nv_ord(2)` with d = 2; AIC cannot be compared across different d, so the holdout decides between them.
 
 ```{r}
 #| label: tbl-auto
@@ -333,25 +465,37 @@ cand |> head(5) |>
 tab("ts_auto_compare.csv") |> mutate(AIC = round(AIC, 2), BIC = round(BIC, 2)) |> kable(row.names = FALSE)
 ```
 
-For unemployment, the best model with d = 1 is `r nv_ord(1)` and the best with d = 2 is `r nv_ord(2)`. AIC cannot be compared across different orders of differencing, so one model per d goes forward, and the holdout decides between them.
+### Parameters
+
+```{r}
+#| label: tbl-coef
+#| tbl-cap: "Estimated coefficients of the two shortlisted take models (training data). z = estimate / standard error."
+cf |> filter(model %in% c("take1", "take2")) |>
+  transmute(Model = ifelse(model == "take1", m1, m2), Term = term,
+            Estimate = round(estimate, 3), SE = round(se, 3), z = round(z, 2),
+            p = ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))) |>
+  kable(row.names = FALSE)
+```
+
+All coefficients in both models are significant (@tbl-coef). The two models describe the same dynamics in different ways. In `r m1` a single AR term of `r round(co("take1", "ar1"), 2)` carries the persistence: close to one, so a shock to take fades only very slowly. In `r m2` persistence is split across two AR terms that sum to `r round(co("take2", "ar1") + co("take2", "ar2"), 2)`, almost the same total. Both share a seasonal MA term (`r round(co("take1", "sma1"), 2)` and `r round(co("take2", "sma1"), 2)`), which removes most of the seasonal pattern left after differencing. Because the two models carry the same information and BIC barely separates them, we keep the first.
 
 ### Diagnostics
 
 ```{r}
 #| label: tbl-diag
 #| tbl-cap: "Residual diagnostics for the four shortlisted models (training data). Ljung-Box at lag 24, degrees of freedom adjusted for the fitted coefficients."
+lbk <- c("lb_take1", "lb_take2", "lb_nv1", "lb_nv2")
 data.frame(
   Model = c(paste("Take", m1), paste("Take", m2),
             paste("Log unemployment", nv_ord(1)), paste("Log unemployment", nv_ord(2))),
-  `Ljung-Box p` = pv(TS[c("lb_take1", "lb_take2", "lb_nv1", "lb_nv2")]),
+  `Ljung-Box p` = pv(TS[lbk]),
   `Shapiro-Wilk p` = pv(TS[c("sw_take1", "sw_take2", "sw_nv1", "sw_nv2")]),
+  Verdict = ifelse(TS[lbk] > 0.05, "Residuals look like white noise", "Some autocorrelation left"),
   check.names = FALSE) |>
-  mutate(Verdict = ifelse(TS[c("lb_take1", "lb_take2", "lb_nv1", "lb_nv2")] > 0.05,
-                          "Residuals look like white noise", "Some autocorrelation left")) |>
   kable(row.names = FALSE)
 ```
 
-Both take models pass. For `r m1` (@fig-resid), every coefficient is significant at the 1% level, residuals scatter around zero with no pattern, the residual ACF stays inside the bounds apart from a marginal spike at lag 17, and the histogram and Q-Q plot look normal. Its AR coefficient of `r round(TS["ar1_take1"], 2)` is close to one, which says take is very persistent: once it shifts, it stays shifted. Neither unemployment model fully whitens its residuals, mostly because of spikes at lags 17 and 23, so its prediction intervals should be read as approximate.
+Both take models pass (@tbl-diag). For `r m1` (@fig-resid), residuals scatter around zero with no pattern, the residual ACF stays inside the bounds apart from a marginal spike at lag 17, and the distribution looks normal. Neither unemployment model fully whitens its residuals, mainly because of spikes at lags 17 and 23 (@fig-resid-nv), so its prediction intervals are approximate.
 
 ![Residual diagnostics for take model `r m1`: residuals over time, residual ACF, and residual distribution.](`r fig_rep("ts_resid_take1.png")`){#fig-resid fig-alt="Residual diagnostic panel: residuals over time centered on zero, an ACF with nearly all spikes inside the bounds, and a bell-shaped histogram."}
 
@@ -359,97 +503,94 @@ Both take models pass. For `r m1` (@fig-resid), every coefficient is significant
 
 ```{r}
 #| label: tbl-bench
-#| tbl-cap: "Forecast errors on the 2018-2019 holdout (24 months), sorted by MAE. RMSE is the square root of the MSE."
+#| tbl-cap: "Forecast errors on the 2018-2019 holdout (24 months), sorted by MAE."
 bt <- tab("ts_benchmark_take.csv") |> mutate(RMSE = sqrt(MSE), Series = "Real take (dollars)")
 bn <- tab("ts_benchmark_nv.csv") |> mutate(RMSE = sqrt(MSE), Series = "Unemployment (points)")
 bind_rows(bt, bn) |>
-  transmute(Series, Method, MAE = format(signif(MAE, 3), drop0trailing = TRUE), RMSE = format(signif(RMSE, 3), drop0trailing = TRUE)) |>
+  transmute(Series, Method, MAE = format(signif(MAE, 3), drop0trailing = TRUE),
+            RMSE = format(signif(RMSE, 3), drop0trailing = TRUE)) |>
   kable(row.names = FALSE)
 ```
 
-On the 2018 to 2019 holdout the plain mean of past months beat both SARIMA models for take (@tbl-bench, @fig-bench). That is less damning than it sounds: the 2018 to 2019 average (`r d0(TS["test_mean"])`) sat within half a percent of the training mean (`r d0(TS["train_mean"])`), so a flat line at the long-run average was almost the ideal forecast for that window, and the seasonal pattern is too weak to pay for itself. The SARIMA still beats the seasonal naive by a wide margin and is the only method that gives a seasonal shape and honest intervals. For unemployment, the d = 2 model won, because the test window was a smooth decline that rewards momentum.
+For take, the plain mean of past months beat both SARIMA models (@tbl-bench, @fig-bench). The 2018 to 2019 average (`r d0(TS["test_mean"])`) sat within half a percent of the training mean (`r d0(TS["train_mean"])`), so a flat line was nearly ideal for that window, and the seasonal pattern is too weak to pay for itself. The SARIMA still beats the seasonal naive by a wide margin and is the only method that gives a seasonal shape and prediction intervals. For unemployment the d = 2 model won, because the test window was a smooth decline that rewards momentum.
 
 ![Forecasting 2018 and 2019 from data up to 2017. The mean of past months (orange) edges out the SARIMA (blue).](`r fig_ts("ts_benchmark_take.png")`){#fig-bench fig-alt="Actual take from 2015 to 2019 with forecasts for 2018 and 2019 from the mean benchmark in orange, the SARIMA in blue and other benchmarks in gray."}
 
-# Results and interpretation {#sec-results}
+### How far the shocks pushed take off course
 
-The modeling above answers each question on its own. Read together, the results tell one story in four acts.
-
-## Act I: the 2008 crisis left a permanent mark
-
-Before the 2008 crisis, the average market's table won `r d0(H["gfc_pre"])` a day. During the crisis that fell to `r d0(H["gfc_during"])`, and three years later it was lower still, at `r d0(H["gfc_post"])` (@fig-phase). Every one of the 13 markets ended lower, and none had recovered by 2012. The time series tells the same story from a different angle: a SARIMA fit only on the months before 2008 expected take to carry on near its old level. Instead, from 2008 to 2012 take ran `r d0(abs(TS["gap_2008"]))` a day below that forecast on average, and below even the 95% prediction interval in `r pc(100 * TS["out_2008"])` of those 60 months (@fig-shock).
-
-![Average take before, during and after each crisis (mean of 13 markets, each weighted equally).](`r fig_hyp("h1_phase_means.png")`){#fig-phase fig-alt="Two lines across before, during and after phases. The 2008 line falls at each step; the COVID line rises at each step."}
-
-This was not a dip but a reset. The recession cut what visitors were willing to stake, and the AR coefficient near one says that once take shifts, it stays shifted.
-
-## Act II: COVID raised take per table, mostly by removing tables
-
-COVID was the larger shock, yet take came out of it higher. The average market went from `r d0(H["covid_pre"])` before to `r d0(H["covid_post"])` after, and `r H["covid_n_up"]` of 13 markets rose (@fig-change). The counterfactual forecast shows take running `r d0(TS["gap_covid_min"])` to `r d0(TS["gap_covid_max"])` a day above its pre-COVID path in each year from 2021 to 2024.
-
-![Change in take after each crisis, by market. After 2008 every market fell; after COVID most rose.](`r fig_hyp("h1_market_change.png")`){#fig-change fig-alt="Dot plot of the change in take for 13 markets in two panels. In the 2008 panel all dots are left of zero; in the COVID panel most are right of zero."}
-
-Critical thinking matters here, because "the house wins more after COVID" is not the right reading. Over the same windows the number of tables fell by `r pc(abs(H["covid_tables_pct"]))` on average. Statewide, total real blackjack win was `r dollar(yr(2019, "real_win") / 1e9, accuracy = 0.01)` billion in 2019 and `r dollar(yr(2023, "real_win") / 1e9, accuracy = 0.01)` billion in 2023, essentially the same, while take per table rose `r pc(100 * (yr(2023, "take") / yr(2019, "take") - 1))`. Players did not lose more money in total; the same money was spread over fewer tables. This fits casinos using the closure to retire their least busy tables, which makes the survivors look more productive. This is also why the COVID result is weaker statistically: it does not survive the Holm correction, and the recovery count (`r H["covid_recovered"]` of 13) is not significant.
+Fit only on the months before 2008, the model expected take to carry on near its old level. Instead, from 2008 to 2012 take ran `r d0(abs(TS["gap_2008"]))` a day below that forecast on average, `r d0(TS["gap_2008_min"])` to `r d0(TS["gap_2008_max"])` below in each year from 2009, and below even the 95% prediction interval in `r pc(100 * TS["out_2008"])` of the 60 months (@fig-shock). After COVID, take ran `r d0(TS["gap_covid_min"])` to `r d0(TS["gap_covid_max"])` a day above its pre-COVID path in each year from 2021 to 2024. Both results agree with H1 and H3.
 
 ![Where take was heading before each shock (blue, with 95% band) and where it went (orange).](`r fig_ts("ts_shock_counterfactual.png")`){#fig-shock fig-alt="Two panels comparing forecast and actual take. After 2008 actual take runs well below the forecast band; after COVID it runs above the forecast."}
 
-## Act III: location matters, ownership does not
+### Final forecasts
 
-If consolidation gave casinos pricing power, markets with fewer owners should earn more per table. They do not. The low-HHI third of markets earned `r d0(H["hhi_low_take"])` a day on average, the medium third `r d0(H["hhi_med_take"])` and the high third `r d0(H["hhi_high_take"])` (@fig-hhi). If anything the pattern runs the wrong way, because the least concentrated group holds the Strip and Reno. The HHI groups explain about `r pc(100 * H["eta_sq"])` of the variation between markets, but with 13 markets that is well within what chance produces.
-
-![Take by ownership concentration. Each market averaged over FY2000 to FY2025; dashed lines are group means.](`r fig_hyp("h2_hhi_groups.png")`){#fig-hhi fig-alt="Lollipop chart of take for 13 markets in three HHI groups. The low-HHI group, which contains the Strip, has the highest mean."}
-
-What separates markets is where they are. A Strip table wins more than twice as much as a table almost anywhere else, whoever owns the casino, because of who walks past it: high-stakes visitors on trips, not locals on a weeknight. The lesson for policy is that HHI, a standard antitrust screen, says little about table-game economics at this scale. We are careful not to over-read this: the test has little power with 13 markets, the ownership data is partly a draft, and pit square footage is only a proxy for blackjack share.
-
-## Act IV: the house keeps a bigger share of each dollar
-
-Take can move because players bet more or less. Hold separates that out, and it has risen. The average market kept `r round(H["hold_early"], 2)`% of the drop in 2010 to 2014 and `r round(H["hold_recent"], 2)`% in 2021 to 2025, a rise of `r round(H["hold_change"], 2)` points (bootstrap 95% CI `r round(H["hold_ci_lo"], 2)` to `r round(H["hold_ci_hi"], 2)`), with `r H["hold_n_up"]` of 13 markets higher (@fig-hold). On a game where the per-hand edge is measured in tenths of a percent, nearly two extra points of hold is a large change in what a night at the table costs.
-
-![Bootstrap distribution of the average change in hold. The whole 95% interval lies above zero.](`r fig_hyp("h4_bootstrap_hold.png")`){#fig-hold fig-alt="Histogram of 10,000 bootstrap means of the change in hold, centered near 1.8 points, with the 95% interval from about 0.9 to 2.8 shaded and well to the right of zero."}
-
-Our data cannot say why. Rule changes are a plausible cause: tables that pay 6:5 instead of 3:2 for a blackjack, continuous shuffling machines and dealers hitting soft 17 all raise the house edge. NGCB does not report which tables use which rules, so we flag this as a hypothesis for future work, not a finding.
-
-## Looking ahead: a flat, seasonal future with no early warning
-
-Refit on all the data, `r m1` forecasts a flat level with a seasonal shape: about `r d0(TS["fc_y1"])` a day on average over the next 12 months and `r d0(TS["fc_y2"])` over the following 12, a little below the `r d0(TS["last12"])` of the last 12 observed months (@fig-forecast). The 95% interval runs from `r d0(TS["fc_lo_start"])` to `r d0(TS["fc_hi_start"])` in the first month and widens to `r d0(TS["fc_lo_end"])` to `r d0(TS["fc_hi_end"])` by September 2028. That band is wider than the whole seasonal swing, so individual months cannot be told apart. Because the plain mean won the holdout, we read the forecast as "no growth", not as a precise monthly path.
+Refit on all the data, `r m1` forecasts a flat level with a seasonal shape: about `r d0(TS["fc_y1"])` a day on average over the next 12 months and `r d0(TS["fc_y2"])` over the following 12, a little below the `r d0(TS["last12"])` of the last 12 observed months (@fig-forecast). The 95% interval runs from `r d0(TS["fc_lo_start"])` to `r d0(TS["fc_hi_start"])` in the first month and `r d0(TS["fc_lo_end"])` to `r d0(TS["fc_hi_end"])` by September 2028, wider than the whole seasonal swing. Because the mean won the holdout, the forecast should be read as "no growth", not as a precise monthly path.
 
 ![24-month forecast of real take, October 2026 to September 2028, with 80% and 95% prediction intervals.](`r fig_ts("ts_forecast_take.png")`){#fig-forecast fig-alt="Real take from 2017 to 2026 followed by a 24-month forecast that stays near 1,700 dollars with a seasonal wiggle and a wide shaded interval."}
 
-Could unemployment warn us of the next shock? Before prewhitening, unemployment and take look correlated at every lag (about `r round(TS["ccf_raw_mean"], 2)`), but that is only two series riding the same business cycle. After both are prewhitened with the same AR filter, `r TS["ccf_n_out"]` of 25 lags crosses the significance bound (@fig-ccf), about what chance alone would give. Unemployment moves with take over the cycle, but it does not move first. It is not a usable early warning.
+The unemployment model `r nv_ord(2)` on the log scale extrapolates recent momentum: from `r r2(TS["nv_last"])`% in September 2026 to `r r2(TS["nv_fc_2027"])`% in September 2027 and `r r2(TS["nv_fc_2028"])`% in September 2028 (@fig-forecast-nv). The later values fall below anything in the sample, so we trust the first several months and treat 2028 as a lower bound on where unemployment is heading, not a prediction.
+
+![24-month forecast of the Nevada unemployment rate, ARIMA on the log scale, with 80% and 95% prediction intervals.](`r fig_ts("ts_forecast_unemployment.png")`){#fig-forecast-nv fig-alt="Nevada unemployment from 2017 to 2026 followed by a forecast that declines steadily with a widening shaded interval."}
+
+### Does unemployment lead take?
+
+Before prewhitening, unemployment and take are correlated at every lag (about `r r2(TS["ccf_raw_mean"])`), because both ride the business cycle. After prewhitening, the largest correlation is `r r2(TS["ccf_max"])` at lag `r TS["ccf_max_lag"]`, against a bound of `r r2(TS["ccf_bound"])`, and only `r TS["ccf_n_out"]` of 25 lags crosses the bound, about what chance alone would give (@fig-ccf). Unemployment moves with take over the cycle but does not move first.
 
 ![Cross-correlation of yearly changes in unemployment and take, before and after prewhitening (1995 to February 2020).](`r fig_ts("ts_ccf_unemployment.png")`){#fig-ccf fig-alt="Two cross-correlation panels. Before prewhitening most lags are significantly negative; after prewhitening nearly all lags fall inside the dashed bounds."}
 
-# Conclusion {#sec-conclusion}
+# Conclusions {#sec-conclusion}
 
-**What we found, in plain terms.** After inflation, an average Nevada blackjack table wins about what it did in 2000, roughly \$1,700 a day. Under that flat surface, three forces were at work. The 2008 crisis knocked take down in every market, and it stayed down for years. COVID did the opposite on paper, raising take per table, but only because casinos came back with far fewer tables; total money won barely changed. Who owns the casinos does not explain why some markets earn more than others, but where the table sits does: the Strip earns twice as much per table as anywhere else. And across markets, the house now keeps a larger share of every dollar players bring to the table.
+After inflation, an average Nevada blackjack table wins about what it did in 2000: roughly \$1,700 a day. That flat line hides three very different stories.
 
-**What it means.**
+**The 2008 crisis left a lasting scar.** When the recession hit, every market in Nevada saw its tables earn less, and none had bounced back three years later. The damage did not fade with the headlines. For anyone planning a casino's future, the lesson is that a deep downturn can lower what the business earns for years, not months.
 
-- *For regulators and the state:* ownership concentration, the usual worry in a consolidating industry, is not what drives table-game returns here. Table supply and visitor mix are. Gaming tax revenue from blackjack depends far more on how many visitors come than on who owns the casinos.
-- *For operators:* fewer, busier tables earn more each, and the post-COVID table count shows the industry has learned this. Take is persistent, so a shock's damage lasts; planning should assume slow recoveries.
-- *For players:* the game has become more expensive. Rising hold means a night at the table costs more than it did a decade ago, even for a player who would always hit that soft 16.
+**COVID looked like good news for casinos, but mostly was not.** After reopening, each table earned more than before. But casinos came back with far fewer tables, and the total amount players lost at blackjack barely changed. The same money was simply spread over fewer tables. Casinos learned to run leaner, and for the state the money flowing through the pit stayed about the same. This finding is also the least certain of our results: the evidence for it is weaker than for 2008, and once we account for running several tests at once it no longer stands on its own.
 
-**Limits.** These are associations, not causes: 13 markets share one state economy, so we cannot separate a crisis from everything else that happened at the same time. The ownership data is partly a draft, and pit square footage is a proxy. The COVID results rest on only four post-reopening years and do not survive a correction for multiple testing. The forecasting holdout covers one calm two-year window.
+**Where a table sits matters more than who owns it.** A table on the Las Vegas Strip earns more than twice what a table almost anywhere else earns. Markets owned by just a few companies did not earn more per table than markets with many owners. For regulators, worry about consolidation is not wasted, but it is not what drives how much the house wins at blackjack. Visitors are.
 
-**Next steps.** Monthly visitor counts from the LVCVA would let us test whether visitor volume, rather than unemployment, leads take. Property-level win data, or a record of which tables use 6:5 payouts, would let us test whether rule changes explain the rise in hold. A verified ownership panel would give H2 a fair second chance.
+**The house keeps a bigger share of every dollar.** Across Nevada, casinos now keep nearly two cents more of every dollar players bring to the table than they did a decade ago. On a game famous for giving careful players a fair shot, that is a real price increase. A player who always hits that soft 16 is still playing a more expensive game than ten years ago, most likely because of rule changes like smaller payouts for a blackjack.
+
+**What we cannot say.** These results show patterns, not causes. All 13 markets share one state economy, so we cannot fully separate a crisis from everything else happening at the same time. The ownership data is partly unverified, and four years since reopening is a short record. Looking ahead, our models expect no growth: take should stay near today's level, and unemployment, though it moves with the casino business, gives no early warning of the next downturn.
+
+**Next steps.** Monthly visitor counts would show whether tourism, rather than local jobs, is the early signal to watch. A record of which tables pay 6:5 would show whether rule changes explain the rising house share. A fully verified ownership history would give the ownership question a fair second chance.
 
 # References {.unnumbered}
 
-- Nevada Gaming Control Board. *Gaming Revenue Report* (TL040, Twenty One) and *Financial Statements: Square Footage* (TL101), 1995 to 2026.
-- U.S. Bureau of Labor Statistics, via Federal Reserve Bank of St. Louis (FRED). Consumer Price Index for All Urban Consumers: All Items (CPIAUCSL); CPI-U West (CUUR0400SA0); Unemployment Rate in Nevada (NVUR).
-- Shumway, R. H., and Stoffer, D. S. (2017). *Time Series Analysis and Its Applications: With R Examples*, 4th ed. Springer.
-- Hyndman, R. J., and Athanasopoulos, G. (2021). *Forecasting: Principles and Practice*, 3rd ed. OTexts.
-- Gamage, P. (2026). *DSAN 5100 Time Series notes*. Georgetown University.
-- U.S. Department of Justice and Federal Trade Commission (2023). *Merger Guidelines* (HHI definitions).
-- R packages: `forecast`, `astsa`, `tseries`, `ggplot2`, `plotly`, `dplyr`.
+::: {#refs}
+:::
 
-# Appendix: reproducibility and contributions {.unnumbered}
+# Appendix {.unnumbered}
+
+## A. Additional figures {.unnumbered}
+
+![Seasonal effect on take by month, from the classical decomposition (January 1995 to February 2020).](`r fig_ts("ts_seasonal_effect.png")`){#fig-seasonal fig-alt="Bar chart of twelve monthly seasonal effects. February is highest at about plus 154 dollars and June lowest at about minus 107 dollars."}
+
+![H1 assumption check: normal Q-Q plots of the 13 paired differences for each crisis.](`r fig_rep("h1_qq.png")`){#fig-qq-h1 fig-alt="Two Q-Q plots in which the points lie close to the reference line."}
+
+![H2 assumption check: normal Q-Q plot of the ANOVA residuals. The outlying point is the Las Vegas Strip.](`r fig_rep("h2_qq.png")`){#fig-qq-h2 fig-alt="Q-Q plot of 13 residuals; most lie near the line but one point at the top right sits far above it."}
+
+![Residual diagnostics for the chosen unemployment model `r nv_ord(2)` on the log scale.](`r fig_rep("ts_resid_nv2.png")`){#fig-resid-nv fig-alt="Residual diagnostic panel for the unemployment model: residuals over time, an ACF with a few spikes outside the bounds, and a histogram."}
+
+## B. Ownership concentration by market {.unnumbered}
+
+```{r}
+#| label: tbl-hhi
+#| tbl-cap: "Average HHI (pit square footage by parent company) and average real take, FY2000 to FY2025, for the 13 markets."
+tab("hhi_market.csv") |> arrange(hhi) |>
+  transmute(Market = area, `Average HHI` = n0(hhi), `HHI group` = hhi_group,
+            `Average take` = d0(real_take)) |>
+  kable(row.names = FALSE)
+```
+
+## C. Reproducibility {.unnumbered}
 
 Everything in this report can be rebuilt from the repository:
 
 1. `uv run python -m blackjack_take.data.processed` builds `data/processed/` from the raw NGCB and FRED files.
-2. Render `final_analysis/hypothesis_testing/5100_hypothesis_modified.qmd` and `final_analysis/notebooks/time_series_analysis_modified.qmd`. Each writes its figures and a small table of results to `final_analysis/reports/`.
-3. Render this file, `final_analysis/report/final_report.qmd`. It reads only those outputs and the processed data.
+2. Render `final_analysis/hypothesis_testing/5100_hypothesis_modified.qmd` and `final_analysis/notebooks/time_series_analysis_modified.qmd`. Each writes its figures and a table of results to `final_analysis/reports/`.
+3. Render this file, `final_analysis/report/final_report.qmd`. It reads only those outputs and the processed data, so no number in the text is typed by hand.
+
+## D. Author contributions {.unnumbered}
 
 ```{r}
 #| label: tbl-contrib

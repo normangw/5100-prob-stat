@@ -828,6 +828,14 @@ write.csv(results_nv[!duplicated(results_nv$d), ],
 write.csv(auto_cmp, file.path(tab_dir, "ts_auto_compare.csv"), row.names = FALSE)
 write.csv(err_take, file.path(tab_dir, "ts_benchmark_take.csv"), row.names = FALSE)
 write.csv(err_nv, file.path(tab_dir, "ts_benchmark_nv.csv"), row.names = FALSE)
+coef_tab <- function(f, label) {
+  est <- coef(f); se <- sqrt(diag(f$var.coef)); z <- est / se
+  data.frame(model = label, term = names(est), estimate = est, se = se, z = z,
+             p = 2 * pnorm(-abs(z)), row.names = NULL)
+}
+write.csv(rbind(coef_tab(fit_take1, "take1"), coef_tab(fit_take2, "take2"),
+                coef_tab(fit_nv1, "nv1"), coef_tab(fit_nv2, "nv2")),
+          file.path(tab_dir, "ts_coefficients.csv"), row.names = FALSE)
 
 # Figures the report shows but the slides do not
 ggsave(file.path(fig_dir, "ts_decomposition.png"),
