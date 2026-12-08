@@ -1,0 +1,7 @@
+"Hypothesis","Test","Estimate","p","Assumption check","Nonparametric check","Decision"
+"H1 (2008)","Paired t-test","-271 $/table/day",0.00021957744169059,"Shapiro p = 0.105","Wilcoxon p = 2.4e-04","Reject H0"
+"H1 (COVID)","Paired t-test","+119 $/table/day",0.0281541225251466,"Shapiro p = 0.980","Wilcoxon p = 0.040","Reject H0"
+"H3 (2008)","Chi-square","0 of 13 recovered",0.000311490976767384,"Expected 6.5 per cell","Exact binomial p = 2.4e-04","Reject H0"
+"H3 (COVID)","Chi-square","10 of 13 recovered",0.0522036353413147,"Expected 6.5 per cell","Exact binomial p = 0.092","Fail to reject H0"
+"H2","One-way ANOVA","eta squared 0.24",0.256033436057209,"Shapiro p = 0.004, Fligner p = 0.379","Kruskal-Wallis p = 0.081; permutation p = 0.889","Fail to reject H0"
+"H4","Bootstrap CI","+1.80 points (CI 0.89 to 2.75)",NA,"Not needed","Bootstrap is nonparametric","Reject H0"

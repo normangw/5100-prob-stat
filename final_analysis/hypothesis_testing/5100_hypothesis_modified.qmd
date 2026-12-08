@@ -532,3 +532,43 @@ knitr::kable(summary_tab, digits = 4)
 Read together: the 2008 crisis cut take in every market and none had recovered by 2012, while COVID left take per table higher, partly because Nevada now runs fewer tables. Ownership concentration does not explain the differences between markets, but location does. And whatever the market, the house keeps a larger share of each dollar than it did ten years ago.
 
 These are tests on 13 markets that all face the same statewide economy, so they describe associations, not causes. We did not adjust for multiple testing. The 2008 results would survive a Bonferroni correction over six tests (0.05 / 6 = 0.0083); the COVID t-test result would not.
+
+```{r}
+#| label: export-results
+#| include: false
+# Key results for the written report (final_analysis/report/final_report.qmd).
+# This chunk only writes files; it changes no result above.
+tab_dir <- "../reports/tables"
+dir.create(tab_dir, showWarnings = FALSE, recursive = TRUE)
+phase_wide <- market_data |> group_by(episode) |> summarise(across(c(pre, during, post), mean))
+kv <- sapply(list(
+  gfc_change = mean(gfc$change), gfc_ci_lo = t_gfc$conf.int[1], gfc_ci_hi = t_gfc$conf.int[2],
+  gfc_t_p = t_gfc$p.value, gfc_w_p = w_gfc$p.value, gfc_sw_p = sw_gfc$p.value,
+  gfc_tables_pct = mean(gfc$tables_pct), gfc_n_down = sum(gfc$change < 0),
+  gfc_pre = phase_wide$pre[phase_wide$episode == "GFC"],
+  gfc_during = phase_wide$during[phase_wide$episode == "GFC"],
+  gfc_post = phase_wide$post[phase_wide$episode == "GFC"],
+  covid_change = mean(covid$change), covid_ci_lo = t_covid$conf.int[1], covid_ci_hi = t_covid$conf.int[2],
+  covid_t_p = t_covid$p.value, covid_w_p = w_covid$p.value, covid_sw_p = sw_covid$p.value,
+  covid_tables_pct = mean(covid$tables_pct), covid_n_up = sum(covid$change > 0),
+  covid_pre = phase_wide$pre[phase_wide$episode == "COVID"],
+  covid_during = phase_wide$during[phase_wide$episode == "COVID"],
+  covid_post = phase_wide$post[phase_wide$episode == "COVID"],
+  gfc_recovered = counts_gfc[["Recovered"]], covid_recovered = counts_covid[["Recovered"]],
+  gfc_chi_p = chi_gfc$p.value, covid_chi_p = chi_covid$p.value,
+  gfc_binom_p = bin_gfc$p.value, covid_binom_p = bin_covid$p.value,
+  hhi_low_take = hhi_group_means$real_take[1], hhi_med_take = hhi_group_means$real_take[2],
+  hhi_high_take = hhi_group_means$real_take[3],
+  anova_p = summary(anova_hhi)[[1]][1, "Pr(>F)"], anova_F = summary(anova_hhi)[[1]][1, "F value"],
+  eta_sq = eta_sq, hhi_sw_p = sw_hhi$p.value, hhi_fk_p = fk_hhi$p.value, kw_p = kw_hhi$p.value,
+  anova_nostrip_p = summary(anova_no_strip)[[1]][1, "Pr(>F)"], perm_p = perm_p, perm_diff = obs_diff,
+  hold_early = mean(hold_data$hold_early), hold_recent = mean(hold_data$hold_recent),
+  hold_change = mean(hold_data$change), hold_ci_lo = hold_boot$ci[1], hold_ci_hi = hold_boot$ci[2],
+  hold_t_lo = t.test(hold_data$change)$conf.int[1], hold_t_hi = t.test(hold_data$change)$conf.int[2],
+  hold_n_up = sum(hold_data$change > 0),
+  hold15_change = mean(hold_data_2015$change), hold15_ci_lo = hold_boot_2015$ci[1],
+  hold15_ci_hi = hold_boot_2015$ci[2]), as.numeric)
+write.csv(data.frame(key = names(kv), value = kv), file.path(tab_dir, "hypothesis_results.csv"), row.names = FALSE)
+write.csv(summary_tab, file.path(tab_dir, "hypothesis_summary.csv"), row.names = FALSE)
+write.csv(hhi_market, file.path(tab_dir, "hhi_market.csv"), row.names = FALSE)
+```
