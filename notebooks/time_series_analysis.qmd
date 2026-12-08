@@ -59,7 +59,7 @@ Figures 1 and 2 show real blackjack take per game per day and the Nevada unemplo
 
 Unemployment moved the opposite way: from 5.2% in November 2007 to 13.4% in September 2010, before drifting down to 4.4% by February 2020. In 2020, unemployment spiked to 30.5% in April.
 
-After reopening, casino take averaged \$1,885 in 2021 and \$1,983 in 2022. The 2022 figure is above the 2007 average of \$1,947. Take then plateaued at about \$1,700 a couple of years later. Unemployment was back near 5.2% by 2022 and stood at 4.7% in September 2026.
+After reopening, casino take averaged \$1,885 in 2021 and \$1,983 in 2022. The 2022 figure is above the 2007 average of \$1,947, even though the average monthly game count fell by about a third, from roughly 3,150 in 2007 to roughly 2,020 in 2022. Each remaining game earned more, while there were far fewer games. Take then plateaued at about \$1,700 a couple of years later. Unemployment was back near 5.2% by 2022 and stood at 4.7% in September 2026.
 
 ```{r}
 d_take <- data.frame(date = ts_dates(real), value = as.numeric(real))
@@ -107,7 +107,7 @@ ggplot(data.frame(Month = factor(month.abb, month.abb), Effect = as.numeric(dec_
 
 # Part 2: EDA
 
-A brief exploratory pass over the raw data shows the following core time-series elements.
+A brief exploratory pass over the processed data shows the following core time-series elements.
 
 - **Trend:** Take has no single trend but long level shifts. It averaged \$1,682 in 1995–2006, peaked in 2007 (\$1,947), dropped to \$1,545 over 2008–2019, and rose to \$1,859 in 2021–2026. Unemployment is smooth and persistent. It fell from 5.9% (January 1995) to 3.9% (December 1998), rose to a 13.4% peak in 2010, and fell again.
 
@@ -176,7 +176,7 @@ ggAcf(nv_tr, 48) + ggtitle("ACF: Nevada unemployment")
 
 # Part 5: Augmented Dickey-Fuller Test
 
-The tests agree with the ACF: take needs a seasonal difference and unemployment needs two differences.
+The tests agree with the ACF: take needs a seasonal difference, and the ADF points to two differences for unemployment (Part 10 explains why the headline forecast still uses d = 1).
 
 ```{r}
 #| warning: false
@@ -192,7 +192,7 @@ tseries::adf.test(diff(log(nv_tr)))
 tseries::adf.test(diff(log(nv_tr), differences = 2))
 ```
 
-The slow ACF decay matches the failures to reject at the level, and the seasonal difference fixes take. Take's level test is only borderline (0.11), because the ADF has little power when seasonality and level shifts are present. For unemployment, one difference still leaves a slowly decaying ACF and a failed ADF, so d = 2 is needed. That raises the over-differencing question, which Part 10 addresses.
+The slow ACF decay matches the failures to reject at the level, and the seasonal difference fixes take. Take's level test is only borderline (0.11), because the ADF has little power when seasonality and level shifts are present. For unemployment, one difference still leaves a slowly decaying ACF and a failed ADF (p = 0.44), so the tests point to d = 2. We carry both d = 1 and d = 2 forward. That raises the over-differencing question, which Part 10 addresses.
 
 # Part 6: Log Transformation
 
@@ -233,7 +233,7 @@ wrap_plots(ggAcf(dnv, 36) + ggtitle("ACF: differenced log unemployment"),
            ggPacf(dnv, 36) + ggtitle("PACF: differenced log unemployment"), ncol = 1)
 ```
 
-### Twice-differenced take and Spikes
+### Twice-differenced Unemployment and Significant Spikes
 
 ```{r}
 # differenced log unemployment, d = 2 (the other series are defined above)
@@ -302,7 +302,7 @@ knitr::kable(head(results_take, 10), digits = 2, align = "c", row.names = FALSE,
 
 ### Candidate Models for Unemployment
 
-**Unemployment (log scale, d = 1 and d = 2, p and q from 0 to 3):** The d = 1 series has a slowly decaying ACF and PACF spikes at lags 1–3. The d = 2 series has spikes only at lags 1–2. The best d = 1 model is (1,1,2) (AIC −1755.93, BIC −1741.46), narrowly ahead of (3,1,0) (BIC −1741.03). The best d = 2 model is (1,2,1) (AIC −1746.26, BIC −1735.42), tied with (0,2,2) (BIC −1735.24). AIC and BIC cannot be compared across different d, so one model per d is carried forward.
+**Unemployment (log scale, d = 1 and d = 2, p and q from 0 to 3):** The d = 1 series has a slowly decaying ACF and PACF spikes at lags 1–3. The d = 2 series has spikes only at lags 1–2 and a lag-1 ACF of −0.61, a possible sign of over-differencing that Part 10 checks. The best d = 1 model is (1,1,2) (AIC −1755.93, BIC −1741.46), narrowly ahead of (3,1,0) (BIC −1741.03). The best d = 2 model is (1,2,1) (AIC −1746.26, BIC −1735.42), tied with (0,2,2) (BIC −1735.24). AIC and BIC cannot be compared across different d, so one model per d is carried forward.
 
 ```{r}
 results_nv <- data.frame()
@@ -338,7 +338,12 @@ m2_nv <- results_nv[results_nv$d == 2, ][1, ]
 
 # Part 8: ARIMA/SARIMA
 
-The default `auto.arima` for take chose (0,1,1)(0,0,2)\[12\] with D = 0, because its seasonality test (`nsdiffs`) returned 0. Its AIC of 3631 is not comparable to our table, since it uses 275 observations against 264 for the D = 1 models. We keep D = 1 for two reasons. The raw ACF is 0.48 at lag 12 and 0.29 at lag 24 (0.12 at lag 36, at the bound), and the 2018–19 holdout does not separate the two approaches (MAE 151 for D = 0 against 149 for D = 1). Forcing D = 1 gives (1,0,2)(1,1,1)\[12\] (AIC 3478.15, BIC 3499.60), which our manual model beats on both criteria. Its seasonal AR term (0.065, SE 0.084) is also insignificant.
+The default `auto.arima` for take chose (0,1,1)(0,0,2)\[12\] with D = 0, because its seasonality test (`nsdiffs`) returned 0. Its AIC of 3631 is not comparable to our table, since it uses 275 observations against 264 for the D = 1 models. We keep D = 1 for two reasons.
+
+1.  The raw ACF is 0.48 at lag 12 and 0.29 at lag 24 (0.12 at lag 36, at the bound)
+2.  The 2018–19 holdout does not separate the two approaches (MAE 151 for D = 0 against 149 for D = 1)
+
+Forcing D = 1 gives (1,0,2)(1,1,1)\[12\] (AIC 3478.15, BIC 3499.60), which our manual model beats on both criteria. Its seasonal AR term (0.065, SE 0.084) is also insignificant.
 
 ```{r}
 # take auto.arima
@@ -417,9 +422,26 @@ knitr::kable(auto_cmp, digits = 2, align = "c",
   row_spec(4, italic = TRUE, color = "grey40")
 ```
 
+```{r}
+# Compare model 1 with simpler SARIMAs (same D = 1, same training window).
+simple <- list(c(1, 2, 0, 1), c(1, 1, 0, 1), c(1, 0, 0, 1), c(0, 1, 0, 1), c(0, 2, 0, 1), c(0, 3, 0, 1))  # p, q, P, Q
+simple_cmp <- do.call(rbind, lapply(simple, function(o) {
+  f  <- Arima(real_tr, order = c(o[1], 0, o[2]), seasonal = list(order = c(o[3], 1, o[4]), period = 12))
+  fc <- forecast(f, h = H)
+  data.frame(Model = order_label(f), AIC = AIC(f), BIC = BIC(f),
+             `Ljung-Box p (lag 24)` = Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = sum(o))$p.value,
+             `Holdout MAE` = mean(abs(real_te - fc$mean)), check.names = FALSE)
+}))
+
+knitr::kable(simple_cmp, digits = 3, align = "c",
+             caption = "Take model 1 vs simpler SARIMAs (BIC, Ljung-Box and 2018-19 holdout MAE)") %>%
+  kable_styling(full_width = FALSE, position = "center") %>%
+  row_spec(1, bold = TRUE, background = "#FFFF99")
+```
+
 **Diagnostics**
 
-- **Take model 1, (1,0,2)(0,1,1).** All coefficients are significant (p \< 0.01). Residuals show no pattern (the first 12 are near zero from the seasonal difference), and the residual ACF stays inside the bounds except for a marginal spike at lag 17. Normality looks fine (Shapiro p = 0.93, skew −0.03, kurtosis 3.2). Ljung-Box at lag 24 gives p = 0.157. The AR coefficient of 0.96 is close to a unit root.
+- **Take model 1, (1,0,2)(0,1,1).** All coefficients are significant (p \< 0.01). Residuals show no pattern (the first 12 are near zero from the seasonal difference), and the residual ACF stays inside the bounds except for a marginal spike at lag 17. Normality looks fine (Shapiro p = 0.93, skew −0.03, kurtosis 3.2). Ljung-Box at lag 24 gives p = 0.157. The AR coefficient (0.96) is close to a unit root and nearly cancels the first MA coefficient (−0.92). We checked whether the extra terms earn their place against simpler models (table above): every simpler model has a higher BIC (by 1.5 to 73 points) and all fail Ljung-Box (p ≤ 0.013), while holdout MAE is no better (150 to 157, against 149). The pair is needed to absorb the level shifts, so we keep model 1.
 
 - **Take model 2, (2,0,1)(0,1,1).** Coefficients are significant, Shapiro p = 0.95, and Ljung-Box p = 0.143.
 
@@ -497,41 +519,65 @@ autoplot(window(nvts, start = c(2015, 1), end = c(2019, 12))) +
 
 # Part 10: Final Forecast
 
-Models were refit on all data and forecast 24 months ahead, October 2026 to September 2028. Take treats March–June 2020 as missing. Unemployment masks March 2020 to June 2021, so the 30% spike does not distort the fit.
+Models were refit on all data and forecast 24 months ahead, October 2026 to September 2028. Take treats March–June 2020 as missing, the 4-month project rule. Unemployment uses a longer 16-month mask, March 2020 to June 2021, so the 30% spike and its recovery do not distort the fit. This mask is a modeling choice for unemployment only (a 4-month mask left an unusable 95% interval).
 
-**Take:** ARIMA(1,0,2)(0,1,1)\[12\] forecasts a flat level with a strong seasonal shape. It averages about \$1,694 in the first year and \$1,722 in the second, 3.7% and 2.1% below the \$1,760 average of the last 12 observed months. February is the peak (about \$1,941 in 2027 and \$1,973 in 2028) and April the trough (about \$1,449 and \$1,476). The 95% intervals are about ±\$375 at the start and ±\$494 by September 2028, so the full interval is wider than the roughly \$490 peak-to-trough seasonal swing, and individual months cannot be distinguished reliably. SARIMA is carried forward as the required model for its seasonal shape and intervals. Because the plain mean won the benchmark, the seasonal pattern should be read cautiously and the forecast taken as a flat level, not a growth claim.
+**Take:** ARIMA(1,0,2)(0,1,1)\[12\] forecasts a flat level with a strong seasonal shape. It averages about \$1,694 in the first year and \$1,722 in the second, 3.8% and 2.1% below the \$1,760 average of the last 12 observed months. February is the peak (about \$1,941 in 2027 and \$1,973 in 2028) and April the trough (about \$1,449 and \$1,476). The 95% intervals are about ±\$375 at the start and ±\$494 by September 2028, so the full interval is wider than the roughly \$490 peak-to-trough seasonal swing, and individual months cannot be distinguished reliably. SARIMA is carried forward as the required model for its seasonal shape and intervals. Because the plain mean won the benchmark, the seasonal pattern should be read cautiously and the forecast taken as a flat level, not a growth claim.
 
-**Unemployment:** ARIMA(1,2,1) on the log scale falls from 4.7% (September 2026) to 4.56% in October 2026, 3.36% in September 2027 and 2.41% in September 2028 (95% interval 0.99–5.90%). The decline extrapolates recent momentum, the same property that won the 2018–19 test. The path drops below the sample minimum of 3.9% by April 2027. The d = 1 comparison model is more conservative: 4.59%, 3.83% and 3.47% (95% interval 2.05–5.89% in September 2028).
+**Take intervals:** The model assumes one constant noise level (σ ≈ \$191), but its residuals are noisier after the reopening: the residual standard deviation is about \$242 since 2021, against about \$174 before 2020 (table below). If post-2021 noise persists, the intervals should be about a quarter wider (242/191), roughly ±\$475 at the start and ±\$625 by September 2028, instead of ±\$375 and ±\$494.
 
-The d = 2 series has a lag-1 ACF of −0.61, a possible sign of over-differencing. Its MA(1) coefficient (−0.44), falling standard deviation (0.0176 to 0.0132) and residual ACF near zero argue against it. Treat the first several months as credible and the 2028 values as an upper bound on decline, not a prediction.
+**Unemployment:** The headline forecast uses ARIMA(1,1,2) (d = 1) on the log scale. It falls from 4.7% (September 2026) to 4.59% in October 2026, 3.83% in September 2027 and 3.47% in September 2028 (95% interval 2.05–5.89%), dropping below the 3.9% sample minimum in August 2027. We use d = 1 and not the benchmark winner d = 2 for three reasons. First, the d = 2 win (MAE 0.14 against 0.25) comes from one smooth, steady decline that rewards momentum, and the model extrapolates that momentum to 2.41% by September 2028, with a 95% interval reaching 0.99%, which is not plausible for a state unemployment rate. Second, Ljung-Box does not favor d = 2: on the final refits both models fail at lag 24 (p = 0.002), and d = 2 also fails at lag 12 (p = 0.026, against 0.12 for d = 1). Third, d = 1 still beats the drift, naive and mean benchmarks by a wide margin (MAE 0.25 against 0.49, 0.54 and 2.38). The d = 2 forecast stays in the comparison plot as a sensitivity case.
+
+**Residual checks on the final refits:** The take model passes Ljung-Box at lags 12 and 24 (p = 0.50 and 0.12), but neither unemployment model is white at lag 24, so their prediction intervals are approximate.
+
+The d = 2 series has a lag-1 ACF of −0.61, a possible sign of over-differencing. Its MA(1) coefficient (−0.44), falling standard deviation (0.0176 to 0.0132) and residual ACF near zero argue against it, so the objection to d = 2 is the extrapolation, not the differencing. For the d = 2 comparison case, treat the first several months as credible and the 2028 values as an upper bound on decline, not a prediction.
 
 ```{r}
 real_m <- real
 nv_m   <- nvts
-window(nv_m, start = c(2020, 3), end = c(2021, 6)) <- NA    # unemployment: documented modeling mask
+# unemployment ONLY: 16-month mask (Mar 2020 - Jun 2021)
+window(nv_m, start = c(2020, 3), end = c(2021, 6)) <- NA
 
-# take: best BIC model (m1); unemployment: d = 2 won the Part 9 benchmark (MAE 0.14 vs 0.25)
+# take: best BIC model (m1); unemployment: d = 1 
 b    <- m1
-b_nv <- m2_nv
+b_nv <- m1_nv
 
 final_take <- Arima(real_m, order = c(b$p, b$d, b$q), seasonal = list(order = c(b$P, b$D, b$Q), period = 12))
 final_nv   <- Arima(nv_m, order = c(b_nv$p, b_nv$d, b_nv$q), lambda = 0)
-# d = 1, for comparison only
-final_nv1  <- Arima(nv_m, order = c(m1_nv$p, m1_nv$d, m1_nv$q), lambda = 0)
+# Benchmark winner d = 2
+final_nv2  <- Arima(nv_m, order = c(m2_nv$p, m2_nv$d, m2_nv$q), lambda = 0)
 
 f_take <- forecast(final_take, h = 24)
 f_nv   <- forecast(final_nv,   h = 24)
-f_nv1  <- forecast(final_nv1,  h = 24)
+f_nv2  <- forecast(final_nv2,  h = 24)
 
 over <- data.frame(Differencing = c("d = 1", "d = 2"), `Lag-1 ACF` = c(acf(diff(log(nv_tr)), plot = FALSE)$acf[2], acf(diff(log(nv_tr), differences = 2), plot = FALSE)$acf[2]), `SD of series` = c(sd(diff(log(nv_tr))), sd(diff(log(nv_tr), differences = 2))), check.names = FALSE)
 
 knitr::kable(over, digits = 3, align = "c", caption = "Over-differencing check (log unemployment)") %>%
   kable_styling(full_width = FALSE, position = "center")
 
-# MA(1) coefficient of the chosen d = 2 model (close to -1 would signal over-differencing)
+# MA(1) coefficient of the d = 2 model (close to -1 would signal over-differencing)
 coef(Arima(log(nv_tr), order = c(m2_nv$p, 2, m2_nv$q)))["ma1"]
 
 
+
+```
+
+### Ljung-Box on Final Model Refits
+
+```{r}
+# all data unemployment with the 16-month mask, not only the training fits
+lb_final <- function(f, k) sapply(c(12, 24), function(l)
+  Box.test(na.omit(as.numeric(residuals(f))), lag = l, type = "Ljung-Box", fitdf = k)$p.value)
+lb_tab <- rbind(`Take (1,0,2)(0,1,1)`        = lb_final(final_take, 4),
+                `Unemployment d = 1 (1,1,2)` = lb_final(final_nv,   3),
+                `Unemployment d = 2 (1,2,1)` = lb_final(final_nv2,  2))
+colnames(lb_tab) <- c("Lag 12", "Lag 24")
+
+knitr::kable(lb_tab, digits = 3, align = "c", caption = "Ljung-Box p-values on the final refit models (p < 0.05 means leftover autocorrelation)") %>%
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+```{r}
 autoplot(f_take, include = 120) +
   labs(title = "Real take: 24-month forecast", x = "Year", y = "Dollars per game per day") +
   theme_minimal()
@@ -542,13 +588,25 @@ autoplot(f_nv, include = 120) +
 
 # comparison plots
 autoplot(window(nvts, start = c(2015, 1))) +
-  autolayer(f_nv,  series = "d = 2 (chosen)", PI = FALSE) +
-  autolayer(f_nv1, series = "d = 1", PI = FALSE) +
-  labs(title = "Nevada unemployment: d = 2 vs d = 1 forecast", x = "Year", y = "Percent") +
+  autolayer(f_nv,  series = "d = 1 (headline)", PI = FALSE) +
+  autolayer(f_nv2, series = "d = 2 (benchmark winner)", PI = FALSE) +
+  labs(title = "Nevada unemployment: d = 1 (headline) vs d = 2 forecast", x = "Year", y = "Percent") +
   guides(colour = guide_legend(title = "Model")) + theme_minimal()
+
+e <- residuals(final_take)
+sd_tab <- data.frame(Period = c("1996-2006", "2008-2019", "1996-2019 (pre-COVID)", "2021-2026", "Model sigma (used for the intervals)"),
+  `Residual SD ($)` = c(sd(window(e, start = c(1996, 1), end = c(2006, 12))),
+                        sd(window(e, start = c(2008, 1), end = c(2019, 12))),
+                        sd(window(e, start = c(1996, 1), end = c(2019, 12))),
+                        sd(window(e, start = c(2021, 1))),
+                        sqrt(final_take$sigma2)),
+  check.names = FALSE)
+
+knitr::kable(sd_tab, digits = 0, align = "lc", caption = "Final take model: residual standard deviation by period") %>%
+  kable_styling(full_width = FALSE, position = "center")
 
 f_take
 f_nv
-mean(tail(real, 12))                       # average of the last 12 observed months
+mean(tail(real, 12))  # average of last 12 months
 colMeans(matrix(f_take$mean, nrow = 12))
 ```
