@@ -1,0 +1,137 @@
+---
+title: "EDA slide figures (slides 6-8)"
+author: "Norman Wang"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Restyled EDA charts for the deck, using the shared `slide_theme.R`. Each figure is written to
+`reports/figures/slides/` as a PNG for Canva.
+
+```{r setup}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+
+root <- ".."                                   # final_analysis/
+source(file.path(root, "R/slide_theme.R"))
+theme_set(theme_slide(base_size = 18))
+
+bj <- read.csv(file.path(root, "../data/processed/blackjack_monthly.csv")) |>
+  mutate(month = as.Date(month), year = as.integer(format(month, "%Y")))
+
+# The 13 non-overlapping markets used in the hypothesis tests
+markets <- c("Bal. of Clark County", "Bal. of Elko County", "Boulder Strip", "Downtown Las Vegas",
+             "Las Vegas Strip", "Laughlin", "Mesquite", "North Las Vegas", "North Shore Lake Tahoe",
+             "Reno", "South Shore Lake Tahoe", "Sparks", "Wendover")
+
+# Event bands: Great Recession (Dec 2007 - Jun 2009) and the COVID closure window (Mar - Jun 2020)
+bands <- list(
+  annotate("rect", xmin = as.Date("2007-12-01"), xmax = as.Date("2009-06-30"),
+           ymin = -Inf, ymax = Inf, fill = col_band),
+  annotate("rect", xmin = as.Date("2020-03-01"), xmax = as.Date("2020-06-30"),
+           ymin = -Inf, ymax = Inf, fill = col_closed)
+)
+band_labels <- function(y) list(
+  annotate("text", x = as.Date("2008-09-15"), y = y, label = "Great\nRecession",
+           size = 4.6, colour = "grey30", lineheight = 0.9, vjust = 1),
+  annotate("text", x = as.Date("2020-05-01"), y = y, label = "COVID\nclosure",
+           size = 4.6, colour = "grey30", lineheight = 0.9, vjust = 1)
+)
+```
+
+## Slide 6: statewide table count
+
+```{r tables, fig.width = 10, fig.height = 5.7}
+sw <- bj |> filter(area == "Statewide", month >= as.Date("2000-01-01"), count > 0)
+pick <- function(d) sw |> filter(month == as.Date(d))
+lab <- bind_rows(pick("2000-06-01") |> mutate(txt = "About 3,600 in 2000"),
+                 pick("2026-09-01") |> mutate(txt = "Under 2,000 today"))
+
+p6 <- ggplot(sw, aes(month, count)) +
+  bands + band_labels(3900) +
+  geom_line(colour = col_blue, linewidth = 1) +
+  geom_point(data = lab, colour = col_blue, size = 3) +
+  geom_text(data = lab, aes(label = txt), vjust = c(-1.1, 2.2), hjust = c(0.2, 0.9),
+            size = 5.2, fontface = "bold", colour = col_ink) +
+  scale_y_continuous(labels = comma, limits = c(1700, 3900)) +
+  scale_x_date(breaks = seq(as.Date("2000-01-01"), as.Date("2025-01-01"), by = "5 years"), date_labels = "%Y") +
+  labs(title = "Statewide blackjack tables, 2000 to 2026",
+       subtitle = "Monthly count of blackjack games reported to the NGCB",
+       x = NULL, y = "Tables")
+ggsave(file.path(root, "reports/figures/slides/eda_tables.png"), p6,
+       width = 10, height = 5.7, dpi = 300, bg = "white")
+p6
+```
+
+## Slide 7: every market on one scale, Strip highlighted
+
+Annual averages of real win per table per day (2020 averages the open months only; 2026 runs to September).
+
+```{r markets, fig.width = 10, fig.height = 6}
+ann <- bj |>
+  filter(area %in% markets, year >= 2000, !is.na(real_win_per_game_per_day)) |>
+  group_by(area, year) |>
+  summarise(take = mean(real_win_per_game_per_day), .groups = "drop") |>
+  mutate(date = as.Date(sprintf("%d-07-01", year)),
+         group = ifelse(area == "Las Vegas Strip", "Las Vegas Strip", "Other 12 markets"))
+
+end_lab <- ann |> filter(year == max(year), area %in% c("Las Vegas Strip", "Reno"))
+
+p7 <- ggplot(ann, aes(date, take, group = area)) +
+  bands + band_labels(250) +
+  geom_line(data = filter(ann, group != "Las Vegas Strip"), colour = col_gray, linewidth = 0.7, alpha = 0.8) +
+  geom_line(data = filter(ann, group == "Las Vegas Strip"), colour = col_orange, linewidth = 1.6) +
+  geom_text(data = end_lab, aes(label = recode(area, "Las Vegas Strip" = "Strip", "South Shore Lake Tahoe" = "South Shore\nLake Tahoe")), hjust = 0, nudge_x = 150, size = 4.6, lineheight = 0.9,
+            colour = ifelse(end_lab$area == "Las Vegas Strip", col_orange, "grey35"), fontface = "bold") +
+  scale_y_continuous(labels = dollar, limits = c(0, 3300)) +
+  scale_x_date(breaks = seq(as.Date("2000-01-01"), as.Date("2025-01-01"), by = "5 years"), date_labels = "%Y",
+               limits = as.Date(c("2000-01-01", "2029-06-01")), expand = c(0, 0)) +
+  labs(title = "Win per table per day in 13 Nevada markets",
+       subtitle = "Annual average, December 2025 dollars. Orange: Las Vegas Strip; gray: the other 12 markets",
+       x = NULL, y = NULL)
+ggsave(file.path(root, "reports/figures/slides/eda_markets.png"), p7,
+       width = 10, height = 6, dpi = 300, bg = "white")
+p7
+```
+
+## Slide 8: nominal vs real, one chart
+
+```{r nominal-real, fig.width = 12, fig.height = 4.3}
+sw2 <- bj |>
+  filter(area == "Statewide", year >= 2000, !is.na(real_win_per_game_per_day)) |>
+  group_by(year) |>
+  summarise(`In each year's dollars` = mean(win_per_game_per_day),
+            `In December 2025 dollars` = mean(real_win_per_game_per_day), .groups = "drop") |>
+  pivot_longer(-year, names_to = "series", values_to = "take") |>
+  mutate(date = as.Date(sprintf("%d-07-01", year)))
+
+lab8 <- sw2 |> filter(year == 2000)
+end8 <- sw2 |> filter(year == 2025)
+
+p8 <- ggplot(sw2, aes(date, take, colour = series)) +
+  bands +
+  geom_line(linewidth = 1.4) +
+  geom_point(data = lab8, size = 3) +
+  geom_text(data = lab8, aes(label = dollar(round(take, -1))), vjust = -1, size = 5,
+            fontface = "bold", show.legend = FALSE) +
+  geom_point(data = end8, size = 3) +
+  annotate("text", x = as.Date("2025-07-01"), y = 1150,
+           label = paste0("2025: about ", dollar(round(mean(end8$take), -2)), "\nin both"),
+           size = 5, fontface = "bold", colour = col_ink, hjust = 0.6, lineheight = 0.9) +
+  scale_colour_manual(values = c(`In each year's dollars` = col_gray,
+                                 `In December 2025 dollars` = col_blue)) +
+  scale_y_continuous(labels = dollar, limits = c(0, 2300)) +
+  scale_x_date(breaks = seq(as.Date("2000-01-01"), as.Date("2025-01-01"), by = "5 years"), date_labels = "%Y") +
+  labs(title = "Statewide win per table per day, annual average",
+       x = NULL, y = NULL)
+ggsave(file.path(root, "reports/figures/slides/eda_nominal_real.png"), p8,
+       width = 12, height = 4.3, dpi = 300, bg = "white")
+p8
+```
