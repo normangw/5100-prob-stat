@@ -25,7 +25,6 @@ We selected monthly blackjack data from 13 non-overlapping markets and checked t
 | Post | 2010–2012 | 2022–2024 |
 
 ```{r}
-library(readxl)
 library(dplyr)
 library(tidyr)
 
@@ -34,7 +33,7 @@ set.seed(123)
 cpi <- read.csv("../data/raw/CPIAUCSL.csv", na.strings = c("", "."))
 device_file <- "../data/processed/blackjack_monthly.csv"
 
-# The 13 market names and their corresponding Excel worksheets.
+# Read the processed CSV and select the 13 markets
 market_sheets <- c(
   "Bal. of Clark County" = "Bal. of Clark County Games",
   "Bal. of Elko County" = "Elko Bal of County Games",
@@ -675,7 +674,7 @@ We also used 2015–2019 as an alternative baseline. The average hold increased 
 
 
 ## Summary
-Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H5. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors. The H2 confidence interval is an exploratory bootstrap CI for eta squared. H3 confidence intervals are obtained from the exact binomial test.
+Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H4. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors. The H2 confidence interval is an exploratory bootstrap CI for eta squared. H3 confidence intervals are obtained from the exact binomial test.
 
 ```{r}
 results <- data.frame(

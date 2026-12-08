@@ -2261,8 +2261,7 @@ vertical-align: -.125em;
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
 Attaching package: &#39;dplyr&#39;</code></pre>
@@ -2284,7 +2283,7 @@ Attaching package: &#39;dplyr&#39;</code></pre>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;../data/raw/CPIAUCSL.csv&quot;</span>, <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;.&quot;</span>))</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>device_file <span class="ot">&lt;-</span> <span class="st">&quot;../data/processed/blackjack_monthly.csv&quot;</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># The 13 market names and their corresponding Excel worksheets.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the processed CSV and select the 13 markets</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>market_sheets <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Bal. of Clark County&quot;</span> <span class="ot">=</span> <span class="st">&quot;Bal. of Clark County Games&quot;</span>,</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Bal. of Elko County&quot;</span> <span class="ot">=</span> <span class="st">&quot;Elko Bal of County Games&quot;</span>,</span>
@@ -3382,7 +3381,7 @@ W = 0.96991, p-value = 0.8932</code></pre>
 </section>
 <section id="summary" class="level2">
 <h2 class="anchored" data-anchor-id="summary">Summary</h2>
-<p>Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H5. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors. The H2 confidence interval is an exploratory bootstrap CI for eta squared. H3 confidence intervals are obtained from the exact binomial test.</p>
+<p>Each hypothesis addresses a separate research question, so no overall multiple testing adjustment was applied across H1–H4. The Holm adjustment was applied only to the two primary paired t-tests in H1. However, conducting multiple hypothesis tests may increase the overall risk of Type I errors. The H2 confidence interval is an exploratory bootstrap CI for eta squared. H3 confidence intervals are obtained from the exact binomial test.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb144"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
 <span id="cb144-2"><a href="#cb144-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test =</span> <span class="fu">c</span>(</span>
