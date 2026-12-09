@@ -531,4 +531,185 @@ knitr::kable(summary_tab, digits = 4)
 
 Read together: the 2008 crisis cut take in every market and none had recovered by 2012, while COVID left take per table higher, partly because Nevada now runs fewer tables. Ownership concentration does not explain the differences between markets, but location does. And whatever the market, the house keeps a larger share of each dollar than it did ten years ago.
 
-These are tests on 13 markets that all face the same statewide economy, so they describe associations, not causes. We did not adjust for multiple testing. The 2008 results would survive a Bonferroni correction over six tests (0.05 / 6 = 0.0083); the COVID t-test result would not.
+These are tests on 13 markets that all face the same statewide economy, so they describe associations, not causes. The written report applies a Holm correction across the five p-values: the 2008 results survive it and the COVID t-test result does not. H3 counts the signs of the same differences H1 tests, so it is a check on H1 rather than separate evidence.
+
+## Robustness checks
+
+Four checks answer the obvious objections to the results above. They change none of them.
+
+1. **Was take already falling before 2008?** A placebo comparison of two pre-crisis windows, 2002 to 2004 against 2005 to 2007, using the same paired design as H1.
+2. **Where is hold now?** The H4 windows average 2021 to 2025, which includes the 2020-21 peak. We follow equal-weighted hold year by year and compare each recent year with 2010 to 2014.
+3. **Does concentration matter within a market over time?** H2 compares markets with each other, so location dominates. A panel regression with market and year fixed effects asks whether a market's take or hold moves when its own HHI moves (for example after the 2005 Strip mergers). The 13 markets are the clusters; with so few, we use a cluster bootstrap (resample whole markets) for the interval.
+4. **The 2005 mergers as an event.** MGM bought Mandalay and Harrah's bought Caesars in 2005. We compare the Strip's change from FY2002-05 to FY2006-07 with the other 12 markets (a difference in differences), for take and for hold. Hold is the closer measure of price: take also moves with how much is bet.
+
+```{r}
+#| label: robustness
+# 1. Placebo before 2008
+pre_placebo <- monthly |>
+  filter(year %in% 2002:2007) |>
+  mutate(phase = ifelse(year <= 2004, "early", "late")) |>
+  group_by(area, phase) |> summarise(take = mean(take, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = phase, values_from = take) |>
+  mutate(change = late - early)
+t_placebo <- t.test(pre_placebo$late, pre_placebo$early, paired = TRUE)
+w_placebo <- wilcox.test(pre_placebo$late, pre_placebo$early, paired = TRUE, exact = TRUE)
+c(change = mean(pre_placebo$change), p_t = t_placebo$p.value, p_w = w_placebo$p.value,
+  n_down = sum(pre_placebo$change < 0))
+
+# 2. Hold path, equal weight across the 13 markets
+hold_year <- monthly |>
+  filter(!covid_na, !is.na(win), !is.na(drop), drop > 0, year >= 2000) |>
+  group_by(area, year) |> summarise(hold = 100 * sum(win) / sum(drop), months = n(), .groups = "drop")
+hold_path <- hold_year |> group_by(year) |> summarise(hold = mean(hold), months = min(months), .groups = "drop")
+hold_base <- hold_year |> filter(year %in% 2010:2014) |> group_by(area) |> summarise(base = mean(hold))
+hold_vs_base <- function(y) {
+  d <- hold_year |> filter(year == y) |> inner_join(hold_base, by = "area") |> mutate(ch = hold - base)
+  b <- boot_ci(d$ch)
+  c(change = mean(d$ch), lo = b$ci[[1]], hi = b$ci[[2]], n_up = sum(d$ch > 0))
+}
+hold_recent_years <- sapply(c(`2024` = 2024, `2025` = 2025), hold_vs_base)
+hold_recent_years
+
+# 3. Panel with market and year fixed effects
+panel <- inner_join(
+  hhi_yearly,
+  monthly |> mutate(fy = year + (mon >= 7)) |>
+    filter(fy %in% 2000:2025, !covid_na, !is.na(take), drop > 0) |>
+    group_by(fy, area) |>
+    summarise(real_take = mean(take), hold = 100 * sum(win) / sum(drop), .groups = "drop"),
+  by = c("fy", "area")) |>
+  mutate(hhi_k = hhi / 1000)
+fe_coef <- function(d, y) coef(lm(reformulate(c("hhi_k", "factor(area)", "factor(fy)"), y), data = d))[["hhi_k"]]
+fe_take <- fe_coef(panel, "real_take"); fe_hold <- fe_coef(panel, "hold")
+fe_boot <- replicate(2000, {
+  pick <- sample(markets, replace = TRUE)
+  d <- bind_rows(lapply(seq_along(pick), function(i) mutate(filter(panel, area == pick[i]), area = paste0("c", i))))
+  c(fe_coef(d, "real_take"), fe_coef(d, "hold"))
+})
+fe_ci <- apply(fe_boot, 1, quantile, c(0.025, 0.975), na.rm = TRUE)
+within_sd <- mean(tapply(panel$hhi, panel$area, sd))
+c(take_per_1000 = fe_take, hold_per_1000 = fe_hold, within_sd_hhi = within_sd)
+fe_ci
+
+# 4. The 2005 Strip mergers as an event
+strip_hhi <- hhi_yearly |> filter(area == "Las Vegas Strip", fy %in% c(2004, 2006))
+merger <- monthly |>
+  mutate(fy = year + (mon >= 7)) |>
+  filter(fy %in% 2002:2007, !is.na(take), drop > 0) |>
+  mutate(post = fy >= 2006) |>
+  group_by(area, post) |>
+  summarise(take = mean(take), hold = 100 * sum(win) / sum(drop), .groups = "drop") |>
+  pivot_wider(names_from = post, values_from = c(take, hold)) |>
+  mutate(d_take = take_TRUE - take_FALSE, d_hold = hold_TRUE - hold_FALSE,
+         strip = area == "Las Vegas Strip")
+did_take <- with(merger, d_take[strip] - mean(d_take[!strip]))
+did_hold <- with(merger, d_hold[strip] - mean(d_hold[!strip]))
+# Placebo inference: where does the Strip rank if each market in turn is treated as "the merger market"?
+rank_take <- rank(-merger$d_take)[merger$strip]
+rank_hold <- rank(-merger$d_hold)[merger$strip]
+c(strip_hhi_fy2004 = strip_hhi$hhi[1], strip_hhi_fy2006 = strip_hhi$hhi[2],
+  did_take = did_take, rank_take = rank_take, did_hold = did_hold, rank_hold = rank_hold)
+
+# H2 with hold (the price) instead of take
+hold_market <- panel |> group_by(area) |> summarise(hold = mean(hold)) |>
+  inner_join(select(hhi_market, area, hhi_group), by = "area")
+kw_hold <- kruskal.test(hold ~ hhi_group, data = hold_market)
+hold_market |> group_by(hhi_group) |> summarise(hold = mean(hold), markets = n())
+kw_hold$p.value
+```
+
+```{r}
+#| label: fig-hold-path
+#| fig-cap: "Equal-weighted blackjack hold of the 13 markets by year."
+hold_plot <- ggplot(filter(hold_path, months >= 6), aes(year, hold)) +
+  annotate("rect", xmin = 2009.5, xmax = 2014.5, ymin = -Inf, ymax = Inf, fill = col_gray, alpha = 0.15) +
+  annotate("rect", xmin = 2020.5, xmax = 2025.5, ymin = -Inf, ymax = Inf, fill = col_orange, alpha = 0.12) +
+  geom_line(colour = col_blue, linewidth = 1.3) + geom_point(colour = col_blue, size = 2.6) +
+  annotate("text", x = 2012, y = Inf, vjust = 1.5, label = "H4 baseline", size = 4.5, colour = col_ink) +
+  annotate("text", x = 2023, y = Inf, vjust = 1.5, label = "H4 recent", size = 4.5, colour = col_ink) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  labs(title = "Hold rose through 2021 and has eased since",
+       subtitle = "Win divided by drop, averaged over 13 markets with equal weight. Mar-Jun 2020 excluded.",
+       x = NULL, y = "Hold", caption = "Source: Nevada Gaming Control Board (blackjack, monthly).") +
+  theme_slide()
+hold_plot
+```
+
+```{r}
+#| label: export-results
+#| include: false
+# Key results for the written report (final_analysis/report/final_report.qmd).
+# This chunk only writes files; it changes no result above.
+tab_dir <- "../reports/tables"
+dir.create(tab_dir, showWarnings = FALSE, recursive = TRUE)
+phase_wide <- market_data |> group_by(episode) |> summarise(across(c(pre, during, post), mean))
+kv <- sapply(list(
+  gfc_change = mean(gfc$change), gfc_ci_lo = t_gfc$conf.int[1], gfc_ci_hi = t_gfc$conf.int[2],
+  gfc_t_p = t_gfc$p.value, gfc_w_p = w_gfc$p.value, gfc_sw_p = sw_gfc$p.value,
+  gfc_tables_pct = mean(gfc$tables_pct), gfc_n_down = sum(gfc$change < 0),
+  gfc_pre = phase_wide$pre[phase_wide$episode == "GFC"],
+  gfc_during = phase_wide$during[phase_wide$episode == "GFC"],
+  gfc_post = phase_wide$post[phase_wide$episode == "GFC"],
+  covid_change = mean(covid$change), covid_ci_lo = t_covid$conf.int[1], covid_ci_hi = t_covid$conf.int[2],
+  covid_t_p = t_covid$p.value, covid_w_p = w_covid$p.value, covid_sw_p = sw_covid$p.value,
+  covid_tables_pct = mean(covid$tables_pct), covid_n_up = sum(covid$change > 0),
+  covid_pre = phase_wide$pre[phase_wide$episode == "COVID"],
+  covid_during = phase_wide$during[phase_wide$episode == "COVID"],
+  covid_post = phase_wide$post[phase_wide$episode == "COVID"],
+  gfc_recovered = counts_gfc[["Recovered"]], covid_recovered = counts_covid[["Recovered"]],
+  gfc_chi_p = chi_gfc$p.value, covid_chi_p = chi_covid$p.value,
+  gfc_binom_p = bin_gfc$p.value, covid_binom_p = bin_covid$p.value,
+  hhi_low_take = hhi_group_means$real_take[1], hhi_med_take = hhi_group_means$real_take[2],
+  hhi_high_take = hhi_group_means$real_take[3],
+  anova_p = summary(anova_hhi)[[1]][1, "Pr(>F)"], anova_F = summary(anova_hhi)[[1]][1, "F value"],
+  eta_sq = eta_sq, hhi_sw_p = sw_hhi$p.value, hhi_fk_p = fk_hhi$p.value, kw_p = kw_hhi$p.value,
+  anova_nostrip_p = summary(anova_no_strip)[[1]][1, "Pr(>F)"], perm_p = perm_p, perm_diff = obs_diff,
+  hold_early = mean(hold_data$hold_early), hold_recent = mean(hold_data$hold_recent),
+  hold_change = mean(hold_data$change), hold_ci_lo = hold_boot$ci[1], hold_ci_hi = hold_boot$ci[2],
+  hold_t_lo = t.test(hold_data$change)$conf.int[1], hold_t_hi = t.test(hold_data$change)$conf.int[2],
+  hold_n_up = sum(hold_data$change > 0),
+  hold15_change = mean(hold_data_2015$change), hold15_ci_lo = hold_boot_2015$ci[1],
+  hold15_ci_hi = hold_boot_2015$ci[2],
+  placebo_change = mean(pre_placebo$change), placebo_lo = t_placebo$conf.int[1],
+  placebo_hi = t_placebo$conf.int[2], placebo_t_p = t_placebo$p.value, placebo_w_p = w_placebo$p.value,
+  placebo_n_down = sum(pre_placebo$change < 0),
+  hold24_change = hold_recent_years["change", "2024"], hold25_change = hold_recent_years["change", "2025"],
+  hold25_lo = hold_recent_years["lo", "2025"], hold25_hi = hold_recent_years["hi", "2025"],
+  hold25_n_up = hold_recent_years["n_up", "2025"],
+  hold_peak = max(hold_path$hold[hold_path$months >= 6]),
+  hold_peak_year = hold_path$year[hold_path$months >= 6][which.max(hold_path$hold[hold_path$months >= 6])],
+  hold_2025 = hold_path$hold[hold_path$year == 2025],
+  fe_take = fe_take, fe_take_lo = fe_ci[1, 1], fe_take_hi = fe_ci[2, 1],
+  fe_hold = fe_hold, fe_hold_lo = fe_ci[1, 2], fe_hold_hi = fe_ci[2, 2], fe_within_sd = within_sd,
+  strip_hhi_2004 = strip_hhi$hhi[1], strip_hhi_2006 = strip_hhi$hhi[2],
+  did_take = did_take, did_rank_take = rank_take, did_hold = did_hold, did_rank_hold = rank_hold,
+  strip_d_take = merger$d_take[merger$strip], others_d_take = mean(merger$d_take[!merger$strip]),
+  strip_d_hold = merger$d_hold[merger$strip], others_d_hold = mean(merger$d_hold[!merger$strip]),
+  kw_hold_p = kw_hold$p.value), as.numeric)
+write.csv(data.frame(key = names(kv), value = kv), file.path(tab_dir, "hypothesis_results.csv"), row.names = FALSE)
+write.csv(summary_tab, file.path(tab_dir, "hypothesis_summary.csv"), row.names = FALSE)
+write.csv(left_join(hhi_market, hold_market |> select(area, hold), by = "area"),
+          file.path(tab_dir, "hhi_market.csv"), row.names = FALSE)
+write.csv(hold_path, file.path(tab_dir, "hold_by_year.csv"), row.names = FALSE)
+fig_dir <- "../reports/figures/report"
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+qq_h1 <- ggplot(qq_data, aes(sample = change, colour = episode)) +
+  geom_qq_line(colour = col_gray, linewidth = 0.9) + geom_qq(size = 3.2) +
+  facet_wrap(~episode, scales = "free_y") +
+  scale_colour_manual(values = c(col_blue, col_orange), guide = "none") +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "H1: normal Q-Q plots of the paired differences",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_gfc$p.value), " (2008) and ",
+                         fmt_p(sw_covid$p.value), " (COVID)."),
+       x = "Theoretical quantile", y = "After minus before")
+ggsave(file.path(fig_dir, "h1_qq.png"), qq_h1, width = 10, height = 5, dpi = 200, bg = "white")
+qq_h2 <- ggplot(data.frame(resid = residuals(anova_hhi)), aes(sample = resid)) +
+  geom_qq_line(colour = col_gray, linewidth = 1) + geom_qq(size = 3.6, colour = col_blue) +
+  scale_y_continuous(labels = label_dollar(style_negative = "minus")) +
+  labs(title = "H2: normal Q-Q plot of ANOVA residuals",
+       subtitle = paste0("Shapiro-Wilk p = ", fmt_p(sw_hhi$p.value),
+                         ". The point at the top right is the Las Vegas Strip."),
+       x = "Theoretical quantile", y = "Residual")
+ggsave(file.path(fig_dir, "h2_qq.png"), qq_h2, width = 10, height = 5, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "h4_hold_path.png"), hold_plot, width = 10, height = 5.6, dpi = 200, bg = "white")
+```

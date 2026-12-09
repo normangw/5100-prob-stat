@@ -775,3 +775,103 @@ bound
 - **Forecasting.** The best SARIMA, (1,0,2)(0,1,1)\[12\], passes its residual checks, but on 2018 and 2019 a flat average of past months forecast better. Unemployment's best model, ARIMA(1,2,1) on the log scale, beat its benchmarks but still leaves some residual autocorrelation.
 - **Shocks.** Against its own pre-crisis path, take ran far below forecast for five years after 2008, and above forecast after the 2021 reopening.
 - **Unemployment.** It moves with take over the cycle but does not lead it.
+
+```{r}
+#| label: export-results
+#| include: false
+# Key results and two diagnostic figures for the written report (final_analysis/report/final_report.qmd).
+# This chunk only writes files; it changes no result above.
+tab_dir <- "../reports/tables"; fig_dir <- "../reports/figures/report"
+dir.create(tab_dir, showWarnings = FALSE, recursive = TRUE)
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+lb <- function(f) Box.test(residuals(f), lag = 24, type = "Ljung-Box", fitdf = length(coef(f)))$p.value
+sw <- function(f) shapiro.test(as.numeric(residuals(f)))$p.value
+adf_p  <- function(x) suppressWarnings(tseries::adf.test(x)$p.value)
+kpss_p <- function(x) suppressWarnings(tseries::kpss.test(x)$p.value)
+dec <- decompose(real_pre, "additive"); okd <- !is.na(dec$random)
+fc_year <- colMeans(matrix(f_take$mean, nrow = 12))
+nv_at <- function(y, m) as.numeric(window(f_nv$mean, start = c(y, m), end = c(y, m)))
+nv1_at <- function(y, m) as.numeric(window(f_nv1$mean, start = c(y, m), end = c(y, m)))
+# How a one-off shock carries forward in take model 1 (non-seasonal psi weights)
+cf1 <- coef(fit_take1)
+psi <- ARMAtoMA(ar = cf1[grep("^ar", names(cf1))], ma = cf1[grep("^ma", names(cf1))], lag.max = 24)
+i_max <- which.max(abs(cc_pw$acf[, 1, 1]))
+
+kv <- sapply(list(
+  seas_feb = dec$figure[2], seas_mar = dec$figure[3], seas_jun = dec$figure[6],
+  seas_apr = dec$figure[4],
+  seas_strength = 1 - var(dec$random[okd]) / var(dec$seasonal[okd] + dec$random[okd]),
+  trend_strength = 1 - var(dec$random[okd]) / var(dec$trend[okd] + dec$random[okd]),
+  acf_lag12 = a[12], acf_lag24 = a[24],
+  adf_take = adf_p(real_tr), adf_take_d12 = adf_p(diff(real_tr, 12)),
+  adf_nv = adf_p(nv_tr), adf_nv_d1 = adf_p(diff(log(nv_tr))),
+  adf_nv_d2 = adf_p(diff(log(nv_tr), differences = 2)),
+  kpss_take = kpss_p(real_tr), kpss_take_d12 = kpss_p(diff(real_tr, 12)),
+  kpss_nv = kpss_p(log(nv_tr)), kpss_nv_d1 = kpss_p(diff(log(nv_tr))),
+  kpss_nv_d2 = kpss_p(diff(log(nv_tr), differences = 2)),
+  spread_take_raw = spread(diff(real_tr, 12)), spread_take_log = spread(diff(log(real_tr), 12)),
+  spread_nv_raw = spread(diff(nv_tr)), spread_nv_log = spread(diff(log(nv_tr))),
+  lb_take1 = lb(fit_take1), lb_take2 = lb(fit_take2), lb_nv1 = lb(fit_nv1), lb_nv2 = lb(fit_nv2),
+  sw_take1 = sw(fit_take1), sw_take2 = sw(fit_take2), sw_nv1 = sw(fit_nv1), sw_nv2 = sw(fit_nv2),
+  ar1_take1 = coef(fit_take1)[["ar1"]],
+  train_mean = mean(real_tr), test_mean = mean(real_te),
+  fc_y1 = fc_year[1], fc_y2 = fc_year[2], last12 = mean(tail(real, 12)),
+  fc_lo_start = f_take$lower[1, 2], fc_hi_start = f_take$upper[1, 2],
+  fc_lo_end = f_take$lower[24, 2], fc_hi_end = f_take$upper[24, 2],
+  nv_last = as.numeric(tail(nvts, 1)), nv_fc_2027 = nv_at(2027, 9), nv_fc_2028 = nv_at(2028, 9),
+  nv1_fc_2027 = nv1_at(2027, 9), nv1_fc_2028 = nv1_at(2028, 9), nv_min_sample = min(nvts, na.rm = TRUE),
+  psi1 = psi[1], psi2 = psi[2], psi12 = psi[12],
+  half_life = log(0.5) / log(cf1[["ar1"]]),
+  gap_2008 = g08, gap_covid = gcv, gap_2008_min = min(abs(g08y)), gap_2008_max = max(abs(g08y)),
+  gap_covid_min = min(gcvy), gap_covid_max = max(gcvy), out_2008 = out08,
+  ccf_raw_mean = mean(cc_raw$acf[, 1, 1]), ccf_max = cc_pw$acf[i_max, 1, 1],
+  ccf_max_lag = cc_pw$lag[i_max, 1, 1], ccf_bound = bound,
+  ccf_n_out = sum(abs(cc_pw$acf[, 1, 1]) > bound)), as.numeric)
+write.csv(data.frame(key = names(kv), value = kv), file.path(tab_dir, "ts_results.csv"), row.names = FALSE)
+write.csv(head(results_take, 10), file.path(tab_dir, "ts_take_candidates.csv"), row.names = FALSE)
+write.csv(results_nv[!duplicated(results_nv$d), ],
+          file.path(tab_dir, "ts_nv_best.csv"), row.names = FALSE)
+write.csv(auto_cmp, file.path(tab_dir, "ts_auto_compare.csv"), row.names = FALSE)
+write.csv(err_take, file.path(tab_dir, "ts_benchmark_take.csv"), row.names = FALSE)
+write.csv(err_nv, file.path(tab_dir, "ts_benchmark_nv.csv"), row.names = FALSE)
+coef_tab <- function(f, label) {
+  est <- coef(f); se <- sqrt(diag(f$var.coef)); z <- est / se
+  data.frame(model = label, term = names(est), estimate = est, se = se, z = z,
+             p = 2 * pnorm(-abs(z)), row.names = NULL)
+}
+write.csv(rbind(coef_tab(fit_take1, "take1"), coef_tab(fit_take2, "take2"),
+                coef_tab(fit_nv1, "nv1"), coef_tab(fit_nv2, "nv2")),
+          file.path(tab_dir, "ts_coefficients.csv"), row.names = FALSE)
+
+# Figures the report shows but the slides do not
+ggsave(file.path(fig_dir, "ts_decomposition.png"),
+       autoplot(dec) + labs(title = "Classical additive decomposition of real take, Jan 1995 to Feb 2020",
+                            x = NULL) + theme_slide(13),
+       width = 10, height = 7, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "ts_acf_pacf.png"),
+       wrap_plots(ggAcf(real_tr, 48) + ggtitle("ACF: real take (levels)") + theme_slide(12),
+                  ggAcf(dtake, 48) + ggtitle("ACF: seasonally differenced take") + theme_slide(12),
+                  ggPacf(dtake, 48) + ggtitle("PACF: seasonally differenced take") + theme_slide(12),
+                  ncol = 1),
+       width = 10, height = 9, dpi = 200, bg = "white")
+ggsave(file.path(fig_dir, "ts_forecast_nv_compare.png"),
+       autoplot(window(nvts, start = c(2015, 1)), colour = col_ink) +
+         autolayer(f_nv1, series = "d = 1", PI = TRUE, alpha = 0.25) +
+         autolayer(f_nv1$mean, series = "d = 1", linewidth = 1) +
+         autolayer(f_nv$mean, series = "d = 2", linewidth = 1) +
+         scale_colour_manual(values = c(`d = 1` = col_blue, `d = 2` = col_orange)) +
+         scale_fill_manual(values = c(`d = 1` = col_blue), guide = "none") +
+         scale_y_continuous(labels = function(x) paste0(x, "%")) +
+         labs(title = "Nevada unemployment: forecasts with one and two differences",
+              subtitle = "Log scale models refit on all months. Band: 80% and 95% intervals for d = 1.",
+              x = NULL, y = "Percent", colour = NULL, caption = src_fred) +
+         theme_slide(13) + theme(legend.position = "top"),
+       width = 10, height = 5.6, dpi = 200, bg = "white")
+for (nm in c("take1", "nv2")) {
+  f <- if (nm == "take1") fit_take1 else fit_nv2
+  png(file.path(fig_dir, paste0("ts_resid_", nm, ".png")), width = 2000, height = 1300, res = 200)
+  checkresiduals(f, test = FALSE)
+  dev.off()
+}
+```
